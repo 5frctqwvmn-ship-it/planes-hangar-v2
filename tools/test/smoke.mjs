@@ -271,7 +271,7 @@ await step('REGRESSION (b): results narration does not fire after leaving the ca
   const late = await H(p, (t) => window.__hangar.said(t), tExit);
   const heard = late.filter((x) => [].concat(x.u).some((u) => /^\s*\d+\S*,/.test(String(u))));   // the standings read out: "1st, Fire Dusty."
   if (heard.length) throw new Error(`results narration spoke ${heard.length} line(s) after Back to the hangar: ${JSON.stringify(heard.slice(0, 2))}`);
-}, 'cancel the 2600 ms timer in showResults when the card closes');
+});
 
 
 // (a) results card: Next then Back while the next course builds leaves RACE.on true with zero racers (index.html raceAgain0, about lines 11203 to 11209)
@@ -288,7 +288,7 @@ await step('REGRESSION (a): results Next then Back while the course builds', asy
   const r = await H(p, () => ({ on: window.__hangar.raceInfo().on, n: window.__hangar.racers().length, phase: window.__hangar.raceInfo().phase }));
   if (r.on && r.n === 0) throw new Error('RACE.on is true with zero racers: ' + JSON.stringify(r));
   await saneHangar(p, 'Next then Back', 60000);
-}, 'raceAgain0 awaits buildCourse and then startRaceRun even though endRace ran');
+});
 
 await browser.close();
 server.close();

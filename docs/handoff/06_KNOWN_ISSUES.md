@@ -1,7 +1,10 @@
-# Known Issues (Baseline)
+# Known Issues
 
-1. `raceAgain0` race condition: clicking Next then Back while `buildCourse` awaits leaves `RACE.on` true with zero racers (recorded as `known` in `tools/test/smoke.mjs`).
-2. `showResults` 2600 ms timer: standings narration fires 2.6 s later over the next screen if the results card closes early (recorded as `known` in `tools/test/smoke.mjs`).
-3. Word Launch TTS breakdown plays isolated schwa/phoneme clips ("puh" + "lane", "chuh" + "air", "peet" + "suh") before saying the actual word, making words unrecognizable for pronunciation practice.
-4. WebGL geometry/texture memory climbs across multiple courses without LRU eviction.
-5. `index.html` is 3.05 MB and `vo/index.json` is 1.44 MB.
+- **Resolved in v2 pass 1:**
+  - `raceAgain0` race condition (guarded with `RACE.run` / `RACE.on`; `known` flag removed from `smoke.mjs`).
+  - `showResults` 2600 ms stale timer (tracked in `RACE.resTimer` and cleared on exit/restart; `known` flag removed from `smoke.mjs`).
+  - Word Launch distorted isolated schwa breakdown clips (`wlModel` overhauled + `vo/en-wl-nat.mp3` added).
+  - El Chupacabra `geebee-look1-t0.jpg` asymmetric one-sided green bug (fixed symmetrically).
+- **Remaining optimization backlog:**
+  - Convert large `.json` 3D meshes (`p51d.json`, `m_tree.json`, `m_island.json`, `m_fir.json`, `f18.json`) to compressed `.glb`.
+  - Split `index.html` into native ES modules and self-host Three.js r128.

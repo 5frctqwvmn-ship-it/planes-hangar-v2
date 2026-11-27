@@ -1649,17 +1649,19 @@ const showName = (d, L)=>sayName(d, L).replace(/ (and|y) /, ' & ');   // the sam
    game: f4u look 1 (no visible change outside the cockpit) and geebee look 1 (green on the right side only). */
 const LOOKS = {
   dromader:[[1,'Orange','Naranja','#e6993b','#f5f5f2'],[2,'Red-orange','Rojo naranja','#eb5922','#f5f5f2'],[3,'Red','Rojo','#c4302e','#f5f5f2']],
-  p51d:[[1,'Green','Verde','#3c7c3b','#b8bec4']],
-  dh88:[[1,'Dark red','Rojo oscuro','#b82f32','#f5f5f2']],
-  longez:[[1,'Purple','Morado','#663c85','#f5f5f2']],
+  p51d:[[1,'Emerald & Flame','Esmeralda y flama','#169242','#f87016']],
+  dh88:[[1,'Royal Blue','Azul real','#1c4ca2','#cd222c']],
+  geebee:[[1,'Tricolore','Tricolor','#149244','#da1e24']],
+  longez:[[1,'Saffron Orange','Naranja azafrán','#f26a1b','#f7b731']],
   stearman:[[1,'All yellow','Todo amarillo','#c3a338','#a98d2e']],
   f18:[[1,'Red trim','Detalles rojos','#c9ced3','#914243'],[2,'Blue trim','Detalles azules','#c9ced3','#456aa0']],
   aerocar:[[1,'Mint green','Verde menta','#76af9c','#4a564e']],
-  bonanza:[[1,'Pink','Rosa','#bb5074','#f5f5f2']],
+  bonanza:[[1,'Rose Pink','Rosa brillante','#ea3f88','#f5f5f2']],
   cap10:[[1,'Green','Verde','#4a922d','#335120'],[2,'Cream','Crema','#efece2','#2b2b2b']]
 };
+const DEFAULT_LOOK = {p51d: 1, dh88: 1, geebee: 1, longez: 1, bonanza: 1};
 MODELS.forEach(d=>{ const b = d.base || d.id; d.looks = (LOOKS[b] || []).map(([n, en, es, a, b2])=>({n, en, es, sw:[a, b2], glb:`models/${b}-look${n}.json`})); });   // a variant shares its base aircraft's looks
-function lookOf(d){ const n = +saveGet('hangar-look-' + d.id) || 0; return d.looks.some(l=>l.n === n) ? n : 0; }
+function lookOf(d){ const raw = saveGet('hangar-look-' + d.id); const n = raw !== null && raw !== undefined && raw !== '' ? +raw : (DEFAULT_LOOK[d.id] || 0); return d.looks.some(l=>l.n === n) ? n : 0; }
 const modelKey = (d, n)=> n ? `${d.id}@look${n}` : d.id;       // the model cache is per aircraft AND look
 const modelURL = (d, n)=> n ? d.looks.find(l=>l.n === n).glb : d.glb;
 
@@ -3817,10 +3819,23 @@ function voUnits(parts){ const out = [];
   (Array.isArray(parts) ? parts : [parts]).flat(3).forEach(p=>{ if(p === null || p === undefined) return;
     voNorm(p).replace(/([.!?])\s+/g, '$1\u0001').split('\u0001').forEach(x=>{ x = x.trim(); if(x) out.push(x); }); });
   return out; }
-const voRacePack = n=>/^[a-z]+-(race|learn|words|words-q|phr|wl|wl-q|wlw|wlw-q|wf\d|wf\d-q|nums|nums-q|lt\d|lt\d-q|ann|annq|bl|bl-.+|pv-.+)$/.test(n);   // the packs a race speaks from (bl: the blimp; lt<letter>: the Letter Race)
+const voRacePack = n=>/^[a-z]+-(race|learn|words|words-q|phr|wl|wl-q|wl-nat|wlw|wlw-q|wf\d|wf\d-q|nums|nums-q|lt\d|lt\d-q|ann|annq|bl|bl-.+|pv-.+)$/.test(n);   // the packs a race speaks from (bl: the blimp; lt<letter>: the Letter Race)
 function voDrop(keep){ Object.keys(VO.packs).forEach(n=>{ if(!keep(n)){ delete VO.packs[n]; if(VO.got) delete VO.got[n]; } }); if(VO.full) Object.keys(VO.full).forEach(n=>{ if(!keep(n)) delete VO.full[n]; });
   for(const [k, e] of VOS.lines){ if(!keep(k.slice(0, k.indexOf('|')))){ VOS.lines.delete(k); VOS.sec -= e.sec; } } }   // (and their decoded lines: section "speech line by line")
-function voIndex(){ return VO.idxP || (VO.idxP = fetch('vo/index.json').then(r=>r.ok ? r.json() : null).then(j=>(VO.idx = j)).catch(()=>{ VO.idxP = null; return null; })); }
+function voIndex(L){
+  L = L || lang || 'en';
+  VO.idxLoaded = VO.idxLoaded || {};
+  if(VO.idxLoaded[L] && VO.idx) return Promise.resolve(VO.idx);
+  VO.idxPs = VO.idxPs || {};
+  if(VO.idxPs[L]) return VO.idxPs[L];
+  return (VO.idxPs[L] = fetch(`vo/index-${L}.json`).then(r=>r.ok ? r.json() : fetch('vo/index.json').then(r2=>r2.ok ? r2.json() : null)).then(j=>{
+    if(!j) return VO.idx || null;
+    if(!VO.idx) VO.idx = {v: j.v || 1, clips: {}};
+    Object.assign(VO.idx.clips, j.clips || {});
+    VO.idxLoaded[L] = true;
+    return VO.idx;
+  }).catch(()=>{ delete VO.idxPs[L]; return VO.idx || null; }));
+}
 function audioOut(){
   const a = audio(); if(!a) return null;
   if(!VO.out){ VO.out = a.createGain(); VO.out.gain.value = 1; VO.out.connect(a.destination); VO.route = 'direct'; }
@@ -9449,16 +9464,40 @@ function lfStandBag(len, th){ if(PROP_CLASSIC) return propOld_lfStandBag(len, th
   for(let i = 1; i < T0; i++) for(let k = 0; k < nF; k++){ if(((i*7 + k*5) % 3) === 0) continue; const z = -ln + 9 + (k + (i % 2)*.5)*(len - 18)/nF, x = 6 - i*rowD + .6, y = (i + 1)*rowH + .9, col = cols[(i*3 + k) % 7];
     if((i + k) % 2) lfFanPlane(b, x, y, z, 0, 1.1, col); else b.gcSeats.push([x, y, z, GC_LIST[b.gcSeats.length % 6]]); n++; }   /* the cars' seats go to the ground crew (gcCrowd, in lfGrandstand) */
   return b; }
-/* the finish-line viewing place: land beside the gate, or a pontoon on the sea; its sphere is its true size so the win show keeps clear */
-function lfGrandstand(X, th, len){ len = len || 130; const H = X.H, wl = X.wl; let sd = 0, zz = 0;
-  for(const [s, z] of [[-1, 170], [1, 170], [-1, 200], [1, 200]]){ const x = 40, g = H(x, s*z); if(g > wl + 2 && X.slope(x, s*z) < .3 && Math.abs(H(x, s*(z + 30)) - g) < 14){ sd = s; zz = s*z; break; } }
-  const sea = !sd; if(sea){ sd = -1; zz = -190; }
-  const x = 40, gy = sea ? wl : Math.max(H(x, zz), wl), b = new LBag(), st = lfStandBag(len, th);
-  if(sea){ lfRBox(b, '#6b7480', 0, wl - 5, 0, 70, 6.6, len + 24, 0, 1.6); lfRBox(b, '#e8353a', 0, wl - 1.2, 0, 70.4, 1.4, len + 24.4, 0, .5); } else { lfRBox(b, th.stone || '#9a948a', -6, gy - 12, 0, 62, 13, len + 20, 0, 1.2); }
-  b.stamp(st, 0, 0, 0, 0, 1); const yaw = sd > 0 ? Math.PI/2 : -Math.PI/2, R = new LBag().uv(); R.stamp(b, x, gy + (sea ? 0 : 0.8), zz, yaw, 1);
-  LF.keep.push(x, zz, 95); const m = R.mesh(PROP_CLASSIC ? null : prMat(), 'grandstand', 3400), e = LF.regs[LF.regs.length - 1]; e.r = 120;
+/* the finish-line and start-line viewing grandstands: paired stands on both sides of the straight (land or sea pontoon) so start and finish shots feel like the movie's Wings Around the Globe rally venues */
+function lfPlaceStand(X, th, len, x, sd, zAbs, isHero){
+  const H = X.H, wl = X.wl;
+  const zz = sd * zAbs;
+  const g = H(x, zz);
+  const sea = !(g > wl + 2 && X.slope(x, zz) < .35 && Math.abs(H(x, sd*(zAbs + 30)) - g) < 16);
+  const gy = sea ? wl : Math.max(g, wl), b = new LBag(), st = lfStandBag(len, th);
+  if(sea){ lfRBox(b, '#6b7480', 0, wl - 5, 0, 70, 6.6, len + 24, 0, 1.6); lfRBox(b, th.roof || '#e8353a', 0, wl - 1.2, 0, 70.4, 1.4, len + 24.4, 0, .5); }
+  else { lfRBox(b, th.stone || '#9a948a', -6, gy - 12, 0, 62, 13, len + 20, 0, 1.2); }
+  b.stamp(st, 0, 0, 0, 0, 1);
+  // twin festival confetti cannon pedestals at the front corners of each stand
+  for(const cz of [-len/2 + 6, len/2 - 6]){
+    lfRBox(b, th.trim || '#f4efe2', 11, 0, cz, 4.4, 3.2, 4.4, 0, .4);
+    b.beam('cyl6', th.roof || '#e8353a', 11, 2.8, cz, 14.2, 8.2, cz, 1.1, .9);
+  }
+  const yaw = sd > 0 ? Math.PI/2 : -Math.PI/2, R = new LBag().uv(); R.stamp(b, x, gy + (sea ? 0 : 0.8), zz, yaw, 1);
+  LF.keep.push(x, zz, 95); const m = R.mesh(PROP_CLASSIC ? null : prMat(), isHero ? 'grandstand' : 'grandstand-start', 3400), e = LF.regs[LF.regs.length - 1]; e.r = 120;
   const gy2 = gy + (sea ? 0 : .8); gcCrowd(st.gcSeats.map(([a, h, o, k])=>{ const q = lfAt(x, gy2, zz, yaw, a, h, o); return {k, x:q[0], y:q[1], z:q[2], ry:yaw, s:gcSeatS(k)}; }), [x, gy2 + 20, zz, 120], {f:3400, near:220});
-  LF.sites.push(['hero-grandstand', x, gy + 20, zz, Math.cos(yaw), -Math.sin(yaw), 230, 26]); return {x, z:zz, side:sd}; }
+  if(isHero) LF.sites.push(['hero-grandstand', x, gy + 20, zz, Math.cos(yaw), -Math.sin(yaw), 230, 26]);
+  return {x, z:zz, side:sd};
+}
+function lfGrandstand(X, th, len){ len = len || 130; const H = X.H, wl = X.wl; let sd = 0, zAbs = 170;
+  for(const [s, z] of [[-1, 170], [1, 170], [-1, 200], [1, 200]]){ const x = 40, g = H(x, s*z); if(g > wl + 2 && X.slope(x, s*z) < .3 && Math.abs(H(x, s*(z + 30)) - g) < 14){ sd = s; zAbs = z; break; } }
+  if(!sd){ sd = -1; zAbs = 190; }
+  const main = lfPlaceStand(X, th, len, 40, sd, zAbs, true);
+  // Opposite finish-line grandstand for full stadium symmetry
+  lfPlaceStand(X, th, Math.round(len * .88), 40, -sd, zAbs, false);
+  // Start-line paired grandstands along the launch straight so takeoff shots open with cheering crowds
+  const startX = typeof R_FRONT === 'number' ? R_FRONT - 220 : -260;
+  if(Math.abs(startX - 40) > 140){
+    lfPlaceStand(X, th, Math.round(len * .78), startX, sd, Math.min(zAbs, 175), false);
+    lfPlaceStand(X, th, Math.round(len * .78), startX, -sd, Math.min(zAbs, 175), false);
+  }
+  return main; }
 
 /* ===== third pass, shared hero pieces: houses and cabins, pines, crags, sailboats, palms ===== */
 /* a two-storey gabled house, front +z: o = {W, D, H, wall(y) colour fn or colour, base, roof, snow, shutter, trim, balcony, chimney, dormer, porch, flower} */
@@ -10605,11 +10644,68 @@ function fireworks(r){ const at = r.P.clone(); noiseHit(1500, 1000, 2.6, .16, .5
   [0, 380, 760, 1150, 1550, 1900].forEach(ms=>setTimeout(()=>{ if(!RACE.on) return; const p = at.clone().add(V((Math.random() - .5)*180, 45 + Math.random()*55, (Math.random() - .5)*180));
     fxBurst(p, 36, 60, 7, [FW_COL[Math.floor(Math.random()*FW_COL.length)], FW_COL[Math.floor(Math.random()*FW_COL.length)], FW_COL[5]], 1.7, 16);
     noiseHit(900, 110, .6, .45, .9); tone(2200, .35, 'sine', .03, 3200, .05); }, ms)); }
+/* 3D start & finish confetti cannons (single InstancedMesh, 1 draw call) */
+const CONF3D = {mesh:null, p:[], on:false, dummy:new T.Object3D(), cols:['#e8353a','#f4c20d','#2f9fe0','#ffffff','#2eb872','#f08a1c','#ff5ca8','#8a4fd0']};
+function conf3dEnsure(){
+  if(CONF3D.mesh || !rScene) return;
+  const geo = new T.PlaneGeometry(2.8, 5.2);
+  const mat = new T.MeshBasicMaterial({color:0xffffff, side:T.DoubleSide});
+  const m = new T.InstancedMesh(geo, mat, 320);
+  m.frustumCulled = false; m.visible = false;
+  const c = new T.Color();
+  for(let i=0;i<320;i++){ c.set(CONF3D.cols[i % CONF3D.cols.length]); m.setColorAt(i, c); }
+  if(m.instanceColor) m.instanceColor.needsUpdate = true;
+  rScene.add(m); CONF3D.mesh = m;
+}
+function conf3dBurst(cx, cy, cz){
+  if(!rScene || (rCourse && rCourse.city)) return;
+  conf3dEnsure(); if(!CONF3D.mesh) return;
+  CONF3D.p = [];
+  for(let i=0;i<320;i++){
+    const side = i % 2 ? 1 : -1;
+    const x0 = cx + (Math.random() - .5) * 180;
+    const z0 = cz + side * (95 + Math.random() * 45);
+    const y0 = cy + 12 + Math.random() * 14;
+    CONF3D.p.push({
+      x:x0, y:y0, z:z0,
+      vx:(Math.random() - .5) * 38,
+      vy:58 + Math.random() * 68,
+      vz:-side * (28 + Math.random() * 48) + (Math.random() - .5) * 24,
+      rx:Math.random()*6.28, ry:Math.random()*6.28, rz:Math.random()*6.28,
+      vrx:(Math.random()-.5)*11, vry:(Math.random()-.5)*11, vrz:(Math.random()-.5)*11,
+      life:5.5 + Math.random()*2.5, age:0
+    });
+  }
+  CONF3D.on = true; CONF3D.mesh.visible = true;
+}
+function conf3dClear(){ CONF3D.on = false; CONF3D.p = []; if(CONF3D.mesh) CONF3D.mesh.visible = false; }
+function conf3dFrame(dt){
+  if(!CONF3D.on || !CONF3D.mesh) return;
+  const d = CONF3D.dummy; let alive = 0;
+  for(let i=0;i<CONF3D.p.length;i++){
+    const p = CONF3D.p[i]; p.age += dt;
+    if(p.age >= p.life){ d.position.set(0,-9999,0); d.scale.set(0,0,0); d.updateMatrix(); CONF3D.mesh.setMatrixAt(i, d.matrix); continue; }
+    alive++;
+    p.vy -= 26 * dt;
+    p.vx *= (1 - .45*dt); p.vz *= (1 - .45*dt);
+    if(p.vy < -16) p.vy = -16;
+    p.x += (p.vx + Math.sin(p.age*4 + i)*6) * dt;
+    p.y += p.vy * dt;
+    p.z += (p.vz + Math.cos(p.age*3.5 + i)*6) * dt;
+    p.rx += p.vrx * dt; p.ry += p.vry * dt; p.rz += p.vrz * dt;
+    const sc = p.age > p.life - .8 ? Math.max(0, (p.life - p.age)/.8) : 1;
+    d.position.set(p.x, p.y, p.z); d.rotation.set(p.rx, p.ry, p.rz); d.scale.set(sc, sc, sc);
+    d.updateMatrix(); CONF3D.mesh.setMatrixAt(i, d.matrix);
+  }
+  CONF3D.mesh.instanceMatrix.needsUpdate = true;
+  if(!alive){ CONF3D.on = false; CONF3D.mesh.visible = false; }
+}
 /* winner celebration */
 let confetti = [];
 function celebrate(r){
   const u = UI[lang];
   sfx.fanfare();
+  conf3dBurst(rGate.x, Math.max(rCourse ? rCourse.H(rGate.x, 0) : 10, 10), rGate.z);
   $('rWinPlane').textContent = r.c.def.character; $('rWinChar').textContent = r.c.def.short;   // the character first, the real plane under it
   $('rWinLabel').textContent = u.winner;
   $('rWin').hidden = false; $('rWin').classList.remove('show'); void $('rWin').offsetWidth; $('rWin').classList.add('show');
@@ -10946,13 +11042,13 @@ function raceFrame(dt){
   shotCamera(dt);
   const off = rSun.userData.off || V(260,520,320); rSun.target.position.copy(_look); rSun.position.copy(_look).add(off);
   const W2 = stage.clientWidth, H2 = stage.clientHeight; if(Math.abs(rCam.aspect - W2/H2) > .001){ rCam.aspect = W2/H2; rCam.updateProjectionMatrix(); }
-  raceHud(); raceTags(); drawConfetti(dt); ringsFrame(dt); wlDraw(dt);
+  raceHud(); raceTags(); drawConfetti(dt); conf3dFrame(dt); ringsFrame(dt); wlDraw(dt);
   raceEnvFrame(dt); raceSound(dt);
   talkFrame(); bubbleFrame(); flFrame(dt); ddFrame(dt); inkFrame(dt); smokeFrame(); DET.focal = renderer.domElement.height/(2*Math.tan(rCam.fov*Math.PI/360)); RACE.racers.forEach(r=>{ racerDetailFrame(r); farFrame(r); });
   if(rCourse && rCourse.city) crRender(dt); else if(RACE.noDraw) rScene.updateMatrixWorld(); else renderer.render(rScene, rCam);   // Sky City Sprint: the city first, the race over it (tests, raceNoDraw: no picture, so the race clock keeps the wall clock's pace in software rendering)
   if(BL.rec){ blimpRecFrame(); blQuietFrame(dt); }   // (tests: how she shows, and how much she talks in her shots: blimpRec)
 }
-function raceBegin(){ RACE.phase = 'race'; RACE.t = 0; RACE.phaseT = RACE.clock; RACE.si = -1; newShot('launch', RACE.racers[0]); RACE.nextCut = RACE.clock + 3.4; setTimeout(()=>{ if(RACE.phase==='race') $('rCount').textContent = ''; }, 700); }
+function raceBegin(){ RACE.phase = 'race'; RACE.t = 0; RACE.phaseT = RACE.clock; RACE.si = -1; newShot('launch', RACE.racers[0]); RACE.nextCut = RACE.clock + 3.4; if(rCourse && !rCourse.city){ const sx = typeof R_FRONT === 'number' ? R_FRONT - 160 : -160; conf3dBurst(sx, Math.max(rCourse.H(sx, 0), rCourse.wl || 0) + 4, 0); } setTimeout(()=>{ if(RACE.phase==='race') $('rCount').textContent = ''; }, 700); }
 function showResults(){
   if(RO.on) return roResults();
   if(SOLO.on) return soloEnd();   // the win show from the hangar: its two buttons, no results card
@@ -10961,9 +11057,16 @@ function showResults(){
   $('rResults').classList.toggle('many', st.length > 4); $('rResList').innerHTML = st.map((r,i)=>`<li class="m${i+1}"><b>${ORD[lang](i+1)}</b><span>${raceLabel(r)}</span><small>${r.name}</small></li>`).join('');
   $('rStars').hidden = !LEARN.on && !TW.on && !WL.on; if(TW.on) $('rStars').textContent = u.gaveN(Math.min(60, TW.n)); else if(WL.on) $('rStars').textContent = '\u2605 ' + WL.stars + ' \u00b7 ' + UI.en.wlLaunchedN(WL.launched); else if(LEARN.on) $('rStars').textContent = '\u2605 ' + LEARN.stars + (LEARN.mode === 'words' ? ' \u00b7 ' + u.triesN(LEARN.tries) : '');
   $('rResults').hidden = false;
-  setTimeout(()=>say([TW.on ? u.gaveN(Math.min(60, TW.n)) : WL.on ? UI.en.wlLaunchedN(Math.min(40, WL.launched)) : LEARN.on ? (LEARN.mode === 'words' ? u.saidWords(LEARN.tries) : u.gotStars(LEARN.stars)) : [], st.map((r,i)=>`${ORD[lang](i+1)}, ${sayName(r.c.def)}.`)]), 2600);
+  clearTimeout(RACE.resTimer);
+  const resRun = RACE.run;
+  RACE.resTimer = setTimeout(()=>{
+    RACE.resTimer = null;
+    if(!RACE.on || !RACE.resUp || RACE.run !== resRun) return;
+    say([TW.on ? u.gaveN(Math.min(60, TW.n)) : WL.on ? UI.en.wlLaunchedN(Math.min(40, WL.launched)) : LEARN.on ? (LEARN.mode === 'words' ? u.saidWords(LEARN.tries) : u.gotStars(LEARN.stars)) : [], st.map((r,i)=>`${ORD[lang](i+1)}, ${sayName(r.c.def)}.`)]);
+  }, 2600);
 }
 function startRaceRun(){
+  clearTimeout(RACE.resTimer); RACE.resTimer = null;
   if(RACE.type === 'radio') return roStart();   // Radio Out: its own start (the carrier course, the mission's path)
   useCourse(RACE.course); if(!SOLO.on) courseTrim(rCourse); saveSet('hangar-course', RACE.course); ringsBuild();   // (courseTrim: the course raced before goes)
   raceSoundStop(); setupRacers(RACE.list); learnStart();
@@ -11061,7 +11164,7 @@ async function startRaceLoad(ids, keep){
 function endRace(keep){   // keep (raceSwap): the racers' copies the next race uses again; the race ends without going back to the hangar
   keep = Array.isArray(keep) ? keep : null;   // (the Back button passes its click)
   if(SOLO.on){ keep = null; soloOff(); }   // the win show from the hangar: its buttons go, the race's type and course come back
-  raceSoundStop(); musicStop(); MUS.job++; RACE.on = false; RACE.phase = ''; BL.on = false; if(BL.g) BL.g.visible = false;   // (her too: Radio Out draws the race's scene without her)
+  raceSoundStop(); musicStop(); MUS.job++; clearTimeout(RACE.resTimer); RACE.resTimer = null; conf3dClear(); RACE.on = false; RACE.phase = ''; BL.on = false; if(BL.g) BL.g.visible = false;   // (her too: Radio Out draws the race's scene without her)
   RACE.run = (RACE.run || 0) + 1; RACE.resUp = false; $('rhud').classList.remove('res'); lnClose(); twStop(); roStop(); wlStop(); $('rAnn').hidden = true; LEARN.on = false; VO.who = null; talkFrame();
   $('rhud').hidden = true; $('rWin').hidden = true;
   if(!keep) try{ if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{}); }catch(e){}
@@ -11211,6 +11314,8 @@ async function raceAgain(next){
 }
 async function raceAgain0(next){
   if(RO.on) return roAgain();   // Radio Out: a new mission with the same planes (new steps from the bags)
+  clearTimeout(RACE.resTimer); RACE.resTimer = null;
+  const run0 = RACE.run;
   audio(); const was = RACE.list.map(c=>c.def.id), picks = rsPicks(was), fill = rsSurprise() && rsFillSet().size && was.some(id=>RACE.fill.has(id));   // Surprise me: his picks stay, the random ones roll again
   const fills = fill && picks.length ? rsFill(picks, [...RACE.fill]) : null, ids = !fill ? null : fills ? picks.concat(fills) : rsRoll(was);
   const k = next ? (RACE.course + 1) % COURSES.length : rcRandom() ? rcRoll() : RACE.course;
@@ -11218,8 +11323,12 @@ async function raceAgain0(next){
   if(k === RACE.course) return startRaceRun();
   if(COURSES[k].city || COURSES[RACE.course].city) musicPrep(COURSES[k].id);   // into Sky City Sprint the rock loop stops (the city's synthwave is its music); out of it the new course's loop is made
   RACE.course = k; $('rResults').hidden = true; showLoading(true, UI[lang].buildingCourse(COURSES[k][lang]), 1);
-  try{ await new Promise(r=>setTimeout(r, 60)); try{ await buildCourse(k); }catch(e){ errNote('course: ' + (e && e.message || e)); }
+  try{ await new Promise(r=>setTimeout(r, 60));
+    if(RACE.run !== run0 || !RACE.on) return;
+    try{ await buildCourse(k); }catch(e){ errNote('course: ' + (e && e.message || e)); }
+    if(RACE.run !== run0 || !RACE.on) return;
     if(!rCourses[k]){ RACE.course = 0; musicPrep(COURSES[0].id); await buildCourse(0); }   // (Sky City could not load: the farm instead)
+    if(RACE.run !== run0 || !RACE.on) return;
     startRaceRun(); } finally { showLoading(false); }
 }
 async function raceSwap(ids){
@@ -13731,7 +13840,53 @@ function talkLine(r, kind, L){ const t = r && PLANE_TALK[r.c.def.id], a = t && t
    retired, her packs (-q) take their place one for one */
 function planeVoice(r, L){ const v = r && PLANE_VOICE[r.c.def.id]; if(!v) return {}; L = L || lang; return {voice: L === 'es' ? v[2] : v[0], rate: L === 'es' ? v[3] : v[1], who: r.c.def.id}; }
 /* a plane's voice packs: the lines every plane says (pv-<voice>) and its own lines (pv-<voice>-<id>) */
-function planePacks(r, L){ const v = planeVoice(r, L), ho = VO_HOST[r.c && r.c.def.id]; L = L || lang; if(ho) return [L + '-' + ho[L][0]]; return v.voice ? [L + '-pv-' + v.voice].concat(VO_FOLD[r.c.def.id] ? [] : [L + '-pv-' + v.voice + '-' + r.c.def.id]) : []; }   // (VO_HOST: the pack its lines ride in)   // (VO_FOLD: one pack)
+/* v2 English character voice lines (Gemini 3.8 Flash TTS) for the 5 priority original-roster racers */
+const PLANE_TALK_V2_EN = {
+  bonanza: {
+    ask: ["Ooh la la! Give me a little boost, mon ami!", "I am falling behind! Help me catch the wind, mon ami!", "A little help from my favorite co-pilot? Merci!"],
+    thanks: ["Magnifique! That boost felt like flying over Quebec!", "Merci, mon ami! You make my wings sparkle!", "Très bien! Together we are unstoppable!"],
+    retry: ["Try once more, mon ami! I believe in you!", "Not quite, chéri! Give it another go!"],
+    zoom: ["Ooh la la! Coming through in pink and white!", "Catch me if you can! Au revoir!", "Fly with style, fly with heart!"],
+    win: ["C'est magnifique! Victory is ours, mon ami!", "Quebec's pride takes the crown! Merci!", "A pink ribbon across the finish line! Voila!"]
+  },
+  longez: {
+    ask: ["My friend, the wind is strong today. Will you help me?", "I am drifting back. Guide my wings, dear friend.", "A steady hand will bring us back to the front."],
+    thanks: ["Thank you, my friend! That lift was pure magic!", "Wonderful! Like gliding over the Taj Mahal!", "Brilliant! My wings feel light as gold!"],
+    retry: ["Take a calm breath, my friend, and try again.", "So close! Let us try once more with grace."],
+    zoom: ["Watch the horizon! Here comes the Pan-Asian champion!", "Smooth as silk, fast as a monsoon wind!", "Every turn is a dance in the clouds!"],
+    win: ["Namaste, my friend! We claimed the sky together!", "Grace and speed win the day! Thank you!", "A golden victory across the finish line!"]
+  },
+  dh88: {
+    ask: ["I say, old chap, I seem to have lost a bit of pace. Care to lend a wing?", "Bother it all, I am trailing behind! Give us a spot of help, would you?", "My propellers could use a proper boost, good fellow!"],
+    thanks: ["Jolly good show! Right back on schedule!", "Splendid work, old chap! Almost worth pausing for tea!", "Capital! That is proper British flying!"],
+    retry: ["Steady on, old boy. Have another crack at it!", "Not to worry! Keep your chin up and try again."],
+    zoom: ["Pardon me! Coming through on the inside, thank you!", "Tally-ho! Nothing beats classic British engineering!", "Out of the way, youngsters! Experience coming through!"],
+    win: ["Pip pip, cheerio! First across the finish line!", "A most distinguished victory! Good show, my friend!", "Hip hip hooray! That calls for a spot of tea!"]
+  },
+  geebee: {
+    ask: ["Amigo! The great El Chupacabra needs your heroic help!", "My cape is tangled in the wind! Help me fly, amigo!", "Call upon your courage and boost the legend!"],
+    thanks: ["Gracias, amigo! You have awakened the champion!", "Olé! My wings sing with passion and speed!", "Magnificent! Even Rochelle will gasp at that boost!"],
+    retry: ["Do not fear, amigo! True heroes try again!", "Once more, with heart and drama! You can do it!"],
+    zoom: ["Behold! The masked marvel takes the lead!", "Make way for destiny! Olé!", "No wind can stop El Chupacabra!"],
+    win: ["Victory! The crowd goes wild for El Chupacabra!", "For glory, for drama, and for my friends! Olé!", "A legendary triumph! Tonight we celebrate!"]
+  },
+  p51d: {
+    ask: ["Hey, don't leave the champ in the back! Hit that boost!", "Come on, kid! I don't do second place! Help me out!", "Move it! A champion belongs out front!"],
+    thanks: ["Now that's what I'm talking about! Watch this speed!", "Not bad, kid! Now watch a real champion fly!", "Yeah! Nobody touches this green machine!"],
+    retry: ["Come on, focus! Try that one again!", "Almost! Give it another shot so we can dust these guys!"],
+    zoom: ["Out of my airspace! The champ is coming through!", "Eat my prop wash! See you at the finish!", "Green, mean, and built to win!"],
+    win: ["Hope the cameras got my good side! Number one again!", "Another trophy for the collection! Yeah!", "Undefeated! Still the king of the sky!"]
+  }
+};
+const PV_V2_IDS = new Set(Object.keys(PLANE_TALK_V2_EN));
+Object.entries(PLANE_TALK_V2_EN).forEach(([id, kinds])=>{
+  const t = PLANE_TALK[id] && PLANE_TALK[id].en;
+  if(!t) return;
+  Object.entries(kinds).forEach(([k, arr])=>{
+    t[k] = (t[k] || []).concat(arr);
+  });
+});
+function planePacks(r, L){ const id = r.c && r.c.def.id, v = planeVoice(r, L), ho = VO_HOST[id]; L = L || lang; if(ho) return [L + '-' + ho[L][0]]; const pks = v.voice ? [L + '-pv-' + v.voice].concat(VO_FOLD[id] ? [] : [L + '-pv-' + v.voice + '-' + id]) : []; if(L === 'en' && v.voice && PV_V2_IDS.has(id)) pks.push('en-pv-' + v.voice + '-' + id + '-v2'); return pks; }   // (VO_HOST: the pack its lines ride in)   // (VO_FOLD: one pack)
 function lnVoice(L){ return Object.assign({force:true}, planeVoice(LEARN.spk, L)); }
 /* who is helped next (2026-10-12, owner: "you shouldn't be helping the same plane every single time. It should switch"): a plane in
    the back half of st (the standings, leader first), the one helped least this race first so every plane gets its turn, never the
@@ -14017,8 +14172,9 @@ function lnTouchEnd(q){ if(LEARN.q !== q || q.done || q.live) return; lnTouchOff
 function lnTouchTap(el){ const q = LEARN.q, P = $('rqPics'); if(!q || q.done) return; const els = lnTouchEls(); if(!els.includes(el)) return;
   if(!q.touch || !P.classList.contains('touch')){ lnTouchOff(); q.touch = {seen: new Set(), n: els.length, free: true}; P.classList.add('touch'); void P.offsetWidth; }   // his own start, before any miss: they grow now, the answers stay as they were
   if(q.touch.seen.has(el)){ el.classList.remove('wob'); void el.getBoundingClientRect(); el.classList.add('wob'); return; }   // already counted: a small wobble
-  q.touch.seen.add(el); P.classList.remove('att'); const r = el.getBoundingClientRect(), pr = P.getBoundingClientRect(), bd = document.createElement('i'); bd.className = 'rq-bd'; bd.textContent = q.touch.seen.size;
-  bd.style.left = (r.right - pr.left - P.clientLeft - 24) + 'px'; bd.style.top = (r.top - pr.top - P.clientTop - 8) + 'px'; P.appendChild(bd);   // (the badge sits at the picture's top right corner)
+  q.touch.seen.add(el); const r = el.getBoundingClientRect(), pr = P.getBoundingClientRect(), cl = P.clientLeft, ct = P.clientTop;
+  P.classList.remove('att'); const bd = document.createElement('i'); bd.className = 'rq-bd'; bd.textContent = q.touch.seen.size;
+  bd.style.left = (r.right - pr.left - cl - 24) + 'px'; bd.style.top = (r.top - pr.top - ct - 8) + 'px'; P.appendChild(bd);   // (the badge sits at the picture's top right corner)
   el.classList.add('lit'); const k = q.touch.seen.size; audio(); say(String(k), herV(null, {qpref: /-nums-q$/}));
   pgLog('num', {lvl: LEARN.lvl, q: pgQ(q), touch: k, of: q.touch.n, try: q.pgN || 0});
   clearTimeout(q.touch.at); if(k < q.touch.n){ LEARN.help.push(q.touch.at = setTimeout(()=>{ if(LEARN.q === q && q.touch && P.classList.contains('touch')) P.classList.add('att'); }, 2500)); }
@@ -14908,8 +15064,8 @@ function wlHelper(){ return helperPick(standings().filter(wlOk), WL.last, r=>r.w
 /* a moment's voices: the narrator's parts and words in a woman's or a man's voice (the -m copies, for a boy plane) and the plane's own.
    Only one of the two is kept: decoded, wl and wlw are about 112 MB and their -m copies 118 MB, so a girl's moment after a boy's lets
    the man's copies go (picked 10 to 14 s ahead, so the new ones are decoded before the moment) */
-function wlPacks(r){ if(!r) return; voDrop(n=>n !== 'en-wl' && n !== 'en-wlw');   // her parts and words (she models them: wlHer), the narrator's copies let go; the plane's voice for its pleas and its praise
-  ['en-wl-q', 'en-wlw-q'].forEach(voPack); planePacks(r, 'en').forEach(voPack); }
+function wlPacks(r){ if(!r) return; voDrop(n=>n !== 'en-wl' && n !== 'en-wlw' && n !== 'en-wl-nat');   // her parts and words (she models them: wlHer), plus natural syllable breakdowns (en-wl-nat)
+  ['en-wl-q', 'en-wlw-q', 'en-wl-nat'].forEach(voPack); planePacks(r, 'en').forEach(voPack); }
 function wlFrame(dt){
   if(!WL.on) return 1;
   if(performance.now() < WLFX.freezeT) return 0;   // the launch's freeze-frame: everything holds for a moment
@@ -14979,13 +15135,35 @@ function wlStep(dt){
     else if(m.quiet >= 7 && !WLM.burst) wlJudge('nh', 'silence');   // the burst check heard nothing for 7 s: "Say it louder!" (it knows he is quiet)
   }
 }
-/* the model: the narrator says the parts slowly, each ring glowing as it is said, then "Your turn!" */
+/* the model: natural pronunciation first! Say the real whole word clearly first, then a natural breakdown (never distorted isolated "puh"/"kuh"/"chuh" schwas), then blend back into the whole word and "Your turn!" */
+const WL_FAKE_SCHWA = /^(puh|buh|kuh|guh|duh|tuh|chuh|suh|truh|fuh|luh|ruh|nuh)$|^\/.*\/$/;
 async function wlModel(m, intro){
   const u = wlU(), v = wlHer(), x = m.x;
   m.stage = 'model'; m.listen = false; wlStripRender();
   if(intro && !await wlSay([u.beatHint], Object.assign({}, v, {plain:[u.beatHint]}))) return;
-  const sp = x.parts.map(p=>p.s), marks = {}; sp.forEach((s, i)=>marks[i] = ()=>wlLit(i));
-  if(!await wlSay(sp, Object.assign({}, v, {plain: sp, gap: .42}), marks)) return;
+  if(x.kind === 'phrase'){
+    const sp = x.parts.map(p=>p.s), marks = {}; sp.forEach((s, i)=>marks[i] = ()=>wlLit(i));
+    if(!await wlSay(sp, Object.assign({}, v, {plain: sp, gap: .22}), marks)) return;
+  } else {
+    const slowW = wlSlow(x), fastW = wlFast(x), natKey = 'wl-nat:' + x.w.toLowerCase();
+    const hasNat = !!(VO.idx && VO.idx.clips && VO.idx.clips['en|' + natKey]);
+    const hasFakePart = x.parts.some(p=>WL_FAKE_SCHWA.test(p.s));
+    // 1. Always model the recognizable real word first
+    if(!await wlSay([slowW], Object.assign({}, v, {plain: [slowW]}), {0: ()=>wlLit(m.rings.length - 1)})) return;
+    // 2. Natural breakdown: prefer single-utterance Gemini syllable-paced clip; never play fake isolated schwas on 1-syllable cluster words
+    if(hasNat){
+      const natMark = {0: (du)=>{ const n = x.parts.length, step = Math.max(.18, (du || 1.2) / Math.max(1, n)); for(let i=0;i<n;i++) wlAt(i*step, ()=>wlLit(i)); }};
+      if(!await wlSay([natKey], Object.assign({}, v, {plain: [natKey], pref: /-wl-nat$/}), natMark)) return;
+    } else if(hasFakePart || x.parts.length <= 2){
+      const sweepMark = {0: (du)=>{ const n = x.parts.length, step = Math.max(.12, (du || .7) / Math.max(1, n)); for(let i=0;i<n;i++) wlAt(i*step, ()=>wlLit(i)); }};
+      if(!await wlSay([slowW], Object.assign({}, v, {plain: [slowW], rate: .86}), sweepMark)) return;
+    } else {
+      const sp = x.parts.map(p=>p.s), marks = {}; sp.forEach((s, i)=>marks[i] = ()=>wlLit(i));
+      if(!await wlSay(sp, Object.assign({}, v, {plain: sp, gap: .16}), marks)) return;
+    }
+    // 3. Blend right back into the normal whole word
+    if(!await wlSay([fastW], Object.assign({}, v, {plain: [fastW]}), {0: ()=>wlLit(m.rings.length - 1)})) return;
+  }
   const tapFirst = m.mode === 'tap' && !WL.tapSaid; if(tapFirst) WL.tapSaid = true;
   if(m.mode === 'mic') wlMicOpen();   // opening starts with "Your turn!" (which the gate skips), so the mic is ready for his first syllable; the model before it plays with the mic closed (iOS turns other sound down while it captures)
   if(!await wlSay(m.ro ? roLine(m.guide, tapFirst ? 'tapit' : 'turn') : [tapFirst ? u.wlTapIt : u.yourTurn], v)) return;
