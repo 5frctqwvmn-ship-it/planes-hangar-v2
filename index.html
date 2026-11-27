@@ -1242,7 +1242,7 @@ function G(def){
 }
 const S = (id, part, match, texts, extra) => Object.assign({id, part, match}, texts, extra||{});
 
-G({id:'dromader', glb:'models/dromader.json', name:'PZL-Mielec M-18 Dromader', short:'Dromader', character:'Dusty Crophopper',
+G({id:'dromader', glb:'models/dromader.json', faceEyes:'shield', shieldK:{size:1.3, fwd:.4, up:.15}, name:'PZL-Mielec M-18 Dromader', short:'Dromader', character:'Dusty Crophopper',
   credit:'M-18B Dromader by Pavel Cueto and Fernando Espinosa',
   note:{en:'Dusty is a mix of three crop dusters: the Air Tractor AT-502, the Cessna AGwagon and this one, the PZL-Mielec M-18 Dromader. The Dromader is the only one of the three with an open 3D model, so it stands in here.',
         es:'Dusty es una mezcla de tres avionetas fumigadoras: el Air Tractor AT-502, el Cessna AGwagon y este, el PZL-Mielec M-18 Dromader. El Dromader es el único de los tres con un modelo 3D abierto, así que se usa aquí.'},
@@ -1261,7 +1261,7 @@ G({id:'dromader', glb:'models/dromader.json', name:'PZL-Mielec M-18 Dromader', s
 /* Dusty's firefighting version: the same Dromader model on amphibious floats (built in code, buildFloats), wheels hidden,
    water from the belly instead of crop spray. Real single-engine water scoopers skim a lake at about 65 knots and fill
    about 800 gallons in under 15 seconds. */
-G({id:'dromaderf', base:'dromader', film:'fr', glb:'models/dromader.json', name:'PZL-Mielec M-18 Dromader on floats', short:'Fire Dromader', character:'Dusty Crophopper',
+G({id:'dromaderf', base:'dromader', film:'fr', glb:'models/dromader.json', faceEyes:'shield', shieldK:{size:1.3, fwd:.4, up:.15}, name:'PZL-Mielec M-18 Dromader on floats', short:'Fire Dromader', character:'Dusty Crophopper',
   credit:'M-18B Dromader by Pavel Cueto and Fernando Espinosa; floats built for this game',
   note:{en:'The Dromader is a strong farm plane that can also fight fires. With floats, it scoops water from lakes and drops it on fires.',
         es:'El Dromader es un avión fuerte del campo que también combate incendios. Con flotadores, toma agua de los lagos y la suelta sobre el fuego.'},
@@ -1278,7 +1278,7 @@ G({id:'dromaderf', base:'dromader', film:'fr', glb:'models/dromader.json', name:
     S('prop',P('Propeller','Hélice','prop'),'^(Aspa|GiroHelice)',{en:['Last part: the propeller','Four blades on the big radial engine. Give it a spin.'],es:['Última pieza: la hélice','Cuatro aspas en el gran motor radial. Dale una vuelta.']})
   ]});
 
-G({id:'f4u', retract:{main:'back',tail:'fwd'}, glb:'models/f4u.json', name:'Vought F4U-1 Corsair', short:'Corsair', character:'Skipper Riley',
+G({id:'f4u', retract:{main:'back',tail:'fwd'}, glb:'models/f4u.json', faceEyes:'shield', shieldK:{size:1.3, fwd:.35, up:.15}, name:'Vought F4U-1 Corsair', short:'Corsair', character:'Skipper Riley',
   credit:'F4U Corsair by Detlef Faber',
   spec:{span:['41 ft','12.5 m'],len:['33 ft 4 in','10.1 m'],first:['May 29, 1940','29 de mayo de 1940']},
   paint:{a:'#233a5e',b:'#2d3436'}, prop:true,
@@ -1292,7 +1292,7 @@ G({id:'f4u', retract:{main:'back',tail:'fwd'}, glb:'models/f4u.json', name:'Voug
     S('prop',P('Propeller','Hélice','prop'),'^(prop|hubturn)$',{en:['Last part: the propeller','Three blades, more than 13 feet across.'],es:['Última pieza: la hélice','Tres aspas, de más de 13 pies.']})
   ]});
 
-G({id:'p51d', retract:{main:'in',tail:'fwd'}, glb:'models/p51d.json', faceEyes:'shield', shieldK:{size:1.25}, name:'North American P-51D Mustang', short:'Mustang', character:'Ripslinger',
+G({id:'p51d', retract:{main:'in',tail:'fwd'}, glb:'models/p51d.json', faceEyes:'shield', shieldK:{size:1.38, fwd:.25, up:-.10}, name:'North American P-51D Mustang', short:'Mustang', character:'Ripslinger',
   credit:'P-51D by Jim Wilson, Jon Berndt and Hal V. Engel', metal:true, contra:.42,
   note:{en:'Ripslinger is a custom racer. His closest real match is Precious Metal, a race-modified P-51D with contra-rotating propellers. This is a P-51D in bare aluminum, fitted here with two propellers like Precious Metal\'s.',
         es:'Ripslinger es un avión de carreras inventado. Su pariente real más cercano es Precious Metal, un P-51D modificado con hélices contrarrotativas. Este es un P-51D en aluminio sin pintar, aquí con dos hélices como las de Precious Metal.'},
@@ -1354,7 +1354,7 @@ G({id:'longez', fem:true, retract:{nose:'back'}, glb:'models/longez.json', faceE
     S('prop',P('Pusher propeller','Hélice impulsora','prop'),'^(helice|bol)',{en:['Last part: the pusher prop','The engine is in back, so the propeller pushes instead of pulls.'],es:['Última pieza: la hélice de empuje','El motor va atrás, así que la hélice empuja en vez de jalar.']})
   ]});
 
-G({id:'stearman', glb:'models/stearman.json', name:'Boeing-Stearman Model 75 (PT-17)', short:'Stearman', character:'Leadbottom',
+G({id:'stearman', glb:'models/stearman.json', faceEyes:'shield', shieldK:{size:1.75, fwd:.65, up:.35}, name:'Boeing-Stearman Model 75 (PT-17)', short:'Stearman', character:'Leadbottom',
   credit:'Stearman by Emmanuel Baranger',
   note:{en:'Shown in the blue and yellow of a U.S. Army PT-17 trainer. The Navy version, the N2S, was painted all yellow.',
         es:'Se muestra con el azul y amarillo de un entrenador PT-17 del Ejército. La versión de la Marina, el N2S, iba toda amarilla.'},
@@ -1371,7 +1371,7 @@ G({id:'stearman', glb:'models/stearman.json', name:'Boeing-Stearman Model 75 (PT
     S('prop',P('Propeller','Hélice','prop'),'^(helice|bol)',{en:['Last part: the propeller','Two blades. Give it a spin.'],es:['Última pieza: la hélice','Dos aspas. Dale una vuelta.']})
   ]});
 
-G({id:'f18', retract:{main:'back',nose:'fwd'}, glb:'models/f18.json', name:'McDonnell Douglas F/A-18C Hornet', short:'Hornet', character:'Echo & Bravo', jet:true,
+G({id:'f18', retract:{main:'back',nose:'fwd'}, glb:'models/f18.json', faceEyes:'shield', shieldK:{size:1.35, fwd:.4, up:.2}, name:'McDonnell Douglas F/A-18C Hornet', short:'Hornet', character:'Echo & Bravo', jet:true,
   credit:'F/A-18C by Mathias Froehlich and StuartC',
   note:{en:'Echo and Bravo are Super Hornets (F/A-18E). No open Super Hornet model was available, so this is the earlier F/A-18C Hornet. The Super Hornet is about 25% larger, with square-cut intakes.',
         es:'Echo y Bravo son Super Hornet (F/A-18E). No había un modelo abierto del Super Hornet, así que este es el F/A-18C Hornet anterior. El Super Hornet es como 25% más grande, con tomas de aire cuadradas.'},
@@ -1387,7 +1387,7 @@ G({id:'f18', retract:{main:'back',nose:'fwd'}, glb:'models/f18.json', name:'McDo
     S('cab',P('Canopy','Cabina','canopy'),'^(Canopy|CabineClosure)',{en:['Close the canopy','One pilot in the C model.'],es:['Cierra la cabina','Un solo piloto en el modelo C.']})
   ]});
 
-G({id:'aerocar', glb:'models/aerocar.json', name:'Taylor Aerocar', short:'Aerocar', character:'Franz', pusher:true, loose:'^(wing|aileron|tail$|carbody\\.?002$)',
+G({id:'aerocar', glb:'models/aerocar.json', faceEyes:'shield', shieldK:{size:1.3, fwd:.45, up:.15}, name:'Taylor Aerocar', short:'Aerocar', character:'Franz', pusher:true, loose:'^(wing|aileron|tail$|carbody\\.?002$)',
   tailProp:{x:-4.3, y:-.05, r:.95, p:1.45},   // his pusher propeller, made in code (buildTailProp): the tail cone's tip, the blade radius, the pitch (the model's metres)
   credit:'Aerocar by Gijs de Rooy',
   note:{en:'A real flying car. Franz is the flying car of the movie. This model wears the red and black of Aerocar N103D.',
@@ -1421,7 +1421,7 @@ G({id:'bonanza', fem:true, superV:true, twin:true, retract:{main:'in',nose:'back
     S('prop',P('Propellers','Hélices','prop',2),'^__none__$',{en:['Last parts: two propellers','Two blades on each engine, spinning out on the wings.'],es:['Últimas piezas: dos hélices','Dos aspas en cada motor, girando en las alas.']})
   ]});
 
-G({id:'cap10', glb:'models/cap10.json', name:'Mudry CAP 10B', short:'CAP 10', character:'Ned & Zed',
+G({id:'cap10', glb:'models/cap10.json', faceEyes:'shield', shieldK:{size:1.35, fwd:.4, up:.18}, name:'Mudry CAP 10B', short:'CAP 10', character:'Ned & Zed',
   credit:'CAP 10B by Emmanuel Baranger and the FlightGear contributors',
   note:{en:'Sources name the Zivko Edge 540 and MX Aircraft MXS, or the Extra 300. No open models of those exist, so this is the Mudry CAP 10B, a different low-wing aerobatic plane from the same world of stunt flying.',
         es:'Las fuentes dicen Zivko Edge 540 y MX Aircraft MXS, o Extra 300. No hay modelos abiertos de esos, así que este es el Mudry CAP 10B, otro avión acrobático de ala baja.'},
@@ -1659,7 +1659,7 @@ const LOOKS = {
   bonanza:[[1,'Rose Pink','Rosa brillante','#ea3f88','#f5f5f2']],
   cap10:[[1,'Green','Verde','#4a922d','#335120'],[2,'Cream','Crema','#efece2','#2b2b2b']]
 };
-const DEFAULT_LOOK = {p51d: 1, dh88: 1, geebee: 1, longez: 1, bonanza: 1};
+const DEFAULT_LOOK = {dromader: 1, dromaderf: 2, p51d: 1, dh88: 1, geebee: 1, longez: 1, bonanza: 1, stearman: 1, cap10: 1, f18: 2, aerocar: 1};
 MODELS.forEach(d=>{ const b = d.base || d.id; d.looks = (LOOKS[b] || []).map(([n, en, es, a, b2])=>({n, en, es, sw:[a, b2], glb:`models/${b}-look${n}.json`})); });   // a variant shares its base aircraft's looks
 function lookOf(d){ const raw = saveGet('hangar-look-' + d.id); const n = raw !== null && raw !== undefined && raw !== '' ? +raw : (DEFAULT_LOOK[d.id] || 0); return d.looks.some(l=>l.n === n) ? n : 0; }
 const modelKey = (d, n)=> n ? `${d.id}@look${n}` : d.id;       // the model cache is per aircraft AND look
@@ -3705,7 +3705,7 @@ function applyPaint(c){
   gfxApply(c);   // the graphics (section "graphics"): Baby Beluga's tail and sweep come and go with the Original look
 }
 /* "paint the windows": one switch per plane (hangar-glass-<id>), shown in the Paint and Draw tabs; opaque by default on the 5 original-roster racers so windshield eyes sit on solid painted glass */
-const DEFAULT_GLASS = {p51d: 1, dh88: 1, geebee: 1, longez: 1, bonanza: 1};
+const DEFAULT_GLASS = {dromader: 1, dromaderf: 1, f4u: 1, p51d: 1, dh88: 1, geebee: 1, longez: 1, bonanza: 1, stearman: 1, cap10: 1, f18: 1, aerocar: 1};
 const glassOn = c=>{ const id = (c || cur).def.id, v = saveGet('hangar-glass-' + id); return v !== null ? v === '1' : !!DEFAULT_GLASS[id]; };
 function setGlass(c, on){ saveSet('hangar-glass-' + c.def.id, on ? '1' : (DEFAULT_GLASS[c.def.id] ? '0' : null)); DR.pick = null; const S = DRAW[c.def.id]; if(S) S.masks = null; applyPaint(c); applyDraw(c); }
 function glassToggle(){ const u = UI[lang], on = glassOn(), b = document.createElement('button'); b.className = 'tool glass-tg'; b.setAttribute('aria-pressed', on);
@@ -5428,8 +5428,8 @@ function computeExtras(def, wrap, groups, bb){
 const GLASS = {color:'#ffffff', opacity:.21, roughness:.45, metalness:.1, env:.7};
 const FACE_K = {at:.6, size:.45, sep:.27, max:.09, elev:58*Math.PI/180, az:63*Math.PI/180, tilt:35*Math.PI/180};   // the Hornet's eyes face 58 degrees up, 63 degrees out from straight ahead   // Hornet-style default eyes: where, how big and how far apart, against the nose's width
 const FACES = [['off','Off','Sin cara'],['friendly','Friendly','Amigable'],['racer','Racer','Corredor'],['silly','Silly','Chistosa']];
-const DEFAULT_FACE = {p51d: 'racer', geebee: 'racer'};
-const DEFAULT_EYEJOIN = {p51d: 1, dh88: 1, geebee: 1, longez: 1, bonanza: 1};
+const DEFAULT_FACE = {p51d: 'racer', geebee: 'racer', cap10: 'racer', f18: 'racer'};
+const DEFAULT_EYEJOIN = {dromader: 1, dromaderf: 1, f4u: 1, p51d: 1, dh88: 1, geebee: 1, longez: 1, bonanza: 1, stearman: 1, cap10: 1, f18: 1, aerocar: 1};
 function faceStyleOf(id){ return saveGet('hangar-face-'+id) || DEFAULT_FACE[id] || 'friendly'; }
 function eyeJoinOf(id){ const v = saveGet('hangar-eyejoin-'+id); return v !== null ? v === '1' : !!DEFAULT_EYEJOIN[id]; }
 function faceDefault(c){ return {eyes:(c && c.def && c.def.faceEyes) || 'nose', mouth:'chin', scale:1}; }   // Windshield is offered where a plane has glass; not the default until its sizing is checked on every plane (def.faceEyes: Windlifter and Cabbie look out of their windscreens, as in the film; owner, 2026-10-30: the eyes on their blunt noses looked squashed)
@@ -5496,14 +5496,149 @@ function drawEye(ctx, style, side, lx, ly, blink, fem){
       [1.1, 1.2, 1.31].forEach((a, i)=>{ const an = (o < 0 ? a : 3 - a)*Math.PI; lash(cx + (rx - 5)*Math.cos(an), cy + (Math.max(4, ry) - 5)*Math.sin(an), ...LASH[i], false); }); } }
   ctx.restore();
 }
-/* joined eyes: both eyes inside one shared outline (like one windshield holding two eyes), drawn on one wide canvas */
+/* Pixar/Disney Planes-style windshield eyes: seamless off-white sclera blended into the opaque windshield (NO thick black goggle-pill border),
+   character-colored sculpted upper eyelids, rich glossy radial-shaded irises in each character's movie eye color, and expressive brows/lashes. */
+const CHAR_EYES = {
+  dromader:  {lid:'#f26a1b', iris:'#2d8be6', iris2:'#63b8ff', droop:.24, slant:-.04},
+  dromaderf: {lid:'#e8451e', iris:'#2d8be6', iris2:'#63b8ff', droop:.26, slant:.04},
+  f4u:       {lid:'#1d3557', iris:'#46769c', iris2:'#7fb0d4', droop:.40, slant:.08},
+  p51d:      {lid:'#169242', iris:'#cf8f14', iris2:'#ffd24c', droop:.38, slant:.22},
+  dh88:      {lid:'#1c4ca2', iris:'#3c688a', iris2:'#76a8cc', droop:.38, slant:.05},
+  geebee:    {lid:'#da1e24', iris:'#6e3a18', iris2:'#a86432', droop:.30, slant:.10},
+  longez:    {lid:'#f26a1b', iris:'#7a4b22', iris2:'#c48a47', droop:.26, slant:-.05, fem:1},
+  bonanza:   {lid:'#ea3f88', iris:'#4f63c7', iris2:'#8fa2ff', droop:.25, slant:-.05, fem:1},
+  stearman:  {lid:'#d9a01b', iris:'#647a38', iris2:'#9db562', droop:.44, slant:.03},
+  cap10:     {lid:'#189e4b', iris:'#2a8c4e', iris2:'#5fd188', droop:.36, slant:.18},
+  f18:       {lid:'#4b5b6b', iris:'#3378ba', iris2:'#73b3ed', droop:.34, slant:.14},
+  aerocar:   {lid:'#4fa88a', iris:'#3378ba', iris2:'#73b3ed', droop:.22, slant:-.04}
+};
 function drawEyesJoined(f, blink, jC, eyeC){
-  jC = jC || f.jC; eyeC = eyeC || f.eyeC; const ctx = jC.getContext('2d'), W = 512, cy = 130, ry = 118*Math.max(.12, 1 - blink), r = Math.min(ry, 96), x0 = 10, x1 = W - 10;
-  const shape = ()=>{ ctx.beginPath(); ctx.moveTo(x0 + r, cy - ry); ctx.lineTo(x1 - r, cy - ry); ctx.quadraticCurveTo(x1, cy - ry, x1, cy - ry + r); ctx.lineTo(x1, cy + ry - r); ctx.quadraticCurveTo(x1, cy + ry, x1 - r, cy + ry);
-    ctx.lineTo(x0 + r, cy + ry); ctx.quadraticCurveTo(x0, cy + ry, x0, cy + ry - r); ctx.lineTo(x0, cy - ry + r); ctx.quadraticCurveTo(x0, cy - ry, x0 + r, cy - ry); ctx.closePath(); };
-  ctx.clearRect(0, 0, W, 256); ctx.save(); shape(); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.clip();
-  [0, 1].forEach(i=>{ drawEye(eyeC[i].getContext('2d'), f.style, i === 0 ? 1 : -1, f.lx, f.ly, blink, f.fem); ctx.drawImage(eyeC[i], 22 + i*234, 8, 234, 244); });
-  ctx.restore(); ctx.lineWidth = 12; ctx.strokeStyle = '#161819'; shape(); ctx.stroke();
+  jC = jC || f.jC; eyeC = eyeC || f.eyeC;
+  const ctx = jC.getContext('2d'), W = 512, H = 256;
+  ctx.clearRect(0, 0, W, H);
+  const P = f.charId && CHAR_EYES[f.charId];
+  if(!P){
+    // Original fallback for non-original-roster aircraft
+    const cy = 130, ry = 118*Math.max(.12, 1 - blink), r = Math.min(ry, 96), x0 = 10, x1 = W - 10;
+    const shape = ()=>{ ctx.beginPath(); ctx.moveTo(x0 + r, cy - ry); ctx.lineTo(x1 - r, cy - ry); ctx.quadraticCurveTo(x1, cy - ry, x1, cy - ry + r); ctx.lineTo(x1, cy + ry - r); ctx.quadraticCurveTo(x1, cy + ry, x1 - r, cy + ry);
+      ctx.lineTo(x0 + r, cy + ry); ctx.quadraticCurveTo(x0, cy + ry, x0, cy + ry - r); ctx.lineTo(x0, cy - ry + r); ctx.quadraticCurveTo(x0, cy - ry, x0 + r, cy - ry); ctx.closePath(); };
+    ctx.save(); shape(); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.clip();
+    [0, 1].forEach(i=>{ drawEye(eyeC[i].getContext('2d'), f.style, i === 0 ? 1 : -1, f.lx, f.ly, blink, f.fem); ctx.drawImage(eyeC[i], 22 + i*234, 8, 234, 244); });
+    ctx.restore(); ctx.lineWidth = 12; ctx.strokeStyle = '#161819'; shape(); ctx.stroke();
+    return;
+  }
+  // Seamless Pixar windshield-eye rendering (soft windshield shape, NO thick black goggle outline)
+  const padX = 14, padY = 12, rx = 54;
+  const wsPath = ()=>{
+    ctx.beginPath();
+    ctx.moveTo(padX + rx, padY);
+    ctx.lineTo(W - padX - rx, padY);
+    ctx.quadraticCurveTo(W - padX, padY, W - padX, padY + rx);
+    ctx.lineTo(W - padX, H - padY - rx);
+    ctx.quadraticCurveTo(W - padX, H - padY, W - padX - rx, H - padY);
+    ctx.lineTo(padX + rx, H - padY);
+    ctx.quadraticCurveTo(padX, H - padY, padX, H - padY - rx);
+    ctx.lineTo(padX, padY + rx);
+    ctx.quadraticCurveTo(padX, padY, padX + rx, padY);
+    ctx.closePath();
+  };
+  ctx.save();
+  wsPath();
+  // Softly shaded creamy off-white sclera matching the opaque windshield
+  const bg = ctx.createLinearGradient(0, padY, 0, H - padY);
+  bg.addColorStop(0, '#dde4ec');
+  bg.addColorStop(.28, '#f6f8fb');
+  bg.addColorStop(.82, '#eef2f7');
+  bg.addColorStop(1, '#d8e0ea');
+  ctx.fillStyle = bg; ctx.fill();
+  ctx.clip();
+  // Subtle center windshield divider shadow (gives depth between left & right eye without looking like cartoon goggles)
+  const midG = ctx.createLinearGradient(W/2 - 22, 0, W/2 + 22, 0);
+  midG.addColorStop(0, 'rgba(30,45,65,0)');
+  midG.addColorStop(.5, 'rgba(30,45,65,0.10)');
+  midG.addColorStop(1, 'rgba(30,45,65,0)');
+  ctx.fillStyle = midG; ctx.fillRect(W/2 - 22, 0, 44, H);
+
+  const fem = !!(P.fem || f.fem);
+  const open = Math.max(0, 1 - blink);
+  // Draw both glossy Pixar irises
+  if(open > .14){
+    const centers = [W * .305, W * .695];
+    const baseCy = H * .56;
+    const irisR = fem ? 58 : 54;
+    centers.forEach(cx=>{
+      const px = cx + (f.lx || 0) * 34;
+      const py = baseCy - (f.ly || 0) * 24;
+      // Soft ambient shadow around iris
+      ctx.beginPath(); ctx.arc(px, py, irisR + 5, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(20,30,45,0.16)'; ctx.fill();
+      // Rich radial gradient iris
+      const ig = ctx.createRadialGradient(px - irisR*.18, py - irisR*.22, irisR*.15, px, py, irisR);
+      ig.addColorStop(0, P.iris2);
+      ig.addColorStop(.62, P.iris);
+      ig.addColorStop(.90, '#182028');
+      ig.addColorStop(1, '#0d1218');
+      ctx.beginPath(); ctx.arc(px, py, irisR, 0, Math.PI*2);
+      ctx.fillStyle = ig; ctx.fill();
+      // Lower bright bounce crescent (classic Pixar eye glow)
+      ctx.save(); ctx.beginPath(); ctx.arc(px, py, irisR*.82, 0, Math.PI*2); ctx.clip();
+      ctx.beginPath(); ctx.arc(px, py + irisR*.38, irisR*.62, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fill();
+      ctx.restore();
+      // Crisp deep black pupil
+      ctx.beginPath(); ctx.arc(px, py, irisR * .47, 0, Math.PI*2);
+      ctx.fillStyle = '#0a0c10'; ctx.fill();
+      // Primary + secondary glossy specular catchlights
+      ctx.beginPath(); ctx.arc(px - irisR*.32, py - irisR*.32, irisR*.21, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(255,255,255,0.94)'; ctx.fill();
+      ctx.beginPath(); ctx.arc(px + irisR*.26, py + irisR*.24, irisR*.09, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fill();
+    });
+  }
+  // Character-colored sculpted upper eyelids (sweeping across top of windshield)
+  const lidBase = H * (P.droop + (1 - open) * (0.64 - P.droop));
+  const slantPx = H * (P.slant || 0) * (f.style === 'racer' ? 1.15 : 0.85);
+  // Subtle cast shadow on the white sclera directly under the upper lid
+  ctx.beginPath();
+  ctx.moveTo(0, 0); ctx.lineTo(W, 0);
+  ctx.lineTo(W, lidBase - slantPx + 14);
+  ctx.quadraticCurveTo(W * .75, lidBase + 4 + 14, W * .5, lidBase + slantPx + 18);
+  ctx.quadraticCurveTo(W * .25, lidBase + 4 + 14, 0, lidBase - slantPx + 14);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(20,30,45,0.20)'; ctx.fill();
+  // Painted eyelid body in the character's livery color
+  ctx.beginPath();
+  ctx.moveTo(0, 0); ctx.lineTo(W, 0);
+  ctx.lineTo(W, lidBase - slantPx);
+  ctx.quadraticCurveTo(W * .75, lidBase - 6, W * .5, lidBase + slantPx);
+  ctx.quadraticCurveTo(W * .25, lidBase - 6, 0, lidBase - slantPx);
+  ctx.closePath();
+  const lg = ctx.createLinearGradient(0, 0, 0, lidBase + 20);
+  lg.addColorStop(0, P.lid);
+  lg.addColorStop(1, P.lid);
+  ctx.fillStyle = lg; ctx.fill();
+  // Crisp dark lashline along the lower edge of the sculpted eyelid
+  ctx.beginPath();
+  ctx.moveTo(0, lidBase - slantPx);
+  ctx.quadraticCurveTo(W * .25, lidBase - 6, W * .5, lidBase + slantPx);
+  ctx.quadraticCurveTo(W * .75, lidBase - 6, W, lidBase - slantPx);
+  ctx.lineWidth = fem ? 9 : 6; ctx.strokeStyle = '#181c20'; ctx.lineCap = 'round'; ctx.stroke();
+  // Feminine curved eyelashes on outer corners for Rochelle & Ishani
+  if(fem && open > .25){
+    ctx.strokeStyle = '#14181c'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    for(const sg of [-1, 1]){
+      const ex = sg < 0 ? 52 : W - 52, ey = lidBase - slantPx + 2;
+      for(let k=0;k<3;k++){
+        ctx.beginPath();
+        ctx.moveTo(ex + sg*k*11, ey - k*2);
+        ctx.quadraticCurveTo(ex + sg*(k*11 + 14), ey - 18 - k*5, ex + sg*(k*11 + 26), ey - 24 - k*6);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+  // Thin dark rubber windshield gasket rim (subtle, realistic, NOT thick cartoon goggle outline)
+  ctx.save(); wsPath(); ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(24,30,38,0.65)'; ctx.stroke(); ctx.restore();
 }
 function drawMouth(ctx, style){
   const W = 256, H = 128; ctx.clearRect(0,0,W,H); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -5560,7 +5695,7 @@ function buildFace0(c){
     const mk = (w,h)=>{ const cv = document.createElement('canvas'); cv.width = w; cv.height = h; return cv; };
     const eyeC = [mk(256,256), mk(256,256)], mouthC = mk(256,128);
     const jC = mk(512,256);
-    c.face = {fem: !!c.def.fem, joined: eyeJoinOf(c.def.id), jC, jT: new T.CanvasTexture(jC), style: faceStyleOf(c.def.id), eyeC, eyeT: eyeC.map(cv=>new T.CanvasTexture(cv)), mouthC, mouthT: new T.CanvasTexture(mouthC), meshes:[], lx:0, ly:0, blinkT: 1+Math.random()*3, key:''};
+    c.face = {charId: c.def.id, fem: !!c.def.fem, joined: eyeJoinOf(c.def.id), jC, jT: new T.CanvasTexture(jC), style: faceStyleOf(c.def.id), eyeC, eyeT: eyeC.map(cv=>new T.CanvasTexture(cv)), mouthC, mouthT: new T.CanvasTexture(mouthC), meshes:[], lx:0, ly:0, blinkT: 1+Math.random()*3, key:''};
     if(c.facePlace === undefined) c.facePlace = facePlaceSaved(c.def.id);
     if(c.pair){ const f = c.face; f.eyeC2 = [mk(256,256), mk(256,256)]; f.eyeT2 = f.eyeC2.map(cv=>new T.CanvasTexture(cv)); f.jC2 = mk(512,256); f.jT2 = new T.CanvasTexture(f.jC2); f.blinkT2 = f.blinkT + .22; }   // Zed's own eyes (twinMat), blinking a little after Ned's
   }
@@ -6724,9 +6859,10 @@ const GFX_OZ = {x0: 35, x1: 45, y: 8.0, h: 1.3, w: 13, col: '#2b3035'};
 function gfxOzzie(g, side){ const S = GFX_OZ, X = x=>(OZ.C - x)*.3048, Y = y=>y*.3048, h = Y(S.h), tw = gfxShW('MARINES', h), x0 = (X(S.x0) + X(S.x1))/2 - tw/2;
   g.save(); if(side === 'L'){ const m = x0 + tw/2; g.translate(m, 0); g.scale(-1, 1); g.translate(-m, 0); } gfxShWord(g, 'MARINES', x0, Y(S.y), h, S.w, S.col); g.restore(); }
 
-/* Movie-faithful character graphics for the 5 priority original-roster racers (p51d Ripslinger #13, bonanza Rochelle #22, longez Ishani #6, dh88 Bulldog #11, geebee El Chupacabra #5).
-   Drawn in model metres using M.S = [x0(tail), x1(nose), s0(bottom), s1(top)] and M.Wv = [wx0(trailing), wx1(leading), sp(span)]. */
-const GFX_RACER_IDS = new Set(['p51d', 'bonanza', 'longez', 'dh88', 'geebee']);
+/* Movie-faithful character graphics for the full original Planes (2013) roster:
+   dromader (Dusty #7), dromaderf (Fire Dusty #7), f4u (Skipper), p51d (Ripslinger #13), dh88 (Bulldog #11), geebee (El Chupacabra #5),
+   longez (Ishani #6), bonanza (Rochelle #22), stearman (Leadbottom), cap10 (Ned & Zed #00), f18 (Echo & Bravo), aerocar (Franz). */
+const GFX_RACER_IDS = new Set(['dromader', 'dromaderf', 'f4u', 'p51d', 'bonanza', 'longez', 'dh88', 'geebee', 'stearman', 'cap10', 'f18', 'aerocar']);
 function gfxMapleLeaf(g, cx, cy, r, col, stroke){
   const pts = [[0,1],[-.16,.46],[-.52,.64],[-.42,.26],[-.92,.28],[-.68,.02],[-.84,-.18],[-.38,-.22],[-.46,-.46],[-.07,-.38],[-.07,-.95],[.07,-.95],[.07,-.38],[.46,-.46],[.38,-.22],[.84,-.18],[.68,.02],[.92,.28],[.42,.26],[.52,.64],[.16,.46]];
   g.save(); g.translate(cx, cy); g.beginPath();
@@ -6853,6 +6989,57 @@ function gfxRacer(g, id, side, M){
     gfxStar5(g, X(.64), Y(.52), H*.085, '#ffd23f', '#15191d');
     // Red #5 with black & yellow border clear of the flowing cape
     gfxBadgeNum(g, side, X(.28), Y(.52), H*.23, '5', '#da1e24', '#ffd23f', '#15191d', '#ffd23f');
+  } else if(id === 'dromader'){
+    // Dusty Crophopper: crisp white lower belly, royal blue & white racing stripe from nose to tail, bold #7
+    g.fillStyle = '#f5f7fa'; g.fillRect(X(0), Y(0), L, H*.36);
+    g.beginPath();
+    g.moveTo(X(.98), Y(.42)); g.lineTo(X(.04), Y(.48)); g.lineTo(X(.04), Y(.34)); g.lineTo(X(.98), Y(.30)); g.closePath();
+    g.fillStyle = '#1a5fb4'; g.fill();
+    g.lineWidth = H*.022; g.strokeStyle = '#ffffff'; g.stroke();
+    gfxStar5(g, X(.74), Y(.39), H*.075, '#ffffff', '#1a5fb4');
+    gfxBadgeNum(g, side, X(.28), Y(.36), H*.21, '7', '#ffffff', '#1a5fb4', '#f26a1b', '#ffffff');
+  } else if(id === 'dromaderf'){
+    // Fire Dusty: bright firefighter white & yellow safety stripe + #7 fire badge
+    g.fillStyle = '#f5f7fa'; g.fillRect(X(0), Y(0), L, H*.32);
+    g.beginPath();
+    g.moveTo(X(.98), Y(.42)); g.lineTo(X(.04), Y(.46)); g.lineTo(X(.04), Y(.33)); g.lineTo(X(.98), Y(.31)); g.closePath();
+    g.fillStyle = '#ffd23f'; g.fill();
+    g.lineWidth = H*.02; g.strokeStyle = '#c81d25'; g.stroke();
+    gfxBadgeNum(g, side, X(.28), Y(.36), H*.21, '7', '#ffd23f', '#15191d', '#c81d25', '#ffd23f');
+  } else if(id === 'f4u'){
+    // Skipper Riley: deep Navy Corsair blue with crisp white racing stripe, golden nose ring, Jolly Wrenches white star emblem
+    g.fillStyle = '#f4c20d'; g.fillRect(X(.91), Y(.16), L*.07, H*.68);
+    g.fillStyle = '#ffffff'; g.fillRect(X(.12), Y(.42), L*.72, H*.085);
+    g.fillStyle = '#1d3557'; g.fillRect(X(.12), Y(.445), L*.72, H*.032);
+    gfxStar5(g, X(.32), Y(.46), H*.13, '#ffffff', '#1d3557');
+  } else if(id === 'stearman'){
+    // Leadbottom: vintage golden-yellow & olive-green crop-duster stripe
+    g.beginPath();
+    g.moveTo(X(.96), Y(.46)); g.lineTo(X(.06), Y(.48)); g.lineTo(X(.06), Y(.36)); g.lineTo(X(.96), Y(.34)); g.closePath();
+    g.fillStyle = '#3d5a2e'; g.fill();
+    g.lineWidth = H*.02; g.strokeStyle = '#c82828'; g.stroke();
+  } else if(id === 'cap10'){
+    // Ned & Zed: Team RPX emerald green front, carbon-black rear, blazing orange speed stripe, #00
+    g.fillStyle = '#15191d';
+    g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(X(.44), Y(0)); g.lineTo(X(.36), Y(1)); g.lineTo(X(0), Y(1)); g.closePath(); g.fill();
+    g.beginPath();
+    g.moveTo(X(.96), Y(.44)); g.quadraticCurveTo(X(.58), Y(.26), X(.08), Y(.46));
+    g.lineTo(X(.08), Y(.36)); g.quadraticCurveTo(X(.58), Y(.18), X(.96), Y(.35)); g.closePath();
+    g.fillStyle = '#ff6d14'; g.fill();
+    g.lineWidth = H*.018; g.strokeStyle = '#ffd046'; g.stroke();
+    gfxBadgeNum(g, side, X(.24), Y(.46), H*.23, '00', '#ff7b1a', '#ffffff', '#15191d', '#189e4b');
+  } else if(id === 'f18'){
+    // Echo & Bravo: Navy Jolly Wrenches tactical grey with navy-blue & gold lightning stripe
+    g.beginPath();
+    g.moveTo(X(.94), Y(.46)); g.lineTo(X(.10), Y(.48)); g.lineTo(X(.10), Y(.39)); g.lineTo(X(.94), Y(.40)); g.closePath();
+    g.fillStyle = '#1b3b6f'; g.fill();
+    g.lineWidth = H*.018; g.strokeStyle = '#f4c20d'; g.stroke();
+    gfxStar5(g, X(.32), Y(.44), H*.09, '#f4c20d', '#1b3b6f');
+  } else if(id === 'aerocar'){
+    // Franz: mint-green & cream-white with German black-red-gold racing stripe
+    g.fillStyle = '#15191d'; g.fillRect(X(.06), Y(.44), L*.88, H*.04);
+    g.fillStyle = '#d62828'; g.fillRect(X(.06), Y(.40), L*.88, H*.04);
+    g.fillStyle = '#f4c20d'; g.fillRect(X(.06), Y(.36), L*.88, H*.04);
   }
 }
 function gfxRacerWing(g, id, M){
@@ -6886,6 +7073,27 @@ function gfxRacerWing(g, id, M){
     g.fillStyle = '#149244'; g.fillRect(Z(.70), X(0), Z(.30), c);
     g.fillStyle = '#ffd23f'; g.fillRect(Z(.67), X(0), Z(.035), c);
     gfxBadgeNum(g, 'R', Z(.42), X(.48), c*.48, '5', '#da1e24', '#ffd23f', '#15191d', '#ffd23f');
+  } else if(id === 'dromader'){
+    g.fillStyle = '#1a5fb4'; g.fillRect(Z(.72), X(0), Z(.28), c);
+    g.fillStyle = '#ffffff'; g.fillRect(Z(.68), X(0), Z(.04), c);
+    gfxBadgeNum(g, 'R', Z(.44), X(.48), c*.46, '7', '#ffffff', '#1a5fb4', '#f26a1b', '#ffffff');
+  } else if(id === 'dromaderf'){
+    g.fillStyle = '#ffd23f'; g.fillRect(Z(.72), X(0), Z(.28), c);
+    gfxBadgeNum(g, 'R', Z(.44), X(.48), c*.46, '7', '#ffd23f', '#15191d', '#c81d25', '#ffd23f');
+  } else if(id === 'f4u'){
+    g.fillStyle = '#ffffff'; g.fillRect(Z(.64), X(0), Z(.08), c);
+    gfxStar5(g, Z(.46), X(.48), c*.26, '#ffffff', '#1d3557');
+  } else if(id === 'cap10'){
+    g.fillStyle = '#15191d'; g.fillRect(Z(.68), X(0), Z(.32), c);
+    g.fillStyle = '#ff6d14'; g.fillRect(Z(.64), X(0), Z(.045), c);
+    gfxBadgeNum(g, 'R', Z(.44), X(.48), c*.44, '00', '#ff7b1a', '#ffffff', '#15191d', '#189e4b');
+  } else if(id === 'f18'){
+    g.fillStyle = '#1b3b6f'; g.fillRect(Z(.74), X(0), Z(.26), c);
+    g.fillStyle = '#f4c20d'; g.fillRect(Z(.71), X(0), Z(.03), c);
+  } else if(id === 'aerocar'){
+    g.fillStyle = '#15191d'; g.fillRect(Z(.76), X(0), Z(.08), c);
+    g.fillStyle = '#d62828'; g.fillRect(Z(.84), X(0), Z(.08), c);
+    g.fillStyle = '#f4c20d'; g.fillRect(Z(.92), X(0), Z(.08), c);
   }
 }
 
@@ -6896,7 +7104,8 @@ function gfxWant(c){   // what this copy's picture shows, or null (then no pictu
   if(id === 'beluga'){ o.bt = 1; o.bo = paintOf(c) ? 0 : 1; }   // Baby Beluga: her letters always, her tail and sweep on the Original look
   if(id === 'superhornet') o.sh = 1;   // Angel: U.S. NAVY and his number, always
   if(id === 'osprey') o.oz = 1;   // Ozzie: MARINES
-  if(GFX_RACER_IDS.has(id) && !paintOf(c) && (c.look || lookOf(c.def)) === 1) o.rc = id;   // Character-replica graphics on default look1
+  const defLk = DEFAULT_LOOK[id] || 0;
+  if(GFX_RACER_IDS.has(id) && !paintOf(c) && (c.look || lookOf(c.def)) === defLk) o.rc = id;   // Character-replica graphics on default look
   return Object.keys(o.g).length || o.bt || o.sh || o.oz || o.rc ? o : null;
 }
 function gfxDraw(c, want){
@@ -6927,7 +7136,7 @@ function gfxKinds(c, on){
   PAINT_REG[0].forEach(id=>{ const g = c.groups[id]; if(g) g.userData.mats.forEach(m=>{ if(m.userData.srcId) bodySrc.add(m.userData.srcId); }); });   // (as applyPaint: the canopy's frames cut from the fuselage)
   Object.entries(c.groups).forEach(([gid, g])=>g.traverse(o=>{ if(!o.isMesh) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(m=>{
     const ud = m && m.userData, U = ud && ud.paintUni; if(!U || !U.pArtK) return; let k = 0;
-    if(on && !ud.decal && !ud.keep){ const r = reg[gid]; const rcGlass = !!(c.def && GFX_RACER_IDS.has(c.def.id) && !paintOf(c) && (c.look || lookOf(c.def)) === 1);
+    if(on && !ud.decal && !ud.keep){ const r = reg[gid]; const rcGlass = !!(c.def && GFX_RACER_IDS.has(c.def.id) && !paintOf(c) && (c.look || lookOf(c.def)) === (DEFAULT_LOOK[c.def.id] || 0));
       if(gid === 'cab') k = ud.glass ? (gOn && !rcGlass ? 1 : 0) : bodySrc.has(ud.srcId) ? 1 : 0;   // keep opaque Pixar windshields clean white on character looks
       else if(ud.glass) k = gOn && !rcGlass ? 1 : 0;
       else if(r === 0) k = 1; else if(r === 2) k = 2; else if(r === 1) k = gid === 'canard' ? 0 : 3; else if(r === 3) k = M && M.nose.has(o) ? 1 : 0; }

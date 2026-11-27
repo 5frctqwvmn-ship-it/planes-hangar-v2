@@ -35,3 +35,15 @@
 - **Verification result:** `npm run test:static` passed (0 failures). Visually inspected real 3D Chrome renders of all 5 aircraft (`p51d`, `bonanza`, `longez`, `dh88`, `geebee`) confirming opaque windshields, properly placed joined windshield eyes, crisp character graphics, and unobstructed racing numbers.
 - **Risks:** None; custom/new owner aircraft untouched.
 - **Next step:** Confirm GitHub Pages deployment and CI smoke test pass, then await owner review.
+
+## 2026-11-27 — Pixar-style windshield eyes (`CHAR_EYES`) and full 12-plane original *Planes* roster livery upgrade
+- **Goal:** Replace the thick black-bordered pill/goggle windshield eyes with sculpted Pixar-style character eyes (`CHAR_EYES`), and expand bespoke procedural character liveries (`gfxRacer` / `gfxRacerWing`) beyond Design Studio stickers to the entire original *Planes* (2013) roster (Dusty, Fire Dusty, Skipper, Ripslinger, Bulldog, El Chupacabra, Ishani, Rochelle, Leadbottom, Ned & Zed, Echo & Bravo, Franz) while leaving all custom/new owner aircraft untouched.
+- **Files changed:** `index.html`, `docs/WORK_LOG.md`, `docs/handoff/01_PROJECT_STATE.md`, `docs/handoff/06_KNOWN_ISSUES.md`, `docs/handoff/08_GIT_HISTORY_SUMMARY.md`.
+- **What changed:**
+  - Replaced the flat black-outlined pill eye look in `drawEyesJoined` with a custom `CHAR_EYES` Pixar windshield-eye renderer featuring character-colored sculpted upper eyelids, glossy radial-shaded irises matched to each character's movie eye color, catchlights, curved feminine lashes for Rochelle and Ishani, and a subtle windshield gasket rim.
+  - Enabled `faceEyes: 'shield'`, `DEFAULT_LOOK`, `DEFAULT_GLASS`, `DEFAULT_EYEJOIN`, `DEFAULT_FACE`, and custom procedural `gfxRacer`/`gfxRacerWing` liveries for all 12 original-roster aircraft: `dromader` (Dusty #7), `dromaderf` (Fire Dusty #7), `f4u` (Skipper), `p51d` (Ripslinger #13), `dh88` (Bulldog #11), `geebee` (El Chupacabra #5), `longez` (Ishani #6), `bonanza` (Rochelle #22), `stearman` (Leadbottom), `cap10` (Ned & Zed #00), `f18` (Echo & Bravo), and `aerocar` (Franz).
+  - Visually inspected all 12 aircraft in headless Chrome, then tuned three alignment details: centered Dusty/Fire Dusty's `#7` badge vertically (`Y(.36)`, `H*.21`), increased Ripslinger's windshield eye scale/framing (`shieldK:{size:1.38, fwd:.25, up:-.10}`), and raised/enlarged Leadbottom's windscreen eyes (`shieldK:{size:1.75, fwd:.65, up:.35}`) so they read clearly beneath the biplane upper wing.
+- **Verification result:** `npm run test:static` passed (0 failures). Real 3D Chrome screenshots verified for all 12 original-roster aircraft, including re-verification of Dusty, Ripslinger, and Leadbottom after alignment tuning.
+- **Risks:** None; custom/new owner aircraft remain untouched.
+- **Next step:** Push commit, verify GitHub Actions Playwright smoke test and live GitHub Pages deployment, and report itemized QA to the owner.
+
