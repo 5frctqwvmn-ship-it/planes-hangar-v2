@@ -47,3 +47,16 @@
 - **Risks:** None; custom/new owner aircraft remain untouched.
 - **Next step:** Push commit, verify GitHub Actions Playwright smoke test and live GitHub Pages deployment, and report itemized QA to the owner.
 
+## 2026-11-27 — Ripslinger (`p51d`) 1:1 movie-reference 3D-UV livery rebuild
+- **Goal:** Follow the owner's plane-by-plane review workflow starting with Ripslinger (`p51d`). Pull real movie stills and top-down diecast reference photos of Ripslinger from *Planes* (2013), build a custom 3D-to-UV texture baker (`tools/bake_ripslinger.py`), and rebuild Ripslinger's colors, carbon-black proportions, flames, diagonal checkers, `#13` / `RPX` decals, spinner, prop blades, rear canopy, and windshield eyes to match the movie closely.
+- **Files changed:** `tools/bake_ripslinger.py`, `models/p51d-look1.json`, `models/p51d-look1-t{0,1,2,4}.jpg`, `models/p51d-look1-t{0,1,2,4}-r.jpg`, `models/p51d-look1-t3.png`, `index.html`, `docs/WORK_LOG.md`, `docs/handoff/01_PROJECT_STATE.md`, `docs/handoff/07_FILE_MAP.md`, `docs/handoff/08_GIT_HISTORY_SUMMARY.md`.
+- **What changed:**
+  - Created `tools/bake_ripslinger.py` to rasterize every triangle of `models/p51d.json` into a 2048x2048 UV-space 3D G-buffer `(X, Y, Z, geometric face normal, part_id)` and bake distortion-free movie-accurate artwork while preserving original Mustang rivet/panel lines.
+  - Rebuilt Ripslinger's color balance to match the film (~65% glossy carbon-fiber black with subtle woven twill across rear fuselage, wings, horizontal/vertical tail, and landing gear; deep metallic racing green nose cowl and matching green spinner; carbon-black contra-rotating blades with emerald-green tips; carbon-black canopy frame).
+  - Painted twin fiery orange-yellow hood/cowl flames on both nose cheeks, diagonal green-and-black racing checkers behind the cockpit wrapping onto both inner wing roots, interlocking multi-tongued fiery rear fuselage flames, tail fin flame with green cap, readable left-to-right `13` and `RPX` on both sides, and bold fiery-orange `13` on the port upper wingtip only.
+  - Updated `index.html`: removed `p51d` from flat `GFX_RACER_IDS` overlay, included `windshield` in `p51d`'s `cab` regex so windshield eyes lock dead-center on the front windshield pane (`shieldK:{size:1.30, fy:.52}`), shaded Ripslinger's rear `canopy` mesh glossy carbon-black while keeping the front `windshield` white behind his eyes, and switched `CHAR_EYES.p51d` to movie-accurate emerald-green irises under heavy dark-green scowling eyelids.
+- **Verification result:** `npm run test:static` passed (0 failures). Visually inspected 4 distinct 3D Chrome angles (3/4 starboard, front 3/4 face close-up, high top-down, and port 3/4) confirming centered windshield eyes, dark rear canopy, unmirrored `13`/`RPX` on both sides, port wingtip `#13`, and balanced carbon-black/green proportions.
+- **Risks:** None; no other aircraft were modified in this pass.
+- **Next step:** Push to GitHub Pages and await owner sign-off on Ripslinger before applying the 3D-UV baking pipeline to Dusty, Bulldog, Ned & Zed, Echo & Bravo, and the remaining original-roster characters.
+
+

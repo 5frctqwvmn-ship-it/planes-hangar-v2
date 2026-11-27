@@ -1292,7 +1292,7 @@ G({id:'f4u', retract:{main:'back',tail:'fwd'}, glb:'models/f4u.json', faceEyes:'
     S('prop',P('Propeller','Hélice','prop'),'^(prop|hubturn)$',{en:['Last part: the propeller','Three blades, more than 13 feet across.'],es:['Última pieza: la hélice','Tres aspas, de más de 13 pies.']})
   ]});
 
-G({id:'p51d', retract:{main:'in',tail:'fwd'}, glb:'models/p51d.json', faceEyes:'shield', shieldK:{size:1.38, fwd:.25, up:-.10}, name:'North American P-51D Mustang', short:'Mustang', character:'Ripslinger',
+G({id:'p51d', retract:{main:'in',tail:'fwd'}, glb:'models/p51d.json', faceEyes:'shield', shieldK:{size:1.30, fy:.52}, name:'North American P-51D Mustang', short:'Mustang', character:'Ripslinger',
   credit:'P-51D by Jim Wilson, Jon Berndt and Hal V. Engel', metal:true, contra:.42,
   note:{en:'Ripslinger is a custom racer. His closest real match is Precious Metal, a race-modified P-51D with contra-rotating propellers. This is a P-51D in bare aluminum, fitted here with two propellers like Precious Metal\'s.',
         es:'Ripslinger es un avión de carreras inventado. Su pariente real más cercano es Precious Metal, un P-51D modificado con hélices contrarrotativas. Este es un P-51D en aluminio sin pintar, aquí con dos hélices como las de Precious Metal.'},
@@ -1305,7 +1305,7 @@ G({id:'p51d', retract:{main:'in',tail:'fwd'}, glb:'models/p51d.json', faceEyes:'
     S('wing',P('Wing','Ala','wing'),'^(wing(Left|Right|Fillet|Tip)|aileron|flaps|centerWingFairing|gun|landingLight|pitotTube)',{en:['Attach the wing','A low wing with a smooth shape that helped the Mustang fly far and fast.'],es:['Pon el ala','Un ala baja de forma lisa que ayudó al Mustang a volar lejos y rápido.']}),
     S('tail',P('Tail fin + stabilizer','Aleta y estabilizador','tail'),'^(horizontalStabilizer|elevator|VerticalStab|rudder|tailFaring|tailLight|dorsal)',TX.tail),
     S('gear',P('Landing gear','Tren de aterrizaje','gear',3),'(mainWheel|Strut|Scissors|GearDoor|gearDoor|outerDoor|GearPivit|GearRetract|tailWheel|ydraulicLine|ydralic|wheelWells)',TX.gearT,{gear:true}),
-    S('cab',P('Bubble canopy','Cabina de burbuja','canopy'),'^(canopy|brace|windshieldFrame|amorGlass|frontCanopySeal|instrumentShroud|panel|fugelageInside)',{en:['Set the bubble canopy','The D model added this clear bubble so the pilot could see behind.'],es:['Pon la cabina de burbuja','El modelo D trajo esta burbuja para que el piloto viera hacia atrás.']}),
+    S('cab',P('Bubble canopy','Cabina de burbuja','canopy'),'^(canopy|brace|windshield|exteriorWindshield|amorGlass|frontCanopySeal|instrumentShroud|panel|fugelageInside)',{en:['Set the bubble canopy','The D model added this clear bubble so the pilot could see behind.'],es:['Pon la cabina de burbuja','El modelo D trajo esta burbuja para que el piloto viera hacia atrás.']}),
     S('prop',P('Two propellers','Dos hélices','contra',2),'^(propBlade|spinner)',{en:['Last parts: two propellers','Like Precious Metal, the front and back propellers spin in opposite directions.'],es:['Últimas piezas: dos hélices','Como en Precious Metal, la hélice de adelante y la de atrás giran al revés.']})
   ]});
 
@@ -3701,6 +3701,14 @@ function applyPaint(c){
   const gOn = glassOn(c);   // windows: painted with the fuselage scheme when the option is on, see-through otherwise
   Object.values(c.groups).forEach(g=>g.userData.mats.forEach(m=>{ const U = m.userData.paintUni; if(!U || !m.userData.glass) return;
     U.pGlass.value = gOn ? 1 : 0; U.paintMix.value = p && gOn ? 1 : 0; if(!p || !gOn) return; setU(U, 0); }));
+  if(c.def.id === 'p51d' && c.model){
+    // Ripslinger's rear bubble canopy & side windshield panels are glossy carbon-black while ONLY the front windshield stays white for his eyes
+    c.model.traverse(o=>{ if(!o.isMesh || (o.name !== 'canopy' && o.name !== 'windshieldLeft' && o.name !== 'windshieldRight')) return;
+      if(!o.userData.origGlassMat) o.userData.origGlassMat = o.material;
+      if(!p && gOn){ if(!o.userData.ripCanopyMat) o.userData.ripCanopyMat = new T.MeshStandardMaterial({color:0x101418, roughness:.22, metalness:.35}); o.material = o.userData.ripCanopyMat; }
+      else o.material = o.userData.origGlassMat;
+    });
+  }
   twinPaint(c, p);   // Zed: the mirror image of Ned's colors
   gfxApply(c);   // the graphics (section "graphics"): Baby Beluga's tail and sweep come and go with the Original look
 }
@@ -5502,7 +5510,7 @@ const CHAR_EYES = {
   dromader:  {lid:'#f26a1b', iris:'#2d8be6', iris2:'#63b8ff', droop:.24, slant:-.04},
   dromaderf: {lid:'#e8451e', iris:'#2d8be6', iris2:'#63b8ff', droop:.26, slant:.04},
   f4u:       {lid:'#1d3557', iris:'#46769c', iris2:'#7fb0d4', droop:.40, slant:.08},
-  p51d:      {lid:'#169242', iris:'#cf8f14', iris2:'#ffd24c', droop:.38, slant:.22},
+  p51d:      {lid:'#166c24', iris:'#2ab838', iris2:'#84f55b', droop:.44, slant:.26},
   dh88:      {lid:'#1c4ca2', iris:'#3c688a', iris2:'#76a8cc', droop:.38, slant:.05},
   geebee:    {lid:'#da1e24', iris:'#6e3a18', iris2:'#a86432', droop:.30, slant:.10},
   longez:    {lid:'#f26a1b', iris:'#7a4b22', iris2:'#c48a47', droop:.26, slant:-.05, fem:1},
@@ -6862,7 +6870,7 @@ function gfxOzzie(g, side){ const S = GFX_OZ, X = x=>(OZ.C - x)*.3048, Y = y=>y*
 /* Movie-faithful character graphics for the full original Planes (2013) roster:
    dromader (Dusty #7), dromaderf (Fire Dusty #7), f4u (Skipper), p51d (Ripslinger #13), dh88 (Bulldog #11), geebee (El Chupacabra #5),
    longez (Ishani #6), bonanza (Rochelle #22), stearman (Leadbottom), cap10 (Ned & Zed #00), f18 (Echo & Bravo), aerocar (Franz). */
-const GFX_RACER_IDS = new Set(['dromader', 'dromaderf', 'f4u', 'p51d', 'bonanza', 'longez', 'dh88', 'geebee', 'stearman', 'cap10', 'f18', 'aerocar']);
+const GFX_RACER_IDS = new Set(['dromader', 'dromaderf', 'f4u', 'bonanza', 'longez', 'dh88', 'geebee', 'stearman', 'cap10', 'f18', 'aerocar']);
 function gfxMapleLeaf(g, cx, cy, r, col, stroke){
   const pts = [[0,1],[-.16,.46],[-.52,.64],[-.42,.26],[-.92,.28],[-.68,.02],[-.84,-.18],[-.38,-.22],[-.46,-.46],[-.07,-.38],[-.07,-.95],[.07,-.95],[.07,-.38],[.46,-.46],[.38,-.22],[.84,-.18],[.68,.02],[.92,.28],[.42,.26],[.52,.64],[.16,.46]];
   g.save(); g.translate(cx, cy); g.beginPath();
