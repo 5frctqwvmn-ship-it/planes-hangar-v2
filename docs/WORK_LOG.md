@@ -59,4 +59,25 @@
 - **Risks:** None; no other aircraft were modified in this pass.
 - **Next step:** Push to GitHub Pages and await owner sign-off on Ripslinger before applying the 3D-UV baking pipeline to Dusty, Bulldog, Ned & Zed, Echo & Bravo, and the remaining original-roster characters.
 
+## 2026-11-27 — Full 3D-UV movie-reference livery rebuild for all remaining 11 original *Planes* roster characters
+- **Goal:** Following owner approval of Ripslinger (`d82d260`), apply the same movie-reference 3D-to-UV baking pipeline to all remaining 11 original *Planes* (2013) roster aircraft (Dusty, Fire Dusty, Bulldog, Ned & Zed, Echo & Bravo, Skipper Riley, El Chupacabra, Ishani, Rochelle, Leadbottom, and Franz), leaving all newer/custom owner aircraft untouched.
+- **Files changed:** `tools/uv_baker.py`, `tools/bake_batch_a.py`, `tools/bake_batch_bc.py`, `models/dromader-look{1,2}-t1*.jpg`, `models/dh88-look1-t0*.jpg`, `models/cap10-look1-t0*.jpg`, `models/cap10-zed-t0*.jpg`, `models/f18-look2.json`, `models/f18-look2-t{0,1,2}*.jpg`, `models/f4u-look1.json`, `models/f4u-look1-t{2,3,4}*.jpg`, `models/geebee-look1-t0*.jpg`, `models/longez-look1-t0*.jpg`, `models/bonanza-look1-t0*.jpg`, `models/stearman-look1-t0*.jpg`, `models/aerocar-look1-t0*.jpg`, `index.html`, `docs/WORK_LOG.md`, `docs/handoff/01_PROJECT_STATE.md`, `docs/handoff/07_FILE_MAP.md`, `docs/handoff/08_GIT_HISTORY_SUMMARY.md`.
+- **What changed:**
+  - Created shared 3D-to-UV baking library `tools/uv_baker.py` and character bakers `tools/bake_batch_a.py` and `tools/bake_batch_bc.py`, grounded in real movie stills and diecast reference photos for every character.
+  - **Dusty (`dromader-look1`) & Fire Dusty (`dromader-look2`):** Bright racing-orange upper fuselage/nose/roof/tail/wing leading edges with white lower body/wings, sky-blue swoop stripe, white tail `#7`, and `#7` roundels; Fire Dusty uses deep Fire & Rescue red-orange, black-and-white swoop stripe, and white `07` tail marking.
+  - **Bulldog (`dh88-look1`):** Solid glossy British racing-red wings, twin engine nacelles, and spinners; deep Royal Navy Blue fuselage with an authentic British Union Jack flag wrapping across his nose and forward fuselage, silver belly, royal-blue nose cap (`nez`), and `#11` roundels.
+  - **Ned & Zed (`cap10-look1` & `cap10-zed`):** Removed bogus cowl checkers and built distinct color-inverted Team RPX twin textures (Ned: bright green nose/spinner/wheel pants + pure white wings; Zed: pure white nose with black racing stripe + bright green wings + black wheel pants), wired in `twinPaint` via `ImageBitmap` width check so both twins display their distinct liveries and matching eyelid colors side-by-side.
+  - **Echo & Bravo (`f18-look2`):** Tactical U.S. Navy matte gunship grey fuselage and wings (`t0`/`t1`), dark charcoal radome, `113` nose markings, U.S. Navy star-and-bar, matte jet-black twin vertical tails with bright yellow tips and white Jolly Wrenches skull-and-crossed-wrenches emblems (`t2`), and Echo's signature crimson-red Jolly Wrenches bandana rendered across both the canopy frame and upper windshield brow (`CHAR_EYES.f18`).
+  - **Skipper Riley (`f4u-look1`):** Added `f4u` to `LOOKS` and `DEFAULT_LOOK`; WWII Navy sea-blue upper body, pale blue belly, bright yellow vertical tail cap, white Jolly Wrenches skull-and-wrenches emblem, bold white `7`, U.S. Navy star-and-bar, and yellow-tipped prop blades.
+  - **El Chupacabra (`geebee-look1`):** Fiery crimson cowl with gold/black ring, pointed red lightning flash with gold star, white mid-body, Mexican green rear spine & eyelids, bold red-and-white scalloped wings and wheel pants, `#5` roundel, and green/gold cape.
+  - **Ishani (`longez-look1`):** Smooth golden-yellow to saffron-orange to Indian crimson sunrise gradient, gold lotus/henna filigree ribbons on fuselage and wings, and green `#6` markings.
+  - **Rochelle (`bonanza-look1`):** Pearl-white front fuselage and main wings sweeping into a rose-pink rear fuselage and V-tail, crisp red Canadian maple leaves with white outlines, and white `22`.
+  - **Leadbottom (`stearman-look1`):** Vintage bronze-olive fuselage with brushed-aluminum nose cowl, yellow/red vintage side stripe, and vibrant golden-yellow biplane wings.
+  - **Franz (`aerocar-look1`):** Classic 1950s pastel mint-turquoise body and wings with warm cream lower side panels and chrome trim molding.
+  - Retired the temporary flat `GFX_RACER_IDS` overlay set (`new Set([])`) now that all 12 original-roster aircraft use 2048x2048 3D-UV baked textures.
+- **Verification result:** `npm run test:static` passed (0 failures). Rendered and visually inspected all 11 newly baked characters in headless Chrome, catching and fixing two wiring defects during QA (Zed's `ImageBitmap` texture swap check and adding `f4u` to `LOOKS`) and re-verifying both renders cleanly.
+- **Risks:** None; all custom/new owner aircraft remain untouched.
+- **Next step:** Push to GitHub Pages, confirm deploy and CI smoke test pass, and await owner feedback on the full original roster.
+
+
 

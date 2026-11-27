@@ -1649,6 +1649,7 @@ const showName = (d, L)=>sayName(d, L).replace(/ (and|y) /, ' & ');   // the sam
    game: f4u look 1 (no visible change outside the cockpit) and geebee look 1 (green on the right side only). */
 const LOOKS = {
   dromader:[[1,'Orange','Naranja','#e6993b','#f5f5f2'],[2,'Red-orange','Rojo naranja','#eb5922','#f5f5f2'],[3,'Red','Rojo','#c4302e','#f5f5f2']],
+  f4u:[[1,'Jolly Wrenches','Jolly Wrenches','#1b3e7c','#f5c418']],
   p51d:[[1,'Emerald & Flame','Esmeralda y flama','#169242','#f87016']],
   dh88:[[1,'Royal Blue','Azul real','#1c4ca2','#cd222c']],
   geebee:[[1,'Tricolore','Tricolor','#149244','#da1e24']],
@@ -1659,7 +1660,7 @@ const LOOKS = {
   bonanza:[[1,'Rose Pink','Rosa brillante','#ea3f88','#f5f5f2']],
   cap10:[[1,'Green','Verde','#4a922d','#335120'],[2,'Cream','Crema','#efece2','#2b2b2b']]
 };
-const DEFAULT_LOOK = {dromader: 1, dromaderf: 2, p51d: 1, dh88: 1, geebee: 1, longez: 1, bonanza: 1, stearman: 1, cap10: 1, f18: 2, aerocar: 1};
+const DEFAULT_LOOK = {dromader: 1, dromaderf: 2, f4u: 1, p51d: 1, dh88: 1, geebee: 1, longez: 1, bonanza: 1, stearman: 1, cap10: 1, f18: 2, aerocar: 1};
 MODELS.forEach(d=>{ const b = d.base || d.id; d.looks = (LOOKS[b] || []).map(([n, en, es, a, b2])=>({n, en, es, sw:[a, b2], glb:`models/${b}-look${n}.json`})); });   // a variant shares its base aircraft's looks
 function lookOf(d){ const raw = saveGet('hangar-look-' + d.id); const n = raw !== null && raw !== undefined && raw !== '' ? +raw : (DEFAULT_LOOK[d.id] || 0); return d.looks.some(l=>l.n === n) ? n : 0; }
 const modelKey = (d, n)=> n ? `${d.id}@look${n}` : d.id;       // the model cache is per aircraft AND look
@@ -3575,8 +3576,19 @@ function twinMirror(p){
 /* the pair's own look while no scheme is saved and no texture look is picked (never saved: his "my planes" lists read the saves) */
 const twinDefault = c=>{ const cfg = TWIN[c.def.id]; return cfg && !lookOf(c.def) ? cfg.def : null; };
 const paintOf = c=>(c && c.esc && RO_PAINT[c.esc]) || getPaint(c) || twinDefault(c);   // c.esc: Radio Out's Echo and Bravo wear their own (section "radio out")
+let _zedTex = null;
 function twinPaint(c, p){
   const P = c.pair; if(!P) return; const q = twinMirror(p), cols = q ? q.c.map(h=>new T.Color(h).convertSRGBToLinear()) : null, f = fadeOf(q);
+  if(c.def.id === 'cap10'){
+    if(!_zedTex){ _zedTex = new T.TextureLoader().load('models/cap10-zed-t0.jpg'); _zedTex.flipY = false; _zedTex.encoding = T.sRGBEncoding; }
+    P.mats.forEach((m2, m)=>{ if(m2 === m || m2.userData.glass || !m.map) return;
+      const w = (m.map.image && (m.map.image.width || m.map.image.naturalWidth)) || 0;
+      if(w < 1024) return;   // cap10 body/wings map is 2048x2048; prop map (cap10-t1.jpg) is 256x256
+      if(!m2.userData.nedMap) m2.userData.nedMap = m2.map;
+      const want = (!p && lookOf(c.def) === 1) ? _zedTex : m2.userData.nedMap;
+      if(m2.map !== want){ m2.map = want; m2.needsUpdate = true; }
+    });
+  }
   P.mats.forEach((m2, m)=>{ if(m2 === m || !m2.userData.paintUni || !cols) return; const U = m2.userData.paintUni; cols.forEach((col, i)=>U['pC' + i].value.copy(col)); U.pF.value.set(f.n, f.at, f.s, f.w); });
 }
 /* taps: Zed's meshes next to Ned's, and a hit on Zed read as the same spot on Ned (the same model under both) */
@@ -3707,6 +3719,14 @@ function applyPaint(c){
       if(!o.userData.origGlassMat) o.userData.origGlassMat = o.material;
       if(!p && gOn){ if(!o.userData.ripCanopyMat) o.userData.ripCanopyMat = new T.MeshStandardMaterial({color:0x101418, roughness:.22, metalness:.35}); o.material = o.userData.ripCanopyMat; }
       else o.material = o.userData.origGlassMat;
+    });
+  }
+  if(c.def.id === 'dh88' && c.model){
+    // Bulldog's untextured nose tip cap matches his Royal Navy Blue Union Jack fuselage
+    c.model.traverse(o=>{ if(!o.isMesh || o.name !== 'nez') return;
+      if(!o.userData.origNezMat) o.userData.origNezMat = o.material;
+      if(!p && lookOf(c.def) === 1){ if(!o.userData.bdNezMat) o.userData.bdNezMat = new T.MeshStandardMaterial({color:0x153278, roughness:.35, metalness:.15}); o.material = o.userData.bdNezMat; }
+      else o.material = o.userData.origNezMat;
     });
   }
   twinPaint(c, p);   // Zed: the mirror image of Ned's colors
@@ -5507,18 +5527,18 @@ function drawEye(ctx, style, side, lx, ly, blink, fem){
 /* Pixar/Disney Planes-style windshield eyes: seamless off-white sclera blended into the opaque windshield (NO thick black goggle-pill border),
    character-colored sculpted upper eyelids, rich glossy radial-shaded irises in each character's movie eye color, and expressive brows/lashes. */
 const CHAR_EYES = {
-  dromader:  {lid:'#f26a1b', iris:'#2d8be6', iris2:'#63b8ff', droop:.24, slant:-.04},
-  dromaderf: {lid:'#e8451e', iris:'#2d8be6', iris2:'#63b8ff', droop:.26, slant:.04},
-  f4u:       {lid:'#1d3557', iris:'#46769c', iris2:'#7fb0d4', droop:.40, slant:.08},
+  dromader:  {lid:'#f25c19', iris:'#2585e8', iris2:'#68beff', droop:.25, slant:-.04},
+  dromaderf: {lid:'#df3216', iris:'#2585e8', iris2:'#68beff', droop:.27, slant:.04},
+  f4u:       {lid:'#1b3e7c', iris:'#46769c', iris2:'#7fb0d4', droop:.40, slant:.08},
   p51d:      {lid:'#166c24', iris:'#2ab838', iris2:'#84f55b', droop:.44, slant:.26},
-  dh88:      {lid:'#1c4ca2', iris:'#3c688a', iris2:'#76a8cc', droop:.38, slant:.05},
-  geebee:    {lid:'#da1e24', iris:'#6e3a18', iris2:'#a86432', droop:.30, slant:.10},
-  longez:    {lid:'#f26a1b', iris:'#7a4b22', iris2:'#c48a47', droop:.26, slant:-.05, fem:1},
-  bonanza:   {lid:'#ea3f88', iris:'#4f63c7', iris2:'#8fa2ff', droop:.25, slant:-.05, fem:1},
-  stearman:  {lid:'#d9a01b', iris:'#647a38', iris2:'#9db562', droop:.44, slant:.03},
-  cap10:     {lid:'#189e4b', iris:'#2a8c4e', iris2:'#5fd188', droop:.36, slant:.18},
-  f18:       {lid:'#4b5b6b', iris:'#3378ba', iris2:'#73b3ed', droop:.34, slant:.14},
-  aerocar:   {lid:'#4fa88a', iris:'#3378ba', iris2:'#73b3ed', droop:.22, slant:-.04}
+  dh88:      {lid:'#153278', iris:'#3c688a', iris2:'#76a8cc', droop:.38, slant:.06},
+  geebee:    {lid:'#168b3b', iris:'#6e3a18', iris2:'#a86432', droop:.30, slant:.10},
+  longez:    {lid:'#f77814', iris:'#7a4b22', iris2:'#c48a47', droop:.26, slant:-.05, fem:1},
+  bonanza:   {lid:'#e63882', iris:'#4f63c7', iris2:'#8fa2ff', droop:.25, slant:-.05, fem:1},
+  stearman:  {lid:'#5e5445', iris:'#647a38', iris2:'#9db562', droop:.44, slant:.03},
+  cap10:     {lid:'#1ea83a', iris:'#28944a', iris2:'#62db86', droop:.36, slant:.18},
+  f18:       {lid:'#d41c24', iris:'#3278bc', iris2:'#75b8f4', droop:.42, slant:.16, bandana:1},
+  aerocar:   {lid:'#48cfa2', iris:'#3378ba', iris2:'#73b3ed', droop:.22, slant:-.04}
 };
 function drawEyesJoined(f, blink, jC, eyeC){
   jC = jC || f.jC; eyeC = eyeC || f.eyeC;
@@ -5621,10 +5641,33 @@ function drawEyesJoined(f, blink, jC, eyeC){
   ctx.quadraticCurveTo(W * .75, lidBase - 6, W * .5, lidBase + slantPx);
   ctx.quadraticCurveTo(W * .25, lidBase - 6, 0, lidBase - slantPx);
   ctx.closePath();
+  const lidCol = (f.charId === 'cap10' && jC === f.jC2) ? '#eef2f6' : P.lid;
   const lg = ctx.createLinearGradient(0, 0, 0, lidBase + 20);
-  lg.addColorStop(0, P.lid);
-  lg.addColorStop(1, P.lid);
+  if(P.bandana){
+    // Echo's signature red Jolly Wrenches cloth bandana across his forehead brow
+    lg.addColorStop(0, '#9a1016');
+    lg.addColorStop(.45, '#dc1f26');
+    lg.addColorStop(1, '#ab131a');
+  } else {
+    lg.addColorStop(0, lidCol);
+    lg.addColorStop(1, lidCol);
+  }
   ctx.fillStyle = lg; ctx.fill();
+  if(P.bandana){
+    // Bandana cloth creases & centered white Jolly Wrenches skull-and-wrenches mark
+    ctx.strokeStyle = 'rgba(70,6,10,0.45)'; ctx.lineWidth = 4;
+    for(const ry of [0.34, 0.66]){
+      ctx.beginPath(); ctx.moveTo(24, lidBase*ry); ctx.quadraticCurveTo(W*.5, lidBase*ry + 10, W - 24, lidBase*ry - 2); ctx.stroke();
+    }
+    const bx = W * .5, by = Math.max(30, lidBase * .52);
+    ctx.save(); ctx.translate(bx, by);
+    ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-34, -14); ctx.lineTo(34, 14); ctx.moveTo(-34, 14); ctx.lineTo(34, -14); ctx.stroke();
+    ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(0, -2, 16, 0, Math.PI*2); ctx.fill();
+    ctx.fillRect(-9, 8, 18, 10);
+    ctx.fillStyle = '#181c20'; ctx.beginPath(); ctx.arc(-6, -3, 4.2, 0, Math.PI*2); ctx.arc(6, -3, 4.2, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
   // Crisp dark lashline along the lower edge of the sculpted eyelid
   ctx.beginPath();
   ctx.moveTo(0, lidBase - slantPx);
@@ -6870,7 +6913,7 @@ function gfxOzzie(g, side){ const S = GFX_OZ, X = x=>(OZ.C - x)*.3048, Y = y=>y*
 /* Movie-faithful character graphics for the full original Planes (2013) roster:
    dromader (Dusty #7), dromaderf (Fire Dusty #7), f4u (Skipper), p51d (Ripslinger #13), dh88 (Bulldog #11), geebee (El Chupacabra #5),
    longez (Ishani #6), bonanza (Rochelle #22), stearman (Leadbottom), cap10 (Ned & Zed #00), f18 (Echo & Bravo), aerocar (Franz). */
-const GFX_RACER_IDS = new Set(['dromader', 'dromaderf', 'f4u', 'bonanza', 'longez', 'dh88', 'geebee', 'stearman', 'cap10', 'f18', 'aerocar']);
+const GFX_RACER_IDS = new Set([]);
 function gfxMapleLeaf(g, cx, cy, r, col, stroke){
   const pts = [[0,1],[-.16,.46],[-.52,.64],[-.42,.26],[-.92,.28],[-.68,.02],[-.84,-.18],[-.38,-.22],[-.46,-.46],[-.07,-.38],[-.07,-.95],[.07,-.95],[.07,-.38],[.46,-.46],[.38,-.22],[.84,-.18],[.68,.02],[.92,.28],[.42,.26],[.52,.64],[.16,.46]];
   g.save(); g.translate(cx, cy); g.beginPath();
