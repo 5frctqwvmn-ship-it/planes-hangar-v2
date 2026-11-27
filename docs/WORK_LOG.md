@@ -22,3 +22,16 @@
 - **Verification result:** `npm run test:static` passed (0 failures, 19,577 clips across 250 packs); all 6 new MP3 packs passed `voParse` frame-table verification; all 5 upgraded texture atlases visually inspected. Browser render + GitHub Pages live verification next.
 - **Risks:** Heavy `.json` to `.glb` mesh conversion and `index.html` ES-module split deferred to a follow-up pass so this comparison build stays low-risk and immediately playable.
 - **Next step:** Verify live GitHub Pages deployment and inspect rendered 3D views of the 5 upgraded aircraft + grandstands/confetti in a browser.
+
+## 2026-11-27 — Visual replica pass: opaque windshields, joined windshield eyes, and movie-accurate character graphics for all 5 priority racers
+- **Goal:** Fix transparent windshields, restore windshield-mounted joined eyes, and add full movie-accurate character graphics (stripes, flames, maple leaves, lotus scrollwork, Union Jack accents, Mexican tricolore + yellow border, racing numbers 13/22/6/11/5, and El Chupacabra's green/yellow cape) for Ripslinger, Rochelle, Ishani, Bulldog, and El Chupacabra, verified via real 3D browser screenshots.
+- **Files changed:** `index.html`, `models/dh88-look1-t0.jpg`, `models/dh88-look1-t0-r.jpg`, `docs/WORK_LOG.md`, `docs/handoff/01_PROJECT_STATE.md`, `docs/handoff/08_GIT_HISTORY_SUMMARY.md`.
+- **What changed:**
+  - Updated `PAINT_BODY` shader so `pGlass > 0.5 && paintMix <= 0.5` renders solid opaque painted windshields behind windshield eyes even on texture looks.
+  - Enabled `faceEyes: 'shield'`, `DEFAULT_GLASS`, `DEFAULT_EYEJOIN`, `DEFAULT_FACE` (`racer` for Ripslinger and El Chupacabra), and `DEFAULT_CAPE` (green/yellow for El Chupacabra) for the 5 priority aircraft.
+  - Restricted windshield-eye raycasting (`gm`) to prefer `groups.cab` and added steeper canopy fallback angles, fixing Bulldog's nose-headlight eye misplacement and Ishani's missing canopy eye spot.
+  - Added `gfxRacer` and `gfxRacerWing` procedural graphics in `gfxDraw` (keeping opaque windshields clean white in `gfxKinds`) for Ripslinger (`#13`), Rochelle (`#22`), Ishani (`#6`), Bulldog (`#11`), and El Chupacabra (`#5`).
+  - Removed the old `34` tail badge from `models/dh88-look1-t0.jpg`.
+- **Verification result:** `npm run test:static` passed (0 failures). Visually inspected real 3D Chrome renders of all 5 aircraft (`p51d`, `bonanza`, `longez`, `dh88`, `geebee`) confirming opaque windshields, properly placed joined windshield eyes, crisp character graphics, and unobstructed racing numbers.
+- **Risks:** None; custom/new owner aircraft untouched.
+- **Next step:** Confirm GitHub Pages deployment and CI smoke test pass, then await owner review.
