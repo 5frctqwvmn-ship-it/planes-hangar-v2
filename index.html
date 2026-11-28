@@ -4022,7 +4022,7 @@ const herAt = (opt, n)=>!opt || opt.her == null || opt.her === false ? n : opt.h
 function voLocSay(idx, L, units, opt, hk){ const o = opt || {}; if(hk >= units.length) return voLocate(idx, L, units, o.voice, false, o.pref);
   const a = hk ? voLocate(idx, L, units.slice(0, hk), o.voice, false, o.pref) : [], b = voLocate(idx, L, units.slice(hk), null, true, o.qpref || null); return a && b ? a.concat(b) : null; }
 function voStop(){ VO.tok++; VO.until = 0; VO.prio = 0; VO.who = null; VO.cmWho = null; VO.wall = 0; VO.srcs.forEach(x=>{ try{ x.stop(); }catch(e){} }); VO.srcs = []; try{ if(synth) synth.cancel(); }catch(e){} }
-function deviceSay(text, L){ if(!synth) return; L = L || lang; try{ const u = new SpeechSynthesisUtterance(text); u.lang = L==='es' ? 'es-MX' : 'en-US'; const v = pickVoice(L); if(v) u.voice = v; u.rate = 1; u.pitch = 1; synth.speak(u); }catch(e){} }
+function deviceSay(text, L){ if(DEBUG) console.warn('[VO fallback] deviceSay:', L || lang, text); if(!synth) return; L = L || lang; try{ const u = new SpeechSynthesisUtterance(text); u.lang = L==='es' ? 'es-MX' : 'en-US'; const v = pickVoice(L); if(v) u.voice = v; u.rate = 1; u.pitch = 1; synth.speak(u); }catch(e){} }
 /* a line on its way (say() fetching or decoding its pack) holds the voice like one that plays (2026-10-11: the announcer's line could
    start in that gap and stop it; banter waits for both, btIdle). VO.pendP: say()'s; sayCm()'s is VO.cmBusy. */
 async function say(parts, opt){ const p = say0(parts, opt); VO.pendP = p; VO.pendT = performance.now(); try{ return await p; } finally { if(VO.pendP === p) VO.pendP = null; } }
@@ -4043,9 +4043,10 @@ async function say0(parts, opt){                // opt.force: speak even with Re
   for(const p of [...new Set(locs.map(c=>c[0]))]){ bufs[p] = await voPack(p); if(tok !== VO.tok) return; if(!bufs[p]){ deviceSay(units.join(' '), L); return; } }
   let cls; try{ cls = await Promise.all(locs.map(([p, st, du])=>voLine(a, bufs[p], st, du))); }catch(e){ cls = null; } if(tok !== VO.tok) return; if(!cls){ deviceSay(units.join(' '), L); return; }   // (each line decoded on its own: section "speech line by line")
   if(a.state === 'suspended'){ try{ await a.resume(); }catch(e){} if(tok !== VO.tok) return; }
-  let t = a.currentTime + .03, tH = 0; const rate = (opt && opt.rate) || 1, plain = (opt && opt.plain) || [], slow = (opt && opt.slow) || [];   // (opt.slow: lines played stretched, at .7 speed: the Letter Race's sound after a miss) ent.a0 = t; ent.packs = locs.slice(0, ent.u.length).map(c=>c[0]); if(ent2) ent2.packs = locs.slice(hk).map(c=>c[0]);   // (tests: when it plays on the audio clock, from which packs)
+  let t = a.currentTime + .03, tH = 0; const rate = (opt && opt.rate) || 1, plain = (opt && opt.plain) || [];   // teaching clips play at clean 1.0x speed (no pitch-warping playbackRate stretching)
+  ent.a0 = t; ent.packs = locs.slice(0, ent.u.length).map(c=>c[0]); if(ent2) ent2.packs = locs.slice(hk).map(c=>c[0]);   // (tests: when it plays on the audio clock, from which packs)
   if(!VO.tap){ VO.tap = a.createGain(); VO.tap.gain.value = VOL.voice; VO.tap.connect(out); VO.an = a.createAnalyser(); VO.an.fftSize = 512; VO.anBuf = new Uint8Array(512); VO.tap.connect(VO.an); }   // a tap to hear how loud the voice is (talking mouths)
-  locs.forEach(([p, st, du], i)=>{ if(i === hk){ tH = t; if(ent2) ent2.a0 = t; } const src = a.createBufferSource(), r = (i >= hk || plain.includes(units[i]) ? 1 : rate)*(slow.includes(units[i]) ? .7 : 1), cl = cls[i]; src.buffer = cl[0]; src.playbackRate.value = r; src.connect(VO.tap); src.start(t, cl[1], du); VO.srcs.push(src); t += du/r + ((opt && opt.gap) || .05); });
+  locs.forEach(([p, st, du], i)=>{ if(i === hk){ tH = t; if(ent2) ent2.a0 = t; } const src = a.createBufferSource(), r = (i >= hk || plain.includes(units[i]) ? 1 : rate), cl = cls[i]; src.buffer = cl[0]; src.playbackRate.value = r; src.connect(VO.tap); src.start(t, cl[1], du); VO.srcs.push(src); t += du/r + ((opt && opt.gap) || .05); });
   VO.from = a.currentTime; VO.until = t; VO.prio = 5; talkSet(t - a.currentTime); ent.a1 = ent2 ? tH : t; if(ent2) ent2.a1 = t;
   if(ent2){ const her = units.slice(hk).join(' '), ms = Math.max(0, (tH - a.currentTime)*1000); ent.t1 = performance.now() + ms; ent2.t0 = ent.t1;   // her part: who talks switches to her as it starts (her mouth, the bubble)
     setTimeout(()=>{ if(VO.tok === tok){ VO.who = 'blimp'; VO.text = her; } }, ms); }
@@ -4198,7 +4199,7 @@ const planeColor = d=>['#f1efe6','#f4f4f1','#f3f3ef','#f5f4f0','#f3f1ea'].includ
 const planeIcon = c=>`<svg viewBox="0 0 48 32" aria-hidden="true"><path d="M3 18 L38 13 Q46 14.5 46 17 Q46 19.5 38 21 L3 19.5 Z" fill="${c}" stroke="#2d3436" stroke-width=".8"/><path d="M17 17.5 L26 6 L30 6 L27 17.5 Z" fill="${c}" stroke="#2d3436" stroke-width=".8"/><path d="M4 18 L2 8 L7 8 L10 17.5 Z" fill="${c}" stroke="#2d3436" stroke-width=".8"/></svg>`;
 MODELS.forEach((m,i)=>{
   const b = document.createElement('button');
-  b.innerHTML = `${TWIN[m.id] ? pairIcon(m.paint.a, m.paint.b) : planeIcon(planeColor(m))}<span class="h-model">${m.short}</span><span class="h-char">${m.character}</span>`;   // Ned & Zed: two little planes
+  b.innerHTML = `${TWIN[m.id] ? pairIcon(m.paint.a, m.paint.b) : planeIcon(planeColor(m))}<span class="h-model">${m.character}</span><span class="h-char">${m.short}</span>`;   // character-first primary title, aircraft type subtitle
   b.addEventListener('click', ()=>{ audio(); closeHangar(); if(FIELD.on) leaveField(); if(i !== mi || !cur) loadModel(i); });
   hangar.appendChild(b);
 });
@@ -4221,7 +4222,7 @@ function render(){
   $('char').innerHTML = charLine(d, u);
   $('note').textContent = d.note ? d.note[lang] : '';
   $('note').hidden = !d.note;
-  $('pickName').textContent = d.short; $('pickChar').textContent = d.character; $('pickBtn').setAttribute('aria-label', `${u.pickPlane}: ${d.short}`);
+  $('pickName').textContent = d.character; $('pickChar').textContent = d.short; $('pickBtn').setAttribute('aria-label', `${u.pickPlane}: ${d.character}`); if(typeof syncGrownUpUI === 'function') syncGrownUpUI();
   $('hsTitle').textContent = u.pickPlane; $('hsClose').setAttribute('aria-label', u.close); $('infoMore').setAttribute('aria-label', u.about);
   $('partsHdr').textContent = u.partsHdr;
   $('spec').textContent = specLine();
@@ -4314,7 +4315,7 @@ $('replay').addEventListener('click', ()=> cur.steps[step].flight ? goTo(0) : go
 $('buildDone').addEventListener('click', ()=>{ sfx.pop(); goTo(cur.steps.length-1); });
 $('pickBtn').addEventListener('click', ()=>{ audio(); sfx.pop(); openField(); }); $('showBtn').addEventListener('click', ()=>{ sfx.pop(); if(!bbPlay()) showPlay(); }); $('fieldList').addEventListener('click', ()=>{ audio(); openHangar(); }); $('hsClose').addEventListener('click', closeHangar); $('scrim').addEventListener('click', ()=>{ closeHangar(); lsClose(); });
 $('infoMore').addEventListener('click', ()=>{ const b = $('infoBody'), open = b.hidden; b.hidden = !open; $('infoMore').setAttribute('aria-expanded', open); FR = null; });
-const hangarNames = ()=>[...hangar.children].forEach((b, i)=>{ const s = b.querySelector('.h-model'); if(s && MODELS[i]) s.textContent = MODELS[i].short; });   // 2026-10-10: the shuttle's short name differs in Spanish
+const hangarNames = ()=>[...hangar.children].forEach((b, i)=>{ const s = b.querySelector('.h-char'); if(s && MODELS[i]) s.textContent = MODELS[i].short; });   // 2026-10-10: the shuttle's short name differs in Spanish
 function setLang(l){ lang = l; saveSet('hangar-lang', l); hangarNames(); render(); stRefresh(); hdRefresh(); if(!$('learnSheet').hidden) lsRender(); if(studioTab) openStudio(studioTab); if(!$('rsetup').hidden) renderRaceSetup(); readStep(); }
 $('speak').addEventListener('click', ()=>{ tts = !tts; voUnlock(); saveSet('hangar-tts', tts?'1':'0'); if(!tts) voStop(); render(); if(tts){ sayModel = true; readStep(); } });
 $('lang-en').addEventListener('click', ()=>setLang('en'));
@@ -7891,6 +7892,7 @@ const RACE = {on:false, phase:'', clock:0, t:0, racers:[], finishers:[], shot:nu
 RACE.course = +saveGet('hangar-course') || 0;   // kept inside the list once COURSES exists (below)
 let rScene = null, rCam = null, rSun = null, rHemi = null, rCurve = null, rL = 0, rPylons = [], rGate = V(0,0,0), rCourse = null;
 const rCourses = {};
+const rCourseLRU = [];
 const R_FRONT = -560;
 const CARRIER = {bow: R_FRONT + 130, stern: R_FRONT - 1190};   // Carrier Launch: the flight deck runs from the stern to the bow, 130 ft ahead of the front row
 const COURSES = [
@@ -8225,6 +8227,9 @@ async function buildCourse0(idx){
       cull.push({o:p, c:sp.center, r:sp.radius, f:o.userData.far || 1e9, lod: p.userData.far && p.userData.far.length ? o.userData.lod : 0, fl:false}); }); });
   const K = {C, group, curve, L, pylons, gate, H, centroid, sky, water:WM, terrainU:TU, cull, envMap, envSrc:envT, sunDir, sunCol, haze, spin, wl: water, fogColor: displayColor(haze.r, haze.g, haze.b), deck: dk, bowX: CARRIER.bow, wire: ship ? ship.userData.wire : null, shadeDot, shadeT};
   rCourses[idx] = K;
+  const lruI = rCourseLRU.indexOf(idx); if(lruI >= 0) rCourseLRU.splice(lruI, 1); rCourseLRU.push(idx);
+  while(rCourseLRU.length > 2){ const ev = rCourseLRU.shift(); if(ev !== idx && rCourses[ev] && rCourses[ev] !== rCourse) courseFree(rCourses[ev]); }
+  conf3dEnsure();
   return K;
 }
 /* only the course on screen stays in memory (the stability pass, 2026-10-31: every course built stayed, each 60 to 130 MB of video memory and
@@ -9930,16 +9935,7 @@ function lfPlaceStand(X, th, len, x, sd, zAbs, isHero){
 function lfGrandstand(X, th, len){ len = len || 130; const H = X.H, wl = X.wl; let sd = 0, zAbs = 170;
   for(const [s, z] of [[-1, 170], [1, 170], [-1, 200], [1, 200]]){ const x = 40, g = H(x, s*z); if(g > wl + 2 && X.slope(x, s*z) < .3 && Math.abs(H(x, s*(z + 30)) - g) < 14){ sd = s; zAbs = z; break; } }
   if(!sd){ sd = -1; zAbs = 190; }
-  const main = lfPlaceStand(X, th, len, 40, sd, zAbs, true);
-  // Opposite finish-line grandstand for full stadium symmetry
-  lfPlaceStand(X, th, Math.round(len * .88), 40, -sd, zAbs, false);
-  // Start-line paired grandstands along the launch straight so takeoff shots open with cheering crowds
-  const startX = typeof R_FRONT === 'number' ? R_FRONT - 220 : -260;
-  if(Math.abs(startX - 40) > 140){
-    lfPlaceStand(X, th, Math.round(len * .78), startX, sd, Math.min(zAbs, 175), false);
-    lfPlaceStand(X, th, Math.round(len * .78), startX, -sd, Math.min(zAbs, 175), false);
-  }
-  return main; }
+  return lfPlaceStand(X, th, len, 40, sd, zAbs, true); }
 
 /* ===== third pass, shared hero pieces: houses and cabins, pines, crags, sailboats, palms ===== */
 /* a two-storey gabled house, front +z: o = {W, D, H, wall(y) colour fn or colour, base, roof, snow, shutter, trim, balcony, chimney, dormer, porch, flower} */
@@ -11086,41 +11082,41 @@ function fireworks(r){ const at = r.P.clone(); noiseHit(1500, 1000, 2.6, .16, .5
   [0, 380, 760, 1150, 1550, 1900].forEach(ms=>setTimeout(()=>{ if(!RACE.on) return; const p = at.clone().add(V((Math.random() - .5)*180, 45 + Math.random()*55, (Math.random() - .5)*180));
     fxBurst(p, 36, 60, 7, [FW_COL[Math.floor(Math.random()*FW_COL.length)], FW_COL[Math.floor(Math.random()*FW_COL.length)], FW_COL[5]], 1.7, 16);
     noiseHit(900, 110, .6, .45, .9); tone(2200, .35, 'sine', .03, 3200, .05); }, ms)); }
-/* 3D start & finish confetti cannons (single InstancedMesh, 1 draw call) */
-const CONF3D = {mesh:null, p:[], on:false, dummy:new T.Object3D(), cols:['#e8353a','#f4c20d','#2f9fe0','#ffffff','#2eb872','#f08a1c','#ff5ca8','#8a4fd0']};
+/* 3D start & finish confetti cannons (single InstancedMesh, 1 draw call, pre-allocated pool) */
+const CONF3D = {N:140, mesh:null, p:[], on:false, dummy:new T.Object3D(), cols:['#e8353a','#f4c20d','#2f9fe0','#ffffff','#2eb872','#f08a1c','#ff5ca8','#8a4fd0']};
 function conf3dEnsure(){
   if(CONF3D.mesh || !rScene) return;
   const geo = new T.PlaneGeometry(2.8, 5.2);
   const mat = new T.MeshBasicMaterial({color:0xffffff, side:T.DoubleSide});
-  const m = new T.InstancedMesh(geo, mat, 320);
+  const m = new T.InstancedMesh(geo, mat, CONF3D.N);
   m.frustumCulled = false; m.visible = false;
   const c = new T.Color();
-  for(let i=0;i<320;i++){ c.set(CONF3D.cols[i % CONF3D.cols.length]); m.setColorAt(i, c); }
+  for(let i=0;i<CONF3D.N;i++){
+    c.set(CONF3D.cols[i % CONF3D.cols.length]); m.setColorAt(i, c);
+    CONF3D.p.push({x:0,y:-9999,z:0,vx:0,vy:0,vz:0,rx:0,ry:0,rz:0,vrx:0,vry:0,vrz:0,life:0,age:99});
+  }
   if(m.instanceColor) m.instanceColor.needsUpdate = true;
   rScene.add(m); CONF3D.mesh = m;
 }
 function conf3dBurst(cx, cy, cz){
   if(!rScene || (rCourse && rCourse.city)) return;
   conf3dEnsure(); if(!CONF3D.mesh) return;
-  CONF3D.p = [];
-  for(let i=0;i<320;i++){
+  for(let i=0;i<CONF3D.N;i++){
     const side = i % 2 ? 1 : -1;
-    const x0 = cx + (Math.random() - .5) * 180;
-    const z0 = cz + side * (95 + Math.random() * 45);
-    const y0 = cy + 12 + Math.random() * 14;
-    CONF3D.p.push({
-      x:x0, y:y0, z:z0,
-      vx:(Math.random() - .5) * 38,
-      vy:58 + Math.random() * 68,
-      vz:-side * (28 + Math.random() * 48) + (Math.random() - .5) * 24,
-      rx:Math.random()*6.28, ry:Math.random()*6.28, rz:Math.random()*6.28,
-      vrx:(Math.random()-.5)*11, vry:(Math.random()-.5)*11, vrz:(Math.random()-.5)*11,
-      life:5.5 + Math.random()*2.5, age:0
-    });
+    const p = CONF3D.p[i];
+    p.x = cx + (Math.random() - .5) * 180;
+    p.y = cy + 12 + Math.random() * 14;
+    p.z = cz + side * (95 + Math.random() * 45);
+    p.vx = (Math.random() - .5) * 38;
+    p.vy = 58 + Math.random() * 68;
+    p.vz = -side * (28 + Math.random() * 48) + (Math.random() - .5) * 24;
+    p.rx = Math.random()*6.28; p.ry = Math.random()*6.28; p.rz = Math.random()*6.28;
+    p.vrx = (Math.random()-.5)*11; p.vry = (Math.random()-.5)*11; p.vrz = (Math.random()-.5)*11;
+    p.life = 5.5 + Math.random()*2.5; p.age = 0;
   }
   CONF3D.on = true; CONF3D.mesh.visible = true;
 }
-function conf3dClear(){ CONF3D.on = false; CONF3D.p = []; if(CONF3D.mesh) CONF3D.mesh.visible = false; }
+function conf3dClear(){ CONF3D.on = false; if(CONF3D.mesh) CONF3D.mesh.visible = false; }
 function conf3dFrame(dt){
   if(!CONF3D.on || !CONF3D.mesh) return;
   const d = CONF3D.dummy; let alive = 0;
@@ -11150,10 +11146,13 @@ function celebrate(r){
   conf3dBurst(rGate.x, Math.max(rCourse ? rCourse.H(rGate.x, 0) : 10, 10), rGate.z);
   $('rWinPlane').textContent = r.c.def.character; $('rWinChar').textContent = r.c.def.short;   // the character first, the real plane under it
   $('rWinLabel').textContent = u.winner;
-  $('rWin').hidden = false; $('rWin').classList.remove('show'); void $('rWin').offsetWidth; $('rWin').classList.add('show');
-  const cv = $('rConfetti'); cv.width = stage.clientWidth; cv.height = stage.clientHeight;
-  const cols = ['#d62828','#f77f00','#fcbf49','#8ac926','#1f9aa6','#4ea8de','#7b2cbf','#ff70a6','#ffffff'];
-  RACE.confT = RACE.clock; confetti = []; for(let i=0;i<260;i++) confetti.push({x:Math.random()*cv.width, y:-Math.random()*cv.height*.8, vx:(Math.random()-.5)*80, vy:120+Math.random()*180, r:Math.random()*6.28, vr:(Math.random()-.5)*8, w:6+Math.random()*7, h:10+Math.random()*10, c:cols[Math.floor(Math.random()*cols.length)]});
+  $('rWin').hidden = false; $('rWin').classList.remove('show'); requestAnimationFrame(()=>{ $('rWin').classList.add('show'); });
+  const cv = $('rConfetti');
+  if(!CONF3D.on){
+    cv.width = stage.clientWidth; cv.height = stage.clientHeight;
+    const cols = ['#d62828','#f77f00','#fcbf49','#8ac926','#1f9aa6','#4ea8de','#7b2cbf','#ff70a6','#ffffff'];
+    RACE.confT = RACE.clock; confetti = []; for(let i=0;i<160;i++) confetti.push({x:Math.random()*cv.width, y:-Math.random()*cv.height*.8, vx:(Math.random()-.5)*80, vy:120+Math.random()*180, r:Math.random()*6.28, vr:(Math.random()-.5)*8, w:6+Math.random()*7, h:10+Math.random()*10, c:cols[Math.floor(Math.random()*cols.length)]});
+  } else { confetti = []; const g = cv.getContext('2d'); if(g) g.clearRect(0,0,cv.width,cv.height); }
   /* the results card waits until the winner has cheered (owner, 2026-10-10: the card covered its face, so its line was not seen): RACE.winEnd is when
      its line ends on the wall clock (at most 12 s from now, if the sound never starts; tests in software rendering lengthen it) */
   /* the shuttle and the Beluga open up (section "win show", owner 2026-10-12): the show starts a second from now; the cheer waits until its
@@ -11173,6 +11172,7 @@ function celebrate(r){
   /* the blimp calls the winner, Read aloud on or off (the narrator, with the announcers off, only with Read aloud); the winner's turn once her line and her shot are over */ (wl ? say(wl, {force: true, pref: CM_PREF.blimp, who: 'blimp'}) : say(u.wins(sayName(r.c.def)))).then(()=>{ const a = actx, wait = a && VO.until > a.currentTime ? VO.until - a.currentTime : 0; setTimeout(next, Math.max(wait + .35, bw ? ((BL.winWall || 0) - performance.now())/1000 + .1 : 0)*1000); });
 }
 function drawConfetti(dt){
+  if(CONF3D.on) return;
   const cv = $('rConfetti'); if($('rWin').hidden || !confetti.length) return; const g = cv.getContext('2d'); g.clearRect(0,0,cv.width,cv.height);
   const more = RACE.clock - (RACE.confT || 0) < 8;          // confetti keeps falling for 8 s, then the canvas goes quiet
   confetti = confetti.filter(p=>more || p.y <= cv.height + 20); if(!confetti.length) return;
@@ -11810,7 +11810,7 @@ function renderRaceSetup(){
   ['rsCourseT', 'rsCourses', 'rsLapsT', 'rsLaps', 'rsAnnT', 'rsAnn', 'rsRnd'].forEach(id=>{ if($(id).hidden !== radio) $(id).hidden = radio; });
   $('rsHint').textContent = radio ? UI.en.roHint : u.pickHint; $('rsPlanesT').textContent = radio ? UI.en.roPick : u.planes;
   MODELS.forEach(m=>{ const b = document.createElement('button'); b.className = 'rsbtn'; b.setAttribute('aria-pressed', radio ? m.id === pick : sel.has(m.id));
-    b.innerHTML = `<span class="h-model">${m.short}</span><span class="h-char">${m.character}</span>`;
+    b.innerHTML = `<span class="h-model">${m.character}</span><span class="h-char">${m.short}</span>`;
     b.addEventListener('click', ()=>{ if(radio){ RACE.roPick = m.id; sfx.pop(); say(sayName(m)); renderRaceSetup(); return; } const f = rsFillSet(); if(sel.has(m.id)){ sel.delete(m.id); f.delete(m.id); } else if(sel.size < RS_MAX){ sel.add(m.id); f.delete(m.id); } else { say(u.maxRacers); return; } RACE.rolled = f.size > 0; renderRaceSetup(); });   // his own pick: Random and Race again keep it
     grid.appendChild(b); });
   $('rsStart').textContent = radio ? UI.en.roStart : u.startRace(sel.size); $('rsStart').disabled = radio ? !pick : sel.size < 2 || (RACE.type === 'words' && wdMode() === 'list' && !wl.length);   // only My words needs a word list
@@ -14195,7 +14195,11 @@ function wmRecShot(){ const R = WM.rec, r = WM.r; if(!R || !r) return; R.shots++
 const raceTypeSaved = ()=>{ const t = saveGet('hangar-racetype'); return t === 'numbers' || t === 'words' || ((t === 'beats' || t === 'radio' || t === 'letters') && lang === 'en') || t === 'tower' ? t : (t == null && lang === 'en' ? 'letters' : 'classic'); };   // first play ever (nothing saved): the Letter Race (English); Spanish first play stays classic   // (the Letter Race too: English only)   // (Radio Out too: English only)   // Word Launch is English only for now (an old Spanish save with it opens the classic race)
 RACE.type = raceTypeSaved();
 const LEARN = {on:false, me:null, q:null, nextT:0, stars:0, scale:1, streak:0, miss:0, lvl:1, help:[]};
-const LN_TOP = 12;   // levels 1 to 12 (7 to 12 since 2026-10-31: lnMake)
+const grownUpOn = ()=>saveGet('hangar-grownup') === '1';
+const LN_AUTO_CAP = ()=>grownUpOn() ? LN_TOP : 8;
+const LT_AUTO_CAP = ()=>grownUpOn() ? LT_TOP : 7;
+function syncGrownUpUI(){ const g = grownUpOn(); const es = $('lang-es'); if(es) es.hidden = !g; if(!g && lang === 'es'){ lang = 'en'; saveSet('hangar-lang', 'en'); } }
+const LN_TOP = 12;   // levels 1 to 12 (9 to 12 gated behind Grown-Up toggle)
 const lnLevel = ()=>Math.min(LN_TOP, Math.max(1, +saveGet('hangar-mathlvl') || 1));
 LEARN.lvl = lnLevel();
 const LN_COLS = ['#d62828','#f77f00','#fcbf49','#8ac926','#1f9aa6','#4ea8de','#7b2cbf','#ff70a6'];
@@ -14577,7 +14581,7 @@ function lnAnswer(v, bt){
     if(q.tries){ z.textContent = u.lnGot; z.classList.add('small'); z.classList.remove('pop'); void z.offsetWidth; z.classList.add('pop');
       say(u.lnGot, herV(null, {qpref: /-nums-q$/})); LEARN.help = [setTimeout(()=>{ if(LEARN.q === q) lnClose(); }, 1500)]; LEARN.nextT = RACE.t + 15 + Math.random()*3; return; }
     LEARN.stars++; LEARN.streak++; LEARN.miss = 0; lnFirst();
-    if(LEARN.streak >= 3 && LEARN.lvl < LN_TOP){ LEARN.lvl++; LEARN.streak = 0; saveSet('hangar-mathlvl', String(LEARN.lvl)); }
+    if(LEARN.streak >= 5 && LEARN.lvl < LN_AUTO_CAP()){ LEARN.lvl++; LEARN.streak = 0; saveSet('hangar-mathlvl', String(LEARN.lvl)); }
     const r = LEARN.spk; lnBoost(.06);
     z.textContent = u.zoom; z.classList.remove('small'); z.classList.remove('pop'); void z.offsetWidth; z.classList.add('pop');
     LEARN.help = [setTimeout(()=>{ if(LEARN.q === q) lnClose(); }, 700)];
@@ -15039,7 +15043,7 @@ function lrnPairTap(q, s, bt){
   q.pgN = (q.pgN || 0) + 1; q.tries++; q.pT = 0; lnNo(bt); tone(240, .22, 'sine', .14, 190); kfShow(q);
   if(q.tries === 1) wdCount({w:q.label, l:'en'}, false);
   q.live = false; ans.classList.add('wait'); LEARN.help.forEach(clearTimeout); LEARN.help = [];
-  const p = lrnSayAt([[UI.en.lnTry], u.whichOne, q.w.w], v, {}, q); lnLiveAfter(q, p);
+  const p = lrnSayAt([s.w, [UI.en.lnTry], u.whichOne, q.w.w], v, {}, q); lnLiveAfter(q, p);
 }
 
 /* ================= letter race: pick the picture that starts with the letter's sound ================= */
@@ -15163,9 +15167,9 @@ const LT = {lvl:1, n:0, next:null, log:[], again:[]};
 const LT_TOP = 8;   // levels 1 to 8 (5 to 8 since 2026-10-31)
 const ltLevel = ()=>Math.min(LT_TOP, Math.max(1, +saveGet('hangar-letterlvl') || 1));
 const ltCaps = ()=>saveGet('hangar-lettercaps') !== '0';   // 2026-10-20 (owner: "the lowercase is confusing him"): capitals only is the default; '0' brings the lowercase back
-const ltWords = ()=>{ const w = saveGet('hangar-letterwords'); return w === '1' ? true : w === '0' ? false : ltLevel() <= 6; };   // 2026-11-02 (owner: he needs to see the words to link them to the letters): the words under the pictures show on levels 1 to 6 and hide on 7 and up; the Words toggle (letter setup) overrides at any level
+const ltWords = ()=>{ const w = saveGet('hangar-letterwords'); return w === '1' ? true : w === '0' ? false : (ltLevel() <= 6 || (LT.wordStreak || 0) < 3); };   // levels 1-6 always show words; levels 7+ show words at start of race, fade out after 3 first-try right answers in a row, and reveal immediately on a miss
 const ltOn = ()=>LEARN.on && LEARN.mode === 'letters';
-function ltStart(){ LT.lvl = ltLevel(); LT.n = 0; LT.next = null; LT.log = []; LT.again = []; ltFlyClear(); }
+function ltStart(){ LT.lvl = ltLevel(); LT.n = 0; LT.wordStreak = 0; LT.next = null; LT.log = []; LT.again = []; ltFlyClear(); }
 /* which kind of card a level makes: its own most of the time, an easier kind now and then (first: the first sound, dig: two letters
    with one sound, end: the ending sound, mid: the middle vowel) */
 function ltKind(lv){ const r = Math.random();
@@ -15218,11 +15222,11 @@ function ltLinesOf(q){ const u = UI.en, k = q.kind;
 function ltRender(q){
   const u = UI.en, ans = $('rqAns'), pics = $('rqPics'), k = q.kind || 'first', L = ltLinesOf(q);
   $('rqText').textContent = q.bubble = L.ask[2]; pics.hidden = false; pics.classList.remove('many');
-  const caps = !q.small && ltCaps(), big = q.small ? q.ch.toLowerCase() : q.ch;   // capitals only: the card shows the capital alone and the words are written in capitals (speech does not change); small letters: the small letter alone, words in small letters
+  const caps = ltCaps() || (!q.small && ltCaps()), big = (!caps && q.small) ? q.ch.toLowerCase() : q.ch;   // Capitals-only is respected even on Level 5
   ltFlyClear(); pics.innerHTML = `<b class="lt-big${caps || q.small ? ' caps' : ''}${q.small ? ' small' : ''}${k !== 'first' ? ' k-' + k : ''}"><span class="lt-cap">${big}</span>${caps || q.small ? '' : `<i>${q.ch.toLowerCase()}</i>`}</b>`;
   ans.innerHTML = ''; ans.className = 'rq-ans pair lt' + (q.opts.length > 2 ? ' three' : '') + (caps ? ' caps' : '') + (q.live ? '' : ' wait') + (q.done || ltWords() ? '' : ' hidew');   // hidew: only the pictures while he answers; the word (its first letter coloured) shows once he gets it right (2026-11-01 review: he was matching letter shapes)
   q.opts.forEach((o, i)=>{ const bt = document.createElement('button'), w = o.w[0], shown = caps ? w.toUpperCase() : w, [a, b] = ltMark(k === 'dig' && !LT_DIG.includes(o.d) ? 'first' : k, w);   // (on a two-letter card only the pairs' words mark two letters)
-    bt.innerHTML = `${ltPic(o.w[1])}<span class="pr-w${w.length > 9 ? ' longer' : w.length > 6 ? ' long' : ''}">${escHTML(shown.slice(0, a))}<b class="fl">${escHTML(shown.slice(a, b))}</b>${escHTML(shown.slice(b))}</span>`;
+    bt.innerHTML = `${ltPic(o.w[1])}<span class="pr-w${w.length > 9 ? ' longer' : w.length > 6 ? ' long' : ''}">${escHTML(shown.slice(0, a))}<b class="fl" style="border-bottom:3px solid currentColor;padding:0 2px;border-radius:3px">${escHTML(shown.slice(a, b))}</b>${escHTML(shown.slice(b))}</span>`;
     bt.setAttribute('aria-label', w); bt.addEventListener('click', ()=>ltTap(q, i, bt)); ans.appendChild(bt); });
   $('rqSay').setAttribute('aria-label', u.sayAgain); $('rqSay').querySelector('.rq-sayt').textContent = u.sayAgain; lnTrail();
 }
@@ -15256,8 +15260,19 @@ function ltAsk(){
 }
 /* levels: three right first picks in a row move up (the count is saved: hangar-letterrun), two questions missed first in a row move down */
 function ltScore(first){ let run = +saveGet('hangar-letterrun') || 0;
-  if(first){ run++; LEARN.miss = 0; if(run >= 3 && LT.lvl < LT_TOP){ LT.lvl++; run = 0; saveSet('hangar-letterlvl', String(LT.lvl)); } }
-  else { run = 0; if(++LEARN.miss >= 2 && LT.lvl > 1){ LT.lvl--; LEARN.miss = 0; saveSet('hangar-letterlvl', String(LT.lvl)); } }
+  if(first){
+    run++; LT.wordStreak = (LT.wordStreak || 0) + 1; LEARN.miss = 0;
+    if(run >= 3 && LT.lvl < LT_AUTO_CAP()){
+      LT.lvl++; if(LT.lvl === 5 && ltCaps()) LT.lvl = 6;   // skip Level 5 lowercase when Capitals-only is active
+      run = 0; saveSet('hangar-letterlvl', String(LT.lvl));
+    }
+  } else {
+    run = 0; LT.wordStreak = 0;
+    if(++LEARN.miss >= 2 && LT.lvl > 1){
+      LT.lvl--; if(LT.lvl === 5 && ltCaps()) LT.lvl = 4;
+      LEARN.miss = 0; saveSet('hangar-letterlvl', String(LT.lvl));
+    }
+  }
   saveSet('hangar-letterrun', String(run)); }
 /* The big letter flies to the word he picked (2026-10-20, owner: "when they get it wrong or when they get it right, the letter moves down and
    highlights to the word that they picked. So it will go across the screen and complete or overlap on the letter it's supposed to that's in
@@ -15320,10 +15335,11 @@ function ltTap(q, i, bt){
   /* wrong (2026-11-01 review): the picture shakes, nothing fades or locks; she says "Try again!" and the letter's sound again, slowed
      (the same recording at a slower playbackRate: opt.slow), then the pictures wake and he picks again from all of them. Only a first-try
      right pick counts (ltScore, the star, the boost); "Keep flying" skips the card and it comes back later (lnSkip). */
-  if(!q.tries++){ ltScore(false); } LEARN.firstRow = 0; q.pT = 0;
+  if(!q.tries++){ ltScore(false); } LEARN.firstRow = 0; LT.wordStreak = 0; q.pT = 0;
+  $('rqAns').classList.remove('hidew');   // immediately reveal full spelled word on a miss
   lnNo(bt); tone(240, .22, 'sine', .14, 190); kfShow(q);
   q.live = false; $('rqAns').classList.add('wait'); const m = L.model(R.w[0]);
-  lnLiveAfter(q, say([u.lnTry, m], Object.assign(ltVoice(), {slow: [m]})));
+  lnLiveAfter(q, say([u.lnTry, m], ltVoice()));
 }
 /* the race setup: the level (the grown-up can set it; a new level starts its count again) */
 function renderLettersSetup(){
@@ -15598,7 +15614,7 @@ async function wlModel(m, intro){
       if(!await wlSay([natKey], Object.assign({}, v, {plain: [natKey], pref: /-wl-nat$/}), natMark)) return;
     } else if(hasFakePart || x.parts.length <= 2){
       const sweepMark = {0: (du)=>{ const n = x.parts.length, step = Math.max(.12, (du || .7) / Math.max(1, n)); for(let i=0;i<n;i++) wlAt(i*step, ()=>wlLit(i)); }};
-      if(!await wlSay([slowW], Object.assign({}, v, {plain: [slowW], rate: .86}), sweepMark)) return;
+      if(!await wlSay([slowW], Object.assign({}, v, {plain: [slowW]}), sweepMark)) return;
     } else {
       const sp = x.parts.map(p=>p.s), marks = {}; sp.forEach((s, i)=>marks[i] = ()=>wlLit(i));
       if(!await wlSay(sp, Object.assign({}, v, {plain: sp, gap: .16}), marks)) return;
@@ -17653,8 +17669,12 @@ Object.assign(UI.en, {lrnTitle:'Learn', lrnBtn:'Learn', lsClose:'Close', lsStory
 Object.assign(UI.es, {lrnTitle:'Aprende', lrnBtn:'Aprende', lsClose:'Cerrar', lsStoryH:'Cuentos con dibujos para escuchar y contar.', lsHideH:'Encuentra los aviones y luego esconde uno y di dónde.'});
 const LS_CARDS = [['story', u=>u.stTitle, u=>u.lsStoryH, '📖'], ['hide', u=>u.hdTitle, u=>u.lsHideH, '🔎'], ['numbers', u=>u.numberRace, u=>u.numHint, '🔢'], ['words', u=>u.wordRace, u=>u.wordHint, '🗣️'], ['letters', u=>u.ltName, u=>u.ltHint, '🔤'], ['beats', u=>u.beatRace, u=>u.beatHint, '<svg viewBox="0 0 60 40" width="48" height="32" aria-hidden="true"><path d="M2 15h8M0 21h9M2 27h7" stroke="#b9a3dd" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="16" cy="21" rx="8" ry="16" fill="none" stroke="#f77f00" stroke-width="4.5"/><g transform="translate(13 4)"><path d="M3 18 L38 13 Q46 14.5 46 17 Q46 19.5 38 21 L3 19.5 Z" fill="#e63946" stroke="#2d3436"/><path d="M17 17.5 L26 6 L30 6 L27 17.5 Z" fill="#e63946" stroke="#2d3436"/><path d="M4 18 L2 8 L7 8 L10 17.5 Z" fill="#e63946" stroke="#2d3436"/></g><path d="M16 5a8 16 0 0 1 0 32" fill="none" stroke="#f77f00" stroke-width="4.5"/></svg>'], ['tower', u=>u.towerRace, u=>u.towerHint, '🗼'], ['radio', u=>UI.en.roName, u=>UI.en.roHint, '<svg viewBox="0 0 60 40" width="48" height="32" aria-hidden="true"><rect x="4" y="14" width="22" height="22" rx="4" fill="#f77f00" stroke="#2d3436" stroke-width="2"/><circle cx="12" cy="25" r="4.5" fill="#fff3c4" stroke="#2d3436" stroke-width="1.6"/><path d="M19 20h4M19 25h4M19 30h4" stroke="#2d3436" stroke-width="1.8" stroke-linecap="round"/><path d="M21 14 L24 4 L19 8 L25 1" fill="none" stroke="#2d3436" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25.5" cy="1.8" r="1.8" fill="#e63946"/><g transform="translate(31 9) rotate(-12)"><path d="M2 12 L24 9 Q28 10 28 12 Q28 14 24 15 L2 13.5 Z" fill="#9aa3aa" stroke="#2d3436"/><path d="M11 11.5 L17 3 L20 3 L18 11.5 Z" fill="#4ea8de" stroke="#2d3436"/><path d="M3 12 L1 6 L5 6 L7 11.5 Z" fill="#9aa3aa" stroke="#2d3436"/></g><g transform="translate(33 22) rotate(-12)"><path d="M2 12 L24 9 Q28 10 28 12 Q28 14 24 15 L2 13.5 Z" fill="#9aa3aa" stroke="#2d3436"/><path d="M11 11.5 L17 3 L20 3 L18 11.5 Z" fill="#ff9f1c" stroke="#2d3436"/><path d="M3 12 L1 6 L5 6 L7 11.5 Z" fill="#9aa3aa" stroke="#2d3436"/></g></svg>'], ['city', u=>u.cityBtn, u=>u.cityHint, '<svg viewBox="0 0 48 32" width="48" height="32" aria-hidden="true"><rect x="0" y="0" width="48" height="32" rx="6" fill="#141a33"/><path d="M4 32V16h7v16M13 32V7h9v25M24 32V12h7v20M33 32V18h6v14M41 32V10h5v22" fill="#2a3358"/><path d="M15 10h2M19 10h1M15 14h1M18 14h2M15 18h2M19 22h1M26 15h2M26 19h1M29 23h1M43 13h1M43 17h1M6 20h2M35 22h2" stroke="#ffd27a" stroke-width="1.6"/><path d="M27 6l9-2.5 5 .5-3 1.5-6 1.4 1.5 2-1.6.4-2.3-1.8-2.6.6z" fill="#fff"/><circle cx="41.5" cy="4.5" r="1" fill="#ff5050"/></svg>']];
 function lsRender(){
-  const u = UI[lang]; $('lsTitle').textContent = u.lrnTitle; $('lsClose').setAttribute('aria-label', u.lsClose);
-  $('lsGrid').innerHTML = LS_CARDS.filter(c=>(c[0] !== 'beats' && c[0] !== 'radio' && c[0] !== 'letters') || lang === 'en').map(c=>`<button class="ls-card c-${c[0]}" data-id="${c[0]}"><span class="ls-ic" aria-hidden="true">${c[3]}</span><b>${escHTML(c[1](u))}</b><small>${escHTML(c[2](u))}</small></button>`).join('');
+  syncGrownUpUI();
+  const u = UI[lang], gu = grownUpOn(); $('lsTitle').textContent = u.lrnTitle; $('lsClose').setAttribute('aria-label', u.lsClose);
+  const grownOnly = new Set(['tower', 'radio', 'city', 'flags']);
+  const cards = LS_CARDS.filter(c=>((c[0] !== 'beats' && c[0] !== 'radio' && c[0] !== 'letters') || lang === 'en') && (gu || !grownOnly.has(c[0])));
+  $('lsGrid').innerHTML = cards.map(c=>`<button class="ls-card c-${c[0]}" data-id="${c[0]}"><span class="ls-ic" aria-hidden="true">${c[3]}</span><b>${escHTML(c[1](u))}</b><small>${escHTML(c[2](u))}</small></button>`).join('') +
+    `<button class="ls-card" data-id="grownup" style="grid-column:1/-1;background:#eef1f6;opacity:.85"><b>${gu ? 'Grown-Up Options: ON' : 'Grown-Up Options'}</b><small>${gu ? 'Showing Control Tower, Radio Out, Sky City, Spanish & advanced levels' : 'Unlock Control Tower, Radio Out, Sky City, Spanish & Levels 9-12'}</small></button>`;
 }
 function lsShow(){ closeHangar(); $('scrim').hidden = false; $('learnSheet').hidden = false; lsRender(); }
 function lsOpen(){ audio(); sfx.pop(); lsShow(); syncUI(); say([UI[lang].lrnTitle]); }
@@ -17675,7 +17695,7 @@ function lsGo(id){
 }
 $('learnBtn').addEventListener('click', ()=>{ if($('learnSheet').hidden) lsOpen(); else lsClose(); }); $('fieldLearn').addEventListener('click', ()=>{ if($('learnSheet').hidden) lsOpen(); else lsClose(); });
 $('lsClose').addEventListener('click', ()=>{ audio(); sfx.pop(); lsClose(); });
-$('lsGrid').addEventListener('click', e=>{ const b = e.target.closest('.ls-card'); if(!b) return; if(b.dataset.id === 'city') return void scOpen(null, true);   // Sky City starts its own sound with this tap: no sfx or narration on the way in
+$('lsGrid').addEventListener('click', e=>{ const b = e.target.closest('.ls-card'); if(!b) return; if(b.dataset.id === 'grownup'){ saveSet('hangar-grownup', grownUpOn() ? '0' : '1'); sfx.pop(); lsRender(); return; } if(b.dataset.id === 'city') return void scOpen(null, true);   // Sky City starts its own sound with this tap: no sfx or narration on the way in
   audio(); lsGo(b.dataset.id); });
 /* ================= sky city: a night city flythrough, aircraft in sky lanes between the towers ================= */
 /* A demo to watch, not a game (owner, 2026-10-08; spec docs/handoff/SKY_CITY_PLAN.md, phase 1: the night city). No sound

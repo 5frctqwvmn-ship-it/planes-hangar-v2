@@ -79,5 +79,18 @@
 - **Risks:** None; all custom/new owner aircraft remain untouched.
 - **Next step:** Push to GitHub Pages, confirm deploy and CI smoke test pass, and await owner feedback on the full original roster.
 
+## 2026-11-28 — Performance optimization, playbackRate removal, character-first naming, and Age-4 learning/menu cleanup
+- **Goal:** Eliminate finish-line stutter and beat v1 performance, remove pitch-warping `playbackRate` stretching and add English VO coverage checks, enforce character-first naming across all pickers/headers, and tune Age-4 learning difficulty and menu clutter behind a Grown-Up toggle.
+- **Files changed:** `index.html`, `tools/test/check-static.mjs`, 21 hangar textures (`models/*-look*-t*.jpg` -> 1024x1024), 23 race textures (`models/*-r.jpg` -> 512x512), `docs/WORK_LOG.md`, `docs/handoff/01_PROJECT_STATE.md`, `docs/handoff/06_KNOWN_ISSUES.md`, `docs/handoff/08_GIT_HISTORY_SUMMARY.md`.
+- **What changed:**
+  - **Audio:** Removed `opt.slow` (0.7x) and `rate: .86` playbackRate stretching, added `?debug` console warning on `deviceSay()` fallback, and added check #4 in `tools/test/check-static.mjs` verifying `vo/index-en.json` packs and core English learning lines.
+  - **Performance:** Downscaled baked hangar textures to 1024x1024 and race-copy textures to 512x512 (-4.85 MB disk); reduced `lfGrandstand` to 1 hero finish grandstand; pre-warmed `conf3dEnsure()` on course load with a pre-allocated 140-particle pool; skipped duplicate 2D `drawConfetti` when `CONF3D.on` is active; replaced forced `offsetWidth` reflow in `celebrate()` with `requestAnimationFrame`; added 2-course LRU eviction calling `courseFree()` on `rCourses`.
+  - **Character-first naming:** Updated hangar picker cards, `#pickName`/`#pickChar` header, `hangarNames()`, and race-roster picker cards to lead with `def.character` and show `def.short` as secondary subtitle (Build Ruler vocabulary untouched).
+  - **Age-4 learning & menu cleanup:** Capped Number Race auto-leveling at Level 8 (Levels 9-12 behind Grown-Up toggle) and bumped streak to 5; updated Letter Race to respect Capitals-only on Level 5, gate Level 8 behind Grown-Up, show words on Levels 7+ until 3 first-try right answers and reveal on 1 miss, and underline target letter slots; restored gentle contrast feedback on Say It misses; moved Control Tower, Radio Out, Sky City, and Spanish behind a Grown-Up Options toggle in the Learn sheet.
+- **Verification result:** `npm run test:static` passed (0 failures). Headless Chrome profiling (`v2-after` vs `v1-baseline`): race load 10,726 ms vs 10,981 ms, finish avg frame 1,758.5 ms vs 2,030.5 ms (-13.4%), finish worst/p99 frame 5,399.8 ms vs 6,099.8 ms (-11.5%), GPU geometries 271 vs 351 (-22.8%), GPU textures 62 vs 69 (-10.1%).
+- **Risks:** Full neural TTS re-recording of legacy Kokoro teaching packs (`en-lt1..lt5`, `en-words`, `en-wf1..wf6`) at 64-96 kbps / 44.1 kHz and removal of dead `?classic=` builders remain queued for a dedicated follow-up pass.
+- **Next step:** Push to `main`, confirm GitHub Pages deployment and CI smoke test pass, and review with owner.
+
+
 
 

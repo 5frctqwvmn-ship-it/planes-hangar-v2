@@ -115,5 +115,20 @@ else {
   }
 }
 
+// ---- 4. English learning-mode coverage in vo/index-en.json
+try {
+  const enIdx = JSON.parse(fs.readFileSync(path.join(root, 'vo', 'index-en.json'), 'utf8'));
+  const enClips = enIdx.clips || {};
+  const enPacks = new Set();
+  for (const v of Object.values(enClips)) for (const c of v) enPacks.add(c[0]);
+  const missingEnPacks = [...enPacks].filter((p) => !fs.existsSync(path.join(root, 'vo', p + '.mp3')));
+  const reqLines = ['Yes!', 'You got it!', 'Super!', 'You heard it!', 'Great listening!', 'Try again!', 'Your turn!'];
+  const missingLines = reqLines.filter((t) => !enClips['en|' + t] && !enClips['en|' + t.toLowerCase()]);
+  const wlNatCount = Object.keys(enClips).filter((k) => k.startsWith('en|wl-nat:')).length;
+  if (missingEnPacks.length) bad(`vo/index-en.json names ${missingEnPacks.length} missing pack(s): ${missingEnPacks.slice(0, 8).join(', ')}`);
+  else if (missingLines.length) bad(`vo/index-en.json missing English learning line(s): ${missingLines.join(', ')}`);
+  else ok(`vo/index-en.json: ${Object.keys(enClips).length} clips, ${enPacks.size} packs, ${wlNatCount} natural Word Launch clips, 0 missing core English learning lines`);
+} catch (e) { bad('vo/index-en.json unreadable: ' + e.message); }
+
 console.log(`\nstatic: ${failed ? 'FAILED' : 'ok'} (${failed} failure(s), ${warned} warning(s))`);
 process.exit(failed ? 1 : 0);
