@@ -91,6 +91,17 @@
 - **Risks:** Full neural TTS re-recording of legacy Kokoro teaching packs (`en-lt1..lt5`, `en-words`, `en-wf1..wf6`) at 64-96 kbps / 44.1 kHz and removal of dead `?classic=` builders remain queued for a dedicated follow-up pass.
 - **Next step:** Push to `main`, confirm GitHub Pages deployment and CI smoke test pass, and review with owner.
 
+## 2026-12-05 — Imported Otto (Blohm & Voss BV 141) from original repo (`d5041b0`)
+- **Goal:** Import the new BV 141 character Otto (procedural 3D model, 8 build steps, 803 EN/ES voice lines, banter, win show, Sky City traffic, and `tools/tts/*`) from `5frctqwvmn-ship-it/planes-hangar@d5041b0` into `planes-hangar-v2` without clobbering any v2 optimizations or audio packs, and review the imported code.
+- **Files changed:** `index.html`, `models/field/meta.json`, `tools/content/bv141/*`, `tools/tts/*`, 14 updated `vo/*.mp3` packs, `vo/index.json`, `vo/index-en.json`, `vo/index-es.json`, `docs/WORK_LOG.md`, `docs/handoff/01_PROJECT_STATE.md`, `docs/handoff/08_GIT_HISTORY_SUMMARY.md`.
+- **What changed:**
+  - Applied `d5041b0` cleanly to `index.html` (+146/-14 lines) with zero conflicts.
+  - Copied the 14 updated MP3 packs (zero overlap with v2's `en-wl-nat` or 5 priority character packs) and merged all 4,140 updated clip entries into `vo/index.json`, `vo/index-en.json` (12,038 clips), and `vo/index-es.json` (8,327 clips).
+- **Verification result:** `npm run test:static` passed (0 failures, 20,365 total clips across 250 packs). Rendered Otto in headless Chrome confirming clean 3D geometry, window-mounted eyes, and `Otto / BV 141` character-first header.
+- **Risks:** Minor visual notes from code review: main wheel tires dip slightly into the hangar floor plane, and the `#h1` info card still leads with `d.name` (`Blohm & Voss BV 141`) while the top-left picker pill leads with `Otto`.
+- **Next step:** Push to `main` and deploy to GitHub Pages; await owner decision on whether to tweak Otto's wheel clearance or info-card heading.
+
+
 
 
 
