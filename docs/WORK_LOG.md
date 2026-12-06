@@ -112,6 +112,15 @@
 - **Risks:** None; ready to pull in renamed Red Arrow voice lines whenever the owner generates them.
 - **Next step:** Push to `main` and deploy to GitHub Pages.
 
+## 2026-12-06 — Merged Red Arrow rename & re-recorded voice packs (`7f0f6d1`)
+- **Goal:** Pull commit `7f0f6d1` from `5frctqwvmn-ship-it/planes-hangar` renaming Sir Loops-a-Lot to Red Arrow along with all re-recorded EN/ES voice packs.
+- **Files changed:** `index.html`, `tools/content/hawk/angel.json`, `tools/content/hawk/talk.json`, `tools/tts/lines-hawk.json`, 14 updated `vo/*.mp3` packs, `vo/index.json`, `vo/index-en.json`, `vo/index-es.json`, `docs/WORK_LOG.md`, `docs/handoff/01_PROJECT_STATE.md`, `docs/handoff/08_GIT_HISTORY_SUMMARY.md`.
+- **What changed:** Updated `HAWK.name` to `'Red Arrow'`, applied all renamed dialogue lines in `index.html`, copied the 14 re-recorded MP3 packs, and merged all 4,267 updated clip entries into `vo/index.json`, `vo/index-en.json`, and `vo/index-es.json`.
+- **Verification result:** `npm run test:static` passed (0 failures, 21,144 total clips across 250 packs, 12,436 English clips).
+- **Risks:** None.
+- **Next step:** Push to `main` and deploy to GitHub Pages.
+
+
 
 
 

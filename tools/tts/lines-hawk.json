@@ -1,8 +1,8 @@
 {
 "en-ui": [
-"en|Sir Loops-a-Lot",
+"en|Red Arrow",
 "en|BAE Systems Hawk T1.",
-"en|Sir Loops-a-Lot, a character made for this game.",
+"en|Red Arrow, a character made for this game.",
 "en|A small, pointy jet with room for two pilots, one behind the other.",
 "en|Add the two air intakes.",
 "en|One on each side.",
@@ -25,49 +25,49 @@
 "en|Smoke pod"
 ],
 "en-race": [
-"en|Sir Loops-a-Lot wins!",
-"en|1st, Sir Loops-a-Lot.",
-"en|2nd, Sir Loops-a-Lot.",
-"en|3rd, Sir Loops-a-Lot.",
-"en|4th, Sir Loops-a-Lot.",
-"en|5th, Sir Loops-a-Lot.",
-"en|6th, Sir Loops-a-Lot.",
-"en|7th, Sir Loops-a-Lot.",
-"en|8th, Sir Loops-a-Lot."
+"en|Red Arrow wins!",
+"en|1st, Red Arrow.",
+"en|2nd, Red Arrow.",
+"en|3rd, Red Arrow.",
+"en|4th, Red Arrow.",
+"en|5th, Red Arrow.",
+"en|6th, Red Arrow.",
+"en|7th, Red Arrow.",
+"en|8th, Red Arrow."
 ],
 "en-annq": [
-"en|Sir Loops-a-Lot,",
-"en|Sir Loops-a-Lot."
+"en|Red Arrow,",
+"en|Red Arrow."
 ],
 "en-bl": [
-"en|Final lap, with Sir Loops-a-Lot out in front!",
-"en|First place: Sir Loops-a-Lot!",
-"en|And it's Sir Loops-a-Lot in the lead!",
-"en|First place now: Sir Loops-a-Lot!",
-"en|Look at Sir Loops-a-Lot go!",
-"en|Here comes Sir Loops-a-Lot, moving up!",
-"en|Sir Loops-a-Lot, almost home!",
-"en|And the winner is Sir Loops-a-Lot!",
-"en|First across the line, it's Sir Loops-a-Lot!",
-"en|Still in front, it's Sir Loops-a-Lot!",
-"en|Way out in front: Sir Loops-a-Lot!",
-"en|Go, Sir Loops-a-Lot, go!",
-"en|You can do it, Sir Loops-a-Lot!"
+"en|Final lap, with Red Arrow out in front!",
+"en|First place: Red Arrow!",
+"en|And it's Red Arrow in the lead!",
+"en|First place now: Red Arrow!",
+"en|Look at Red Arrow go!",
+"en|Here comes Red Arrow, moving up!",
+"en|Red Arrow, almost home!",
+"en|And the winner is Red Arrow!",
+"en|First across the line, it's Red Arrow!",
+"en|Still in front, it's Red Arrow!",
+"en|Way out in front: Red Arrow!",
+"en|Go, Red Arrow, go!",
+"en|You can do it, Red Arrow!"
 ],
 "en-pv-am_eric-f18-r": [
 "en|@superhornet|Blue Angels passing the Red Arrows!",
-"en|@superhornet|Hey, Sir Loops-a-Lot!",
+"en|@superhornet|Hey, Red Arrow!",
 "en|@superhornet|Nice red paint!",
 "en|@superhornet|See you at the finish!",
-"en|@superhornet|Passing on your left, Sir Loops-a-Lot!",
+"en|@superhornet|Passing on your left, Red Arrow!",
 "en|@superhornet|Great show!",
 "en|@superhornet|My teammate knew it!",
-"en|@superhornet|Your turn, Sir Loops-a-Lot!",
 "en|@superhornet|Your turn, Red Arrow!",
-"en|@superhornet|Nice pass, Sir Loops-a-Lot!",
+"en|@superhornet|Over to you, Red Arrow!",
+"en|@superhornet|Nice pass, Red Arrow!",
 "en|@superhornet|That was air show good!",
 "en|@superhornet|Whoa, the Red Arrows are fast!",
-"en|@superhornet|Good one, Sir Loops-a-Lot!",
+"en|@superhornet|Good one, Red Arrow!",
 "en|@superhornet|Blue is coming back!"
 ],
 "en-pv-bm_george-dh88": [
@@ -293,7 +293,7 @@
 "en|@hawk|Can you help?",
 "en|@hawk|A Red Arrow never flies alone!",
 "en|@hawk|Help me answer!",
-"en|@hawk|Sir Loops-a-Lot needs his ace!",
+"en|@hawk|Red Arrow needs his ace!",
 "en|@hawk|My smoke is ready, but I am far behind!",
 "en|@hawk|Ace, I can hardly see the leaders!",
 "en|@hawk|Will you help me?",
@@ -419,13 +419,13 @@
 "en|@hawk|Here comes the Tornado!"
 ],
 "en-ann": [
-"en|Sir Loops-a-Lot,",
-"en|Sir Loops-a-Lot."
+"en|Red Arrow,",
+"en|Red Arrow."
 ],
 "es-ui": [
-"es|Sir Loops-a-Lot",
+"es|Red Arrow",
 "es|BAE Systems Hawk T1.",
-"es|Sir Loops-a-Lot, un personaje hecho para este juego.",
+"es|Red Arrow, un personaje hecho para este juego.",
 "es|Un jet pequeño y puntiagudo con lugar para dos pilotos, uno detrás del otro.",
 "es|Pon las dos tomas de aire.",
 "es|Una de cada lado.",
@@ -446,48 +446,48 @@
 "es|Tanque de humo"
 ],
 "es-race": [
-"es|¡Gana Sir Loops-a-Lot!",
-"es|1°, Sir Loops-a-Lot.",
-"es|2°, Sir Loops-a-Lot.",
-"es|3°, Sir Loops-a-Lot.",
-"es|4°, Sir Loops-a-Lot.",
-"es|5°, Sir Loops-a-Lot.",
-"es|6°, Sir Loops-a-Lot.",
-"es|7°, Sir Loops-a-Lot.",
-"es|8°, Sir Loops-a-Lot."
+"es|¡Gana Red Arrow!",
+"es|1°, Red Arrow.",
+"es|2°, Red Arrow.",
+"es|3°, Red Arrow.",
+"es|4°, Red Arrow.",
+"es|5°, Red Arrow.",
+"es|6°, Red Arrow.",
+"es|7°, Red Arrow.",
+"es|8°, Red Arrow."
 ],
 "es-annq": [
-"es|Sir Loops-a-Lot,",
-"es|Sir Loops-a-Lot."
+"es|Red Arrow,",
+"es|Red Arrow."
 ],
 "es-bl": [
-"es|¡Última vuelta, con Sir Loops-a-Lot al frente!",
-"es|¡Primer lugar para Sir Loops-a-Lot!",
-"es|¡Y ahora, Sir Loops-a-Lot al frente!",
-"es|¡Miren a Sir Loops-a-Lot!",
-"es|¡Arriba, Sir Loops-a-Lot!",
-"es|¡Sir Loops-a-Lot, ya casi en la meta!",
-"es|¡Y la victoria es para Sir Loops-a-Lot!",
-"es|¡El primer lugar es para Sir Loops-a-Lot!",
-"es|¡Todavía al frente, Sir Loops-a-Lot!",
-"es|¡Adelante de todos, Sir Loops-a-Lot!",
-"es|¡Vamos, Sir Loops-a-Lot, vamos!",
-"es|¡Dale, Sir Loops-a-Lot, dale!"
+"es|¡Última vuelta, con Red Arrow al frente!",
+"es|¡Primer lugar para Red Arrow!",
+"es|¡Y ahora, Red Arrow al frente!",
+"es|¡Miren a Red Arrow!",
+"es|¡Arriba, Red Arrow!",
+"es|¡Red Arrow, ya casi en la meta!",
+"es|¡Y la victoria es para Red Arrow!",
+"es|¡El primer lugar es para Red Arrow!",
+"es|¡Todavía al frente, Red Arrow!",
+"es|¡Adelante de todos, Red Arrow!",
+"es|¡Vamos, Red Arrow, vamos!",
+"es|¡Dale, Red Arrow, dale!"
 ],
 "es-pv-em_alex-f18-r": [
 "es|@superhornet|¡Los Blue Angels rebasan a los Red Arrows!",
-"es|@superhornet|¡Oye, Sir Loops-a-Lot!",
+"es|@superhornet|¡Oye, Red Arrow!",
 "es|@superhornet|¡Qué bonito rojo!",
 "es|@superhornet|¡Nos vemos en la meta!",
-"es|@superhornet|¡Paso por tu izquierda, Sir Loops-a-Lot!",
+"es|@superhornet|¡Paso por tu izquierda, Red Arrow!",
 "es|@superhornet|¡Gran show!",
 "es|@superhornet|¡Mi compañero se la sabía!",
-"es|@superhornet|¡Te toca, Sir Loops-a-Lot!",
 "es|@superhornet|¡Te toca, Red Arrow!",
-"es|@superhornet|¡Buen rebase, Sir Loops-a-Lot!",
+"es|@superhornet|¡Ahora tú, Red Arrow!",
+"es|@superhornet|¡Buen rebase, Red Arrow!",
 "es|@superhornet|¡Digno de un show aéreo!",
 "es|@superhornet|¡Guau, los Red Arrows son veloces!",
-"es|@superhornet|¡Buena, Sir Loops-a-Lot!",
+"es|@superhornet|¡Buena, Red Arrow!",
 "es|@superhornet|¡El azul regresa!"
 ],
 "es-pv-bm_george-dh88": [
@@ -703,7 +703,7 @@
 "es|@hawk|¡Necesito un empujón!",
 "es|@hawk|¡Un Red Arrow nunca vuela solo!",
 "es|@hawk|¡Ayúdame a contestar!",
-"es|@hawk|¡Sir Loops-a-Lot necesita a su campeón!",
+"es|@hawk|¡Red Arrow necesita a su campeón!",
 "es|@hawk|¡Mi humo está listo, pero voy muy atrás!",
 "es|@hawk|¡Campeón, casi no veo a los primeros!",
 "es|@hawk|¡Alcancémoslos juntos!",
@@ -825,7 +825,7 @@
 "es|@hawk|¡Aquí viene el Tornado!"
 ],
 "es-ann": [
-"es|Sir Loops-a-Lot,",
-"es|Sir Loops-a-Lot."
+"es|Red Arrow,",
+"es|Red Arrow."
 ]
 }
