@@ -101,6 +101,18 @@
 - **Risks:** Minor visual notes from code review: main wheel tires dip slightly into the hangar floor plane, and the `#h1` info card still leads with `d.name` (`Blohm & Voss BV 141`) while the top-left picker pill leads with `Otto`.
 - **Next step:** Push to `main` and deploy to GitHub Pages; await owner decision on whether to tweak Otto's wheel clearance or info-card heading.
 
+## 2026-12-06 — Imported Sir Loops-a-Lot (BAE Systems Hawk T1) from `5c825fe` & upgraded Pixar eyes/mouth on both `bv141` and `hawk`
+- **Goal:** Import the Red Arrows BAE Hawk T1 (`hawk`) and all its files/audio from `5frctqwvmn-ship-it/planes-hangar@5c825fe` into `planes-hangar-v2`, visually inspect it, and upgrade both `bv141` (Otto) and `hawk` (Sir Loops-a-Lot) to the v2 `CHAR_EYES` joined Pixar windshield-eye standard.
+- **Files changed:** `index.html`, `models/field/meta.json`, `tools/content/hawk/*`, `tools/tts/*`, 16 updated `vo/*.mp3` packs, `vo/index.json`, `vo/index-en.json`, `vo/index-es.json`, `docs/WORK_LOG.md`, `docs/handoff/01_PROJECT_STATE.md`, `docs/handoff/08_GIT_HISTORY_SUMMARY.md`.
+- **What changed:**
+  - Merged `5c825fe` (`buildHawk`, `gfxHawk` Red Arrows flash/ROYAL AIR FORCE/roundels/Union Flag, 8 build steps, Tornado win show, Angel/Bulldog banter, Sky City traffic) cleanly into `index.html`, keeping `HAWK.name = 'Sir Loops-a-Lot'` per owner's request to hold off on renaming until new voice lines are generated.
+  - Copied the 16 updated MP3 packs (zero overlap with v2 packs) and merged all 4,521 updated clip entries into `vo/index.json` (21,144 clips), `vo/index-en.json` (12,436 clips), and `vo/index-es.json` (8,708 clips).
+  - Added `bv141` (sage-green lids, emerald irises) and `hawk` (crimson-red lids, blue irises) to `CHAR_EYES` and `DEFAULT_EYEJOIN`, with tuned `shieldK:{size:1.28, fwd:.35, up:.12}` and `mouthK:1.12`.
+- **Verification result:** `npm run test:static` passed (0 failures). Visually inspected both Otto (`bv141`) and Sir Loops-a-Lot (`hawk`) in headless Chrome confirming joined Pixar windshield eyes, mouths, and Red Arrows markings.
+- **Risks:** None; ready to pull in renamed Red Arrow voice lines whenever the owner generates them.
+- **Next step:** Push to `main` and deploy to GitHub Pages.
+
+
 
 
 

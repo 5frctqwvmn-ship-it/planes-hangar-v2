@@ -8,4 +8,5 @@
 - `d82d260` (2026-11-27): Custom 3D-to-UV baked 1:1 movie replica for Ripslinger (`p51d`) with `tools/bake_ripslinger.py`, carbon-black rear canopy/wings/gear, racing green nose & spinner, flames, checkers, `#13`/`RPX`, port wingtip `#13`, and centered emerald-green windshield eyes.
 - `eda17cc` (2026-11-27): Completed 3D-to-UV movie-reference livery rebuild for all remaining 11 original *Planes* roster aircraft (Dusty, Fire Dusty, Bulldog Union Jack, distinct Ned & Zed twins, Echo & Bravo with Jolly Wrenches tails & red bandana, Skipper, El Chupacabra, Ishani, Rochelle, Leadbottom, Franz).
 - `2eebb24` (2026-11-28): Performance optimization pass (beating v1 on race load, finish-line frame times, and GPU memory), playbackRate removal + English VO coverage check, character-first naming everywhere, and Age-4 learning + Grown-Up menu cleanup.
-- Current commit (2026-12-05): Imported Otto (Blohm & Voss BV 141) from `planes-hangar@d5041b0` with merged EN/ES VO manifests and code review.
+- `65956cf` (2026-12-05): Imported Otto (Blohm & Voss BV 141) from `planes-hangar@d5041b0` with merged EN/ES VO manifests and code review.
+- Current commit (2026-12-06): Imported Sir Loops-a-Lot (BAE Systems Hawk T1) from `planes-hangar@5c825fe` and upgraded both `bv141` and `hawk` to v2 `CHAR_EYES` joined Pixar windshield eyes and mouths.

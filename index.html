@@ -1632,7 +1632,7 @@ G({id:'osprey', build:'osprey', heli:true, homeCam:[.8,.1,.95], tiltrotor:true, 
    His crew pod is the step 'body' (the face goes on it), the boom and the engine beside it are steps of their own. Eyes in the pod's
    front windows, like the films' big planes. */
 const OTTO = {name: 'Otto'};
-G({id:'bv141', build:'bv141', faceEyes:'shield', film:'own', retract:{main:'in'}, name:'Blohm & Voss BV 141', short:'BV 141', character:OTTO.name,
+G({id:'bv141', build:'bv141', faceEyes:'shield', shieldK:{size:1.28, fwd:.35, up:.12}, mouthK:1.12, film:'own', retract:{main:'in'}, name:'Blohm & Voss BV 141', short:'BV 141', character:OTTO.name,
   credit:'BV 141 built in code for this game',
   note:{en:`${OTTO.name} is a BV 141, one of the strangest airplanes ever built. He is lopsided on purpose! His engine and his tail are on one side, and his crew sits in a glass pod on the other side. That way the crew could see all around, with nothing in the way. People thought a lopsided plane could never fly straight, but he flew just fine! He was built in Germany in 1938 as a scout plane, and only a few were ever made. Look for his one-sided tail!`,
         es:`${OTTO.name} es un BV 141, uno de los aviones más raros que se han construido. ¡Es chueco a propósito! Su motor y su cola van de un lado, y su tripulación va en una cabina de vidrio del otro lado. Así la tripulación podía ver todo alrededor, sin nada que estorbara. La gente pensaba que un avión chueco no podría volar derecho, ¡pero voló muy bien! Lo construyeron en Alemania en 1938 como avión explorador, y se hicieron muy pocos. ¡Busca su cola de un solo lado!`},
@@ -1648,8 +1648,28 @@ G({id:'bv141', build:'bv141', faceEyes:'shield', film:'own', retract:{main:'in'}
     S('cab',P('Windows','Ventanas','canopy'),'^(cab|glass)',{en:['Set the windows all around the pod','So many windows! The crew can look up, down, forward and back.'],es:['Pon las ventanas alrededor de la cabina','¡Cuántas ventanas! La tripulación puede mirar arriba, abajo, adelante y atrás.']}),
     S('prop',P('Propeller','Hélice','prop'),'^prop',{en:['Last part: the propeller','Three blades on the front of the boom. Lopsided, and ready to fly straight!'],es:['Última pieza: la hélice','Tres aspas al frente del botalón. ¡Chueco, y listo para volar derechito!']})
   ]});
+/* Sir Loops-a-Lot (owner, 2026-12-06): a BAE Systems Hawk T1 of the Red Arrows, the Royal Air Force's display team, built in code (buildHawk,
+   which says how). A character made for this game (film:'own'), a he: a jolly, polite display pilot who calls the child "ace". His name in
+   one place (HAWK.name). His red smoke in a race (smokeCol), the team's red, white and blue in his win show (raFrame). */
+const HAWK = {name: 'Sir Loops-a-Lot'};
+G({id:'hawk', build:'hawk', jet:true, glowEach:true, homeCam:[.8,.1,.95], faceEyes:'shield', shieldK:{size:1.28, fwd:.35, up:.12}, mouthK:1.12, smokeCol:'#e3202b', film:'own', retract:{main:'in', nose:'fwd'}, name:'BAE Systems Hawk T1', short:'Hawk', character:HAWK.name,
+  credit:'Hawk built in code for this game',
+  note:{en:`${HAWK.name} is a Hawk, a small, quick jet from Great Britain. He flies with the Red Arrows, the Royal Air Force's display team. Nine red jets fly together, so close that they look like one big arrow in the sky! They paint the sky with red, white and blue smoke. Two pilots can sit in a Hawk, one behind the other. Look for the flag on his tail!`,
+        es:`${HAWK.name} es un Hawk, un jet pequeño y veloz de Gran Bretaña. Vuela con los Red Arrows, el equipo de exhibición de la Real Fuerza Aérea. ¡Nueve jets rojos vuelan juntos, tan cerquita que parecen una gran flecha en el cielo! Pintan el cielo con humo rojo, blanco y azul. En un Hawk caben dos pilotos, uno detrás del otro. ¡Busca la bandera en su cola!`},
+  spec:{span:['30 ft 10 in','9.4 m'],len:['38 ft 11 in','11.9 m'],first:['Aug 21, 1974','21 de agosto de 1974']},
+  paint:{a:'#be0a16',b:'#f4f4f1'},
+  steps:[
+    S('body',P('Fuselage','Fuselaje','body'),null,{en:['Set the fuselage on the bench','A small, pointy jet with room for two pilots, one behind the other.'],es:['Pon el fuselaje en el banco','Un jet pequeño y puntiagudo con lugar para dos pilotos, uno detrás del otro.']}),
+    S('intake',P('Air intakes','Tomas de aire','intake',2),'^intake',{en:['Add the two air intakes','One on each side. They gulp in air for the jet engine.'],es:['Pon las dos tomas de aire','Una de cada lado. Se tragan el aire para el motor.']}),
+    S('wing',P('Wings','Alas','wing'),'^wing',{en:['Attach the swept wings','Do you see the circles on top? That is the mark of the Royal Air Force.'],es:['Pon las alas','¿Ves los círculos de arriba? Son la marca de la Real Fuerza Aérea.']}),
+    S('tail',P('Tail','Cola','tail'),'^tail',{en:['Fit the tall tail','His tail wears the flag of Great Britain: red, white and blue.'],es:['Pon la cola alta','Su cola lleva la bandera de Gran Bretaña: roja, blanca y azul.']}),
+    S('nozzles',P('Jet pipe','Tobera','nozzle'),'^nozzles',{en:['Install the jet pipe','One jet engine pushes him along. Whoosh!'],es:['Pon la tobera','Un motor a reacción lo empuja. ¡Fuuum!']}),
+    S('pod',P('Smoke pod','Tanque de humo','nozzle'),'^pod',{en:['Hang the smoke pod under his belly','This is where the red, white and blue smoke comes from!'],es:['Cuelga el tanque de humo bajo su panza','¡De aquí sale el humo rojo, blanco y azul!']}),
+    S('gear',P('Landing gear','Tren de aterrizaje','gear',3),'^gear',{en:['Lower the landing gear','Three wheels for a smooth landing after the show.'],es:['Baja el tren de aterrizaje','Tres ruedas para aterrizar suavecito después del show.']},{gear:true}),
+    S('cab',P('Canopy','Cabina','canopy'),'^(cab|glass)',{en:['Close the long canopy','One long bubble covers both seats. The Red Arrows are ready!'],es:['Cierra la cabina larga','Una burbuja larga cubre los dos asientos. ¡Los Red Arrows están listos!']})
+  ]});
 const ORDER = ['dromader','dromaderf','f4u','p51d','dh88','geebee','longez','bonanza','stearman','cap10','f18','aerocar','albatross','aw139','skycrane','c119',
-  'beluga','shuttle','bristles','concorde','superhornet','osprey','bv141'];   // new planes go last: the saved plane is an index (one literal: tools read it with a regex)
+  'beluga','shuttle','bristles','concorde','superhornet','osprey','bv141','hawk'];   // new planes go last: the saved plane is an index (one literal: tools read it with a regex)
 MODELS.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
 /* the name the race announcer and the commentators say (owner, 2026-10-05: character names, not the plane names).
    Short first names; the screen still shows the full credit (def.character). tools/tts/cm_gen.py has the same list. */
@@ -1662,6 +1682,7 @@ SAYN.concorde = [CONCORDE.name, CONCORDE.name];   // 2026-10-23 (the owner may r
 SAYN.superhornet = [ANGEL.name, ANGEL.name];   // 2026-10-31: Angel, the Blue Angels' Super Hornet (Spanish says it as written)
 SAYN.osprey = [OZZIE.name, OZZIE.name];   // 2026-11-01: Ozzie, the Osprey (Spanish says it as written)
 SAYN.bv141 = [OTTO.name, OTTO.name];   // 2026-12-03: Otto, the BV 141 (Spanish says it as written)
+SAYN.hawk = [HAWK.name, HAWK.name];   // 2026-12-06: Sir Loops-a-Lot, the Red Arrows' Hawk (Spanish says it as written)
 SAYN.bristles = ['Bristles', 'Bristles'];   // 2026-10-16 (Spanish says it as written; gen_speak.py ES_NAMES respells it for the voice)
 const sayName = (d, L)=>{ const n = SAYN[d.id]; return n ? n[(L || lang) === 'es' ? 1 : 0] : d.character || d.short; };
 const showName = (d, L)=>sayName(d, L).replace(/ (and|y) /, ' & ');   // the same names on screen: the start screen's name tags
@@ -3247,6 +3268,76 @@ function buildBV141(T, lod){
   H.tube(gear, metal, [40.7, 6.1, ZB], [41.35, 4.7, ZB], .14, .12, 8, 'gear-t'); H.wheel(gear, .7, .42, 41.4, 4.5, ZB, tire, metal, 'gear-t');
   K.done(); return root;
 }
+/* Sir Loops-a-Lot (owner, 2026-12-06): a BAE Systems Hawk T1 of the Red Arrows, the Royal Air Force's display team, built in code (no model
+   file: the published site is at its file cap). A small two-seat jet trainer: a pointed nose, two seats one behind the other under one long
+   canopy (the back seat a little higher), a half-round air intake on each side below the back seat, a low swept wing, one jet pipe at the
+   very back under a tall swept fin, a tailplane that droops a little, two small fins under the tail, three wheels (the main ones fold
+   inward, the nose one forward), and the team's smoke pod under his belly. The team's red all over; the white flash along his sides,
+   ROYAL AIR FORCE, the roundel and the Union Flag on his fin are his picture (gfxHawk), the roundels on his wings are discs here. A
+   character made for this game (film:'own'), a he, named in one place (HAWK.name). Feet, x aft from the nose's tip (X turns it around:
+   nose toward +x), the ground at y = 0. lod: hvKit's. */
+const HK = {C: 19, red: 0xbe0a16, white: 0xf4f4f1, blue: 0x1b2f7a};
+function buildHawk(T, lod){
+  const C = HK.C, X = x=>C - x, root = new T.Group(); root.name = 'hawk'; const K = bkKit(T, X), H = hvKit(T, K, X, lod), n = H.n, D = H.D, L = H.L, nose = bkNose, sm = bkSm, PI = Math.PI;
+  const red = H.skin(HK.red, .42), white = H.keep(H.M(HK.white, .45, .1)), blue = H.keep(H.M(HK.blue, .45, .1)), rnd = H.keep(H.M(0xc8102e, .45, .1));
+  const dark = H.keep(H.M(0x1d2023, .6, .15)), metal = H.keep(H.M(0x9aa4ac, .35, .6)), chrome = H.keep(H.M(0xd9dee2, .22, .8)), tire = H.keep(H.M(0x1c1c1c, .85, 0)), cabin = H.keep(H.M(0x2a2e33, .85, 0));
+  const seatM = H.keep(H.M(0x3b3f2f, .8, 0)), pipeM = H.keep(H.M(0x6b6f73, .4, .7)), grnL = H.keep(H.M(0x22b14c, .35, .1, {emissive: 0x063a14})), redL = H.keep(H.M(0xd12a22, .35, .1, {emissive: 0x4a0806})), lamp = H.keep(H.M(0xf4f4ee, .2, .1, {emissive: 0x404040}));
+  const glassM = H.glass();
+  const grp = nm=>{ const g = new T.Group(); g.name = nm; root.add(g); return g; }, put = H.put, loft = H.loft;
+  const body = grp('body'), intake = grp('intake'), wing = grp('wing'), tail = grp('tail'), noz = grp('nozzles'), pod = grp('pod'), gear = grp('gear'), cab = grp('cab');
+  // ---- the fuselage: a pointed nose 4.9 ft up, deepest under the cockpits, the spine's hump behind the canopy, tapering to the jet pipe
+  const XE = 37.4;
+  const fT = K.curve([0, 2, 4.6, 8, 12, 16.4, 20, 26, 32, XE], [4.9, 5.55, 6.15, 6.45, 6.75, 7.75, 7.45, 6.95, 6.5, 6.15]), fB = K.curve([0, 2, 5, 9, 13, 24, 30, 34, XE], [4.9, 4.0, 3.5, 3.1, 2.9, 2.95, 3.5, 4.2, 4.75]);   // (the chin under the nose a little full: his smile sits there)
+  const fW = K.curve([0, 2, 5, 9, 13, 22, 28, 33, XE], [.02, .75, 1.2, 1.5, 1.7, 1.7, 1.35, .95, .82]), fY = K.curve([0, 6, 14, 24, 32, XE], [4.9, 4.85, 4.8, 4.9, 5.2, 5.45]);
+  const FS = x=>{ const f = nose(x, 1.6, 1.7), y = fY(x); return [y, Math.max(.01, fW(x)), Math.max(.01, (fT(x) - y)*f), Math.max(.01, (y - fB(x))*f), 2.2, 2.5]; };
+  put(body, loft(FS, 0, XE, n(86, 10), 0, 2*PI, n(52, 10), {ease: 1}), red);   // (the ring starts at the top: no seam under the chin, where his smile is found)
+  if(L < 2) put(body, loft(FS, 5.0, 16.1, n(14, 4), -.7, .7, n(12, 4), {grow: .02}), cabin);   // the cockpits' dark floor under the canopy
+  if(D){   // two seats (the back one higher) and the panels
+    [[8.6, 5.75], [13.2, 6.2]].forEach(([x, y])=>{ put(body, H.at(new T.BoxGeometry(1.2, 1.0, 1.3), x, y, 0), seatM); put(body, H.at(new T.BoxGeometry(.4, 2.2, 1.2), x + .75, y + .9, 0), seatM); put(body, H.at(new T.BoxGeometry(.4, .6, .9), x + .72, y + 2.2, 0), dark); });
+    put(body, H.at(new T.BoxGeometry(.4, .7, 1.3), 6.6, 6.5, 0), dark); put(body, H.at(new T.BoxGeometry(.4, .8, 1.4), 11.3, 6.95, 0), dark);
+    [21, 27.5].forEach(x=>put(body, loft(FS, x, x + .05, 1, 0, 2*PI, 30, {grow: .012}), dark));   // panel seams
+    put(body, H.at(new T.SphereGeometry(.14, 8, 6), 22, 7.5, 0), redL); }   // the beacon
+  [1, -1].forEach(s=>{ const vf = [[30.6, 3.9, s*.7, 4.4, .08], [32.0, 2.95, s*1.05, 2.6, .06], [32.6, 2.75, s*1.12, 1.6, .004]];   // the two small fins under the tail, leaning out
+    [1, -1].forEach(sd=>put(body, H.foil(vf, [0, 0, 1], sd, 0, 1, n(8, 3), n(6, 2)), red)); });
+  // ---- the intakes: a half-round scoop on each side below the back seat, its lip standing off the body
+  [1, -1].forEach(s=>{ const iR = K.curve([11.6, 12.4, 14.5, 16.4, 17.6], [.78, .9, .95, .75, .25]), IS = x=>{ const r = iR(x); return [4.55 + .1*sm((x - 12)/5), r*.82, r*1.25, r*1.2, 2.2, 2.2]; };
+    put(intake, loft(IS, 11.6, 17.6, n(18, 5), 0, 2*PI, n(26, 8), {zc: s*1.95, ease: 1}), red);
+    put(intake, K.disc(12.0, 4.57, s*1.95, 0, .74, 1, n(20, 8)), dark);
+    if(D) put(intake, loft(IS, 11.56, 11.72, 1, 0, 2*PI, 26, {zc: s*1.95, grow: .03}), white); });   // the lip's edge
+  // ---- the wing: low, 30 ft 10 in across, the leading edge swept, a little dihedral; the roundels on top
+  [1, -1].forEach(s=>{ const st = [[13.6, 3.55, 0, 9.6, .11], [14.2, 3.57, 1.6*s, 9.0, .105], [19.6, 3.95, 14.6*s, 3.3, .09], [20.3, 3.98, 15.2*s, 2.2, .06], [21.0, 3.99, 15.4*s, 1.2, .004]];
+    put(wing, H.foil(st, [0, 1, 0], 1, 0, 1, n(22, 5), n(22, 4)), red); put(wing, H.foil(st, [0, 1, 0], -1, 0, 1, n(22, 5), n(22, 4), .8), red);
+    if(L < 2){ [[1.25, blue, .03], [.82, white, .045], [.42, rnd, .06]].forEach(([r, m, dy])=>{ const g2 = new T.CircleGeometry(r, n(28, 12)); g2.rotateX(-PI/2); put(wing, H.at(g2, 19.4, 4.07 + dy, 10.2*s), m); }); }   // the RAF roundel: blue, white, red
+    if(D){ [1, -1].forEach(sd=>put(wing, H.foil(H.slice(st, .16, .9, 1.012), [0, 1, 0], sd, .74, .75, 1, 10, sd < 0 ? .8 : 1), dark));   // the flaps' and ailerons' hinge line
+      put(wing, H.foil(H.slice(st, .42, .44, 1.0), [0, 1, 0], 1, .02, .3, 3, 1, 1), dark);   // the wing fence
+      put(wing, H.at(new T.SphereGeometry(.17, 8, 6), 20.9, 3.99, 15.3*s), s > 0 ? grnL : redL); } });
+  // ---- the tail: a tall swept fin, the tailplane drooping a little (10 degrees)
+  { const fin = [[26.6, 6.6, 0, 9.4, .07], [29.6, 8.6, 0, 7.3, .07], [34.2, 12.5, 0, 3.6, .06], [35.2, 13.05, 0, 2.6, .05], [36.3, 13.2, 0, 1.3, .004]];
+    [1, -1].forEach(sd=>{ put(tail, H.foil(fin, [0, 0, 1], sd, 0, 1, n(16, 4), n(14, 3)), red);
+      if(D) put(tail, H.foil(H.slice(fin, .1, .86, 1.02), [0, 0, 1], sd, .66, .675, 1, 8), dark); });   // the rudder's hinge line
+    [1, -1].forEach(s=>{ const tp = [[31.2, 5.75, .55*s, 5.6, .07], [35.2, 4.75, 6.6*s, 2.4, .06], [36.0, 4.68, 7.1*s, 1.4, .004]];
+      [1, -1].forEach(sd=>put(tail, H.foil(tp, [0, 1, 0], sd, 0, 1, n(12, 4), n(12, 3)), red)); }); }
+  // ---- the jet pipe at the very back, dark inside
+  put(noz, H.lathe(x=>.8 - .05*(x - XE), XE - .1, XE + 1.0, n(4, 1), 5.45, 0, n(26, 8)), pipeM, 'noz');
+  put(noz, H.lathe(x=>.7, XE - .1, XE + 1.0, n(2, 1), 5.45, 0, n(26, 8), true), dark, 'noz'); put(noz, K.disc(XE + .15, 5.45, 0, 0, .72, -1, n(20, 8)), dark, 'noz');
+  // ---- the smoke pod under his belly: where the red, white and blue smoke comes from
+  put(pod, H.lathe(x=>.5*nose(x - 14.6, 1.6, 2)*nose(24.2 - x, 2.2, 2), 14.6, 24.2, n(18, 5), 2.5, 0, n(18, 6)), white);
+  if(L < 2) [16.5, 21.5].forEach(x=>put(pod, H.at(new T.BoxGeometry(.9, .5, .25), x, 2.9, 0), white));   // its pylons
+  // ---- the canopy: one long bubble over both seats, its frames
+  const cT = K.curve([4.6, 6.2, 8.4, 11, 13.4, 15.2, 16.4], [6.2, 7.5, 8.15, 8.45, 8.45, 8.1, 7.7]), cW = K.curve([4.6, 6.5, 10, 14, 16.4], [.55, 1.05, 1.22, 1.22, .9]), cY = K.curve([4.6, 10, 16.4], [6.05, 6.35, 6.7]);
+  const CS = x=>{ const y = cY(x); return [y, cW(x), Math.max(.02, cT(x) - y), .02, 2.3, 2]; };
+  put(cab, loft(CS, 4.7, 16.3, n(28, 5), -PI/2, PI/2, n(26, 6), {ease: 1}), glassM, 'glass');
+  if(L < 2){ [[6.7, 6.95], [11.0, 11.22], [16.05, 16.3]].forEach(([a, b])=>put(cab, loft(CS, a, b, 2, -PI/2, PI/2, n(26, 6), {grow: .04}), red, 'cabframe'));
+    [1, -1].forEach(s=>put(cab, loft(CS, 4.8, 16.3, n(16, 3), s > 0 ? PI/2 - .13 : -PI/2, s > 0 ? PI/2 : -PI/2 + .13, 1, {grow: .05}), red, 'cabframe')); }
+  // ---- the gear: a main leg under each wing (they fold inward), the nose leg under the front seat
+  [1, -1].forEach(s=>{ const leg = s > 0 ? 'gear-l' : 'gear-r', z = 5.6*s, gx = 19.2;
+    H.tube(gear, metal, [gx, 3.5, z], [gx, 2.0, z], .2, .18, n(12, 6), leg); H.tube(gear, chrome, [gx, 2.2, z], [gx, 1.05, z], .13, .13, n(10, 5), leg);
+    H.tube(gear, metal, [gx, .95, z + s*.1], [gx, .95, z - s*.5], .1, .1, 8, leg); H.wheel(gear, .95, .55, gx, .95, z - s*.52, tire, metal, leg);
+    if(L < 2) put(gear, H.at(new T.BoxGeometry(2.2, 1.7, .06), gx, 2.6, z + s*.3), red, leg); });
+  H.tube(gear, metal, [7.4, 3.5, 0], [7.2, 1.9, 0], .16, .14, n(12, 6), 'gear-n'); H.tube(gear, chrome, [7.2, 2.0, 0], [7.1, .9, 0], .1, .1, n(10, 5), 'gear-n');
+  H.wheel(gear, .75, .45, 7.1, .75, 0, tire, metal, 'gear-n');
+  K.done(); return root;
+}
 /* code-built aircraft (no free model exists): builders make three.js parts in feet, nose toward +x, grouped by step
    name; bakeBuilt puts every part's placement into its vertices in metres, the way converted models arrive, so the
    builder, paint, Draw and faces treat them like any other model. */
@@ -3264,6 +3355,7 @@ BUILDERS.concorde = ()=>bakeBuilt(buildConcorde(T), .3048);   // 2026-10-23
 BUILDERS.superhornet = ()=>bakeBuilt(buildSuperHornet(T), .3048);   // 2026-10-31: Angel
 BUILDERS.osprey = ()=>bakeBuilt(buildOsprey(T), .3048);   // 2026-11-01: Ozzie
 BUILDERS.bv141 = ()=>bakeBuilt(buildBV141(T), .3048);   // 2026-12-03: Otto
+BUILDERS.hawk = ()=>bakeBuilt(buildHawk(T), .3048);   // 2026-12-06: Sir Loops-a-Lot
 /* the light copies (a far racer, Sky City's traffic) of a plane built in code that has no city file (Angel, 2026-10-31: the published site is at its
    file cap): made here once from its own builder at lods 1 and 2, in the city files' own form (models/<id>-city.json: the box, the faces
    quantised into it, a colour and a kind per face, the lights, the face spots), so the far copy and Sky City take it as they take a file.
@@ -3275,6 +3367,8 @@ CITY_BUILT.osprey = {build: lod=>buildOsprey(T, lod), ym: 7.2*.3048,   // 2026-1
   lights: ()=>{ const X = x=>(OZ.C - x)*.3048, f = .3048; return {l: [X(OZ.px), OZ.py*f, -(OZ.pz + 2.5)*f], r: [X(OZ.px), OZ.py*f, (OZ.pz + 2.5)*f], t: [X(55.8), 10.3*f, 0], b: [X(34), 13.9*f, 0], u: [X(30), 2.8*f, 0], n: [X(0), 6.7*f, 0]}; }};
 CITY_BUILT.bv141 = {build: lod=>buildBV141(T, lod), ym: 6.6*.3048,   // 2026-12-03: Otto
   lights: ()=>{ const X = x=>(BV.C - x)*.3048, f = .3048; return {l: [X(12.2), 7.12*f, -28.4*f], r: [X(12.2), 7.12*f, 28.4*f], t: [X(45.7), 6.85*f, BV.zb*f], b: [X(40.6), 13.6*f, BV.zb*f], u: [X(14), 3.5*f, BV.zg*f], n: [X(0), BV.hy*f, BV.zb*f]}; }};
+CITY_BUILT.hawk = {build: lod=>buildHawk(T, lod), ym: 5*.3048,   // 2026-12-06: Sir Loops-a-Lot
+  lights: ()=>{ const X = x=>(HK.C - x)*.3048, f = .3048; return {l: [X(20.9), 4*f, -15.3*f], r: [X(20.9), 4*f, 15.3*f], t: [X(38.4), 5.45*f, 0], b: [X(22), 7.6*f, 0], u: [X(19), 2.4*f, 0], n: [X(0), 4.9*f, 0]}; }};
 function cityData(id){ const B = CITY_BUILT[id]; if(!B) return fetch('models/' + id + '-city.json').then(r=>r.ok ? r.json() : null).catch(()=>null);
   try{ return Promise.resolve(CITY_MADE[id] || (CITY_MADE[id] = cityMake(id, B))); }catch(e){ return Promise.resolve(null); } }
 function cityMake(id, B){
@@ -4013,8 +4107,8 @@ function voDecode(b){ const a = audio(), OC = window.OfflineAudioContext || wind
 /* a plane added after the test build reached its file cap (Bristles, 2026-10-16): its learning lines ride in its own voice's shared pack
    (pv-<voice>: a voice nobody else has) instead of pv-<voice>-<id>, and the blimp's calls with its name in her shared pack (bl) instead
    of bl-<id>; its race pack (pv-<voice>-<id>-r) stays its own, so a classic race still loads only its race lines (NARRATION.md) */
-const VO_FOLD = {bristles: 1, concorde: 1, superhornet: 1, osprey: 1, bv141: 1}, blPack = id=>VO_FOLD[id] ? 'bl' : 'bl-' + id;
-const VO_BUILD = {concorde: 'ui', superhornet: 'ui', osprey: 'ui', bv141: 'ui'}, buildPack = id=>VO_BUILD[id] || id;   // 2026-10-23 (the Concorde, at the test build's file cap of 511): its build narration rides in the narrator's ui pack, no <lang>-concorde pack of its own
+const VO_FOLD = {bristles: 1, concorde: 1, superhornet: 1, osprey: 1, bv141: 1, hawk: 1}, blPack = id=>VO_FOLD[id] ? 'bl' : 'bl-' + id;
+const VO_BUILD = {concorde: 'ui', superhornet: 'ui', osprey: 'ui', bv141: 'ui', hawk: 'ui'}, buildPack = id=>VO_BUILD[id] || id;   // 2026-10-23 (the Concorde, at the test build's file cap of 511): its build narration rides in the narrator's ui pack, no <lang>-concorde pack of its own
 /* a plane whose voice has no pack of its own (Angel, 2026-10-31: the published site at its file cap, every file it has spoken for): its lines ride in
    two existing packs per language (VO_HOST: [the learning races' pack, the race pack], the Hornet family's, Echo & Bravo's), keyed
    '<lang>|@<id>|<sentence>' (voTag) so no other voice ever picks them up, and the narrator's copies of the same sentences never stand in for
@@ -4022,8 +4116,9 @@ const VO_BUILD = {concorde: 'ui', superhornet: 'ui', osprey: 'ui', bv141: 'ui'},
    line; its race and trick lines (bbTalk) are only said when recorded. VO_VTAG: its voices (nobody else's), so voLocate finds the tag. */
 const VO_HOST = {superhornet: {en: ['pv-am_eric-f18', 'pv-am_eric-f18-r'], es: ['pv-em_alex-f18', 'pv-em_alex-f18-r']},
   osprey: {en: ['pv-am_adam-skycrane', 'pv-am_adam-skycrane-r'], es: ['pv-em_santa-skycrane', 'pv-em_santa-skycrane-r']},
-  bv141: {en: ['pv-am_santa-c119', 'pv-am_santa-c119-r'], es: ['pv-em_santa-c119', 'pv-em_santa-c119-r']}}, voTag = id=>VO_HOST[id] ? '@' + id + '|' : '';
-const VO_VTAG = {am_liam: 'superhornet', xm_angels: 'superhornet', xm_ozzie: 'osprey', xm_ozzies: 'osprey', bm_lewis: 'bv141', xm_ottos: 'bv141'};   // (Ozzie, 2026-11-01: his lines in Windlifter's packs)
+  bv141: {en: ['pv-am_santa-c119', 'pv-am_santa-c119-r'], es: ['pv-em_santa-c119', 'pv-em_santa-c119-r']},
+  hawk: {en: ['pv-bm_george-dh88', 'pv-bm_george-dh88-r'], es: ['pv-bm_george-dh88', 'pv-bm_george-dh88-r']}}, voTag = id=>VO_HOST[id] ? '@' + id + '|' : '';
+const VO_VTAG = {am_liam: 'superhornet', xm_angels: 'superhornet', xm_ozzie: 'osprey', xm_ozzies: 'osprey', bm_lewis: 'bv141', xm_ottos: 'bv141', xm_loops: 'hawk', xm_loopss: 'hawk'};   // (Ozzie, 2026-11-01: his lines in Windlifter's packs)
 const VO_PV_MAX = 6, VO_PVR_MAX = 3, VO_LT_MAX = 4;   // shared plane-voice packs and each plane's own small pack; each plane's race pack (win and banter lines, -r), on their own count
 /* Decoded speech is held as 16-bit samples, half the memory of an AudioBuffer's 32-bit floats (2026-10-26, the crash hunt: a number race held about 450 MB of
    decoded speech, a classic race about 180). A pack is {pcm, sampleRate, length, gain, mb}; voClip copies the line that plays into a small AudioBuffer (a mono pack
@@ -4774,6 +4869,7 @@ Object.assign(ENGINE, {beluga:{kind:'fan', whine:2050, roar:230, buzz:54},   // 
 ENGINE.superhornet = {kind:'jet'};   // 2026-10-31: Angel's two F414 turbofans with afterburners roar like the Hornet's   // 2026-10-23: the Concorde's four reheat Olympus engines roar like a jet; the orbiter glides home with its engines off; in a race it roars like its rockets
 ENGINE.osprey = {kind:'heli', blades:3, rotorHz:6.9};   // 2026-11-01: Ozzie, two big three-blade proprotors at 412 rpm
 ENGINE.bv141 = {kind:'radial', cyl:14, rpm:2400, blades:3, ratio:.54};   // 2026-12-03: Otto's BMW 801, a 14-cylinder twin-row radial
+ENGINE.hawk = {kind:'jet'};   // 2026-12-06: Sir Loops-a-Lot's one Adour turbofan
 const SND = {bus:null, duck:null, noise:null, waves:{}, voices:new Map(), on:true, _v:V(0,0,0), _r:V(0,0,0)};
 function sndBus(){
   const a = audio(); if(!a) return null;
@@ -5568,7 +5664,7 @@ const GLASS = {color:'#ffffff', opacity:.21, roughness:.45, metalness:.1, env:.7
 const FACE_K = {at:.6, size:.45, sep:.27, max:.09, elev:58*Math.PI/180, az:63*Math.PI/180, tilt:35*Math.PI/180};   // the Hornet's eyes face 58 degrees up, 63 degrees out from straight ahead   // Hornet-style default eyes: where, how big and how far apart, against the nose's width
 const FACES = [['off','Off','Sin cara'],['friendly','Friendly','Amigable'],['racer','Racer','Corredor'],['silly','Silly','Chistosa']];
 const DEFAULT_FACE = {p51d: 'racer', geebee: 'racer', cap10: 'racer', f18: 'racer'};
-const DEFAULT_EYEJOIN = {dromader: 1, dromaderf: 1, f4u: 1, p51d: 1, dh88: 1, geebee: 1, longez: 1, bonanza: 1, stearman: 1, cap10: 1, f18: 1, aerocar: 1};
+const DEFAULT_EYEJOIN = {dromader: 1, dromaderf: 1, f4u: 1, p51d: 1, dh88: 1, geebee: 1, longez: 1, bonanza: 1, stearman: 1, cap10: 1, f18: 1, aerocar: 1, bv141: 1, hawk: 1};
 function faceStyleOf(id){ return saveGet('hangar-face-'+id) || DEFAULT_FACE[id] || 'friendly'; }
 function eyeJoinOf(id){ const v = saveGet('hangar-eyejoin-'+id); return v !== null ? v === '1' : !!DEFAULT_EYEJOIN[id]; }
 function faceDefault(c){ return {eyes:(c && c.def && c.def.faceEyes) || 'nose', mouth:'chin', scale:1}; }   // Windshield is offered where a plane has glass; not the default until its sizing is checked on every plane (def.faceEyes: Windlifter and Cabbie look out of their windscreens, as in the film; owner, 2026-10-30: the eyes on their blunt noses looked squashed)
@@ -5649,7 +5745,9 @@ const CHAR_EYES = {
   stearman:  {lid:'#5e5445', iris:'#647a38', iris2:'#9db562', droop:.44, slant:.03},
   cap10:     {lid:'#1ea83a', iris:'#28944a', iris2:'#62db86', droop:.36, slant:.18},
   f18:       {lid:'#d41c24', iris:'#3278bc', iris2:'#75b8f4', droop:.42, slant:.16, bandana:1},
-  aerocar:   {lid:'#48cfa2', iris:'#3378ba', iris2:'#73b3ed', droop:.22, slant:-.04}
+  aerocar:   {lid:'#48cfa2', iris:'#3378ba', iris2:'#73b3ed', droop:.22, slant:-.04},
+  bv141:     {lid:'#5c7a52', iris:'#2e8b57', iris2:'#7cd9a2', droop:.24, slant:-.04},
+  hawk:      {lid:'#c8102e', iris:'#2468b8', iris2:'#6cb0ff', droop:.32, slant:.08}
 };
 function drawEyesJoined(f, blink, jC, eyeC){
   jC = jC || f.jC; eyeC = eyeC || f.eyeC;
@@ -7021,6 +7119,21 @@ const GFX_OZ = {x0: 35, x1: 45, y: 8.0, h: 1.3, w: 13, col: '#2b3035'};
 function gfxOzzie(g, side){ const S = GFX_OZ, X = x=>(OZ.C - x)*.3048, Y = y=>y*.3048, h = Y(S.h), tw = gfxShW('MARINES', h), x0 = (X(S.x0) + X(S.x1))/2 - tw/2;
   g.save(); if(side === 'L'){ const m = x0 + tw/2; g.translate(m, 0); g.scale(-1, 1); g.translate(-m, 0); } gfxShWord(g, 'MARINES', x0, Y(S.y), h, S.w, S.col); g.restore(); }
 
+/* Sir Loops-a-Lot's picture: Red Arrows' markings (white flash, ROYAL AIR FORCE, RAF roundel, Union Flag on fin) */
+const GFX_HK = {raf: {xc: 21.6, y: 4.84, h: .56, w: 16}, rnd: {x: 26.35, y: 5.12, r: .45}, flag: [28, 6.55, 41, 13.5], white: '#f4f4f1', blue: '#1b2f7a', red: '#c8102e'};
+Object.assign(GFX_SH.lw, {R: [28, 76], O: [22, 78], L: [28, 70], I: [43, 57], F: [28, 70], C: [22, 74], E: [28, 70]});
+function gfxHawk(g, side){
+  const S = GFX_HK, X = x=>(HK.C - x)*.3048, Y = y=>y*.3048, f = .3048, poly = (pts, col)=>{ g.beginPath(); pts.forEach(([x, y], i)=>i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y))); g.closePath(); g.fillStyle = col; g.fill(); };
+  { const [x0, y0, x1, y1] = S.flag, xm = (x0 + x1)/2, ym = (y0 + y1)/2, hh = (y1 - y0)*f, line = (a, b, c, d, w, col)=>{ g.beginPath(); g.moveTo(X(a), Y(b)); g.lineTo(X(c), Y(d)); g.lineWidth = w; g.lineCap = 'butt'; g.strokeStyle = col; g.stroke(); };
+    g.save(); g.beginPath(); g.rect(X(x1), Y(y0), X(x0) - X(x1), Y(y1) - Y(y0)); g.clip(); poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], S.blue);
+    [[x0, y0, x1, y1], [x0, y1, x1, y0]].forEach(q=>line(...q, hh*.2, S.white)); [[x0, y0, x1, y1], [x0, y1, x1, y0]].forEach(q=>line(...q, hh*.07, S.red));
+    [[xm, y0, xm, y1], [x0, ym, x1, ym]].forEach(q=>line(...q, hh*.32, S.white)); [[xm, y0, xm, y1], [x0, ym, x1, ym]].forEach(q=>line(...q, hh*.19, S.red)); g.restore(); }
+  poly([[4.2, 4.42], [7, 4.62], [27.2, 4.62], [27.5, 5.6], [27.9, 6.6], [28.7, 7.65], [31.2, 9.95], [34.4, 12.55], [36.1, 13.35], [36.9, 13.35], [35.5, 12.3], [32.9, 9.9], [30.6, 7.9], [29.7, 6.6], [29.2, 5.4], [28.9, 4.12], [7, 4.12], [4.2, 4.34]], S.white);
+  const r = S.raf, h = r.h*f, tw = gfxShW('ROYAL AIR FORCE', h), xa = X(r.xc) - tw/2;
+  g.save(); if(side === 'L'){ const m = xa + tw/2; g.translate(m, 0); g.scale(-1, 1); g.translate(-m, 0); } gfxShWord(g, 'ROYAL AIR FORCE', xa, Y(r.y), h, r.w, S.white); g.restore();
+  const q = S.rnd; [[1, S.blue], [.64, S.white], [.34, S.red]].forEach(([k, col])=>{ g.beginPath(); g.arc(X(q.x), Y(q.y), q.r*f*k, 0, 2*Math.PI); g.fillStyle = col; g.fill(); });
+}
+
 /* Movie-faithful character graphics for the full original Planes (2013) roster:
    dromader (Dusty #7), dromaderf (Fire Dusty #7), f4u (Skipper), p51d (Ripslinger #13), dh88 (Bulldog #11), geebee (El Chupacabra #5),
    longez (Ishani #6), bonanza (Rochelle #22), stearman (Leadbottom), cap10 (Ned & Zed #00), f18 (Echo & Bravo), aerocar (Franz). */
@@ -7266,9 +7379,10 @@ function gfxWant(c){   // what this copy's picture shows, or null (then no pictu
   if(id === 'beluga'){ o.bt = 1; o.bo = paintOf(c) ? 0 : 1; }   // Baby Beluga: her letters always, her tail and sweep on the Original look
   if(id === 'superhornet') o.sh = 1;   // Angel: U.S. NAVY and his number, always
   if(id === 'osprey') o.oz = 1;   // Ozzie: MARINES
+  if(id === 'hawk') o.hk = 1;   // Sir Loops-a-Lot: Red Arrows' flash, ROYAL AIR FORCE, roundel and Union Flag
   const defLk = DEFAULT_LOOK[id] || 0;
   if(GFX_RACER_IDS.has(id) && !paintOf(c) && (c.look || lookOf(c.def)) === defLk) o.rc = id;   // Character-replica graphics on default look
-  return Object.keys(o.g).length || o.bt || o.sh || o.oz || o.rc ? o : null;
+  return Object.keys(o.g).length || o.bt || o.sh || o.oz || o.hk || o.rc ? o : null;
 }
 function gfxDraw(c, want){
   const M = gfxMeasure(c), K = c.gfx, S = K.S, g = K.g, V = GFX_VIEW; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, S, S); if(!M) return;
@@ -7279,6 +7393,7 @@ function gfxDraw(c, want){
     if(want.bt) gfxBeluga(g, v, want.bo);
     if(want.sh) gfxAngel(g, v);
     if(want.oz) gfxOzzie(g, v);
+    if(want.hk) gfxHawk(g, v);
     if(want.g.b) gfxBody(g, M, ...want.g.b);
     if(want.g.n) gfxNose(g, M, ...want.g.n);
     g.restore(); });
@@ -11091,7 +11206,7 @@ function raceTags(){
 const V_UP = V(0,1,0);
 const SMOKE = {mesh:null, per:64, life:3.6, gap:.07, cols:['#ffffff','#e63946','#4ea8de','#fcbf49','#8ac926','#ff70a6']};
 function smokeInit(){
-  if(SMOKE.mesh) return SMOKE.mesh; const cap = SMOKE.cap = SMOKE.per*8 + FX.n + FLR.tn + DDR.mn + INK.n + SHF.slot.length*SMOKE.per, g = new T.InstancedBufferGeometry();   // eight racers' trails (2026-10-12), the sparks, Echo & Bravo's flare trails (FLR), Lil' Dipper's mist (DDR)
+  if(SMOKE.mesh) return SMOKE.mesh; const cap = SMOKE.cap = SMOKE.per*8 + FX.n + FLR.tn + DDR.mn + INK.n + SHF.slot.length*SMOKE.per + (RAV.slot.length + 2)*SMOKE.per, g = new T.InstancedBufferGeometry();   // eight racers' trails (2026-10-12), the sparks, Echo & Bravo's flare trails (FLR), Lil' Dipper's mist (DDR)
   g.setAttribute('position', new T.Float32BufferAttribute([-.5,-.5,0, .5,-.5,0, .5,.5,0, -.5,.5,0], 3));
   g.setAttribute('uv', new T.Float32BufferAttribute([0,0, 1,0, 1,1, 0,1], 2)); g.setIndex([0,1,2, 0,2,3]);
   SMOKE.p = new Float32Array(cap*3); SMOKE.a = new Float32Array(cap*2); SMOKE.c = new Float32Array(cap*3);
@@ -11140,7 +11255,7 @@ function smokeFrame(){
   for(let k = 0; k < FX.n && n < cap; k++){ const age = RACE.clock - FX.born[k]; if(age < 0 || age > FX.life[k]) continue; const f = age/FX.life[k], dr = 1 - f*.45;   // sparks and fireworks
     SMOKE.p[n*3] = FX.pos[k*3] + FX.vel[k*3]*age*dr; SMOKE.p[n*3+1] = FX.pos[k*3+1] + FX.vel[k*3+1]*age*dr - FX.g[k]*age*age; SMOKE.p[n*3+2] = FX.pos[k*3+2] + FX.vel[k*3+2]*age*dr;
     SMOKE.a[n*2] = FX.size[k]*(1 - f*.4); SMOKE.a[n*2+1] = Math.min(1, (1 - f)*1.4); SMOKE.c[n*3] = FX.col[k*3]; SMOKE.c[n*3+1] = FX.col[k*3+1]; SMOKE.c[n*3+2] = FX.col[k*3+2]; n++; }
-  n = flSmoke(n, cap); n = ddSmoke(n, cap); n = inkSmoke(n, cap); n = shSmoke(n, cap);   // Echo & Bravo's flare trails, Lil' Dipper's mist, the dances' ink (section "win moves")
+  n = flSmoke(n, cap); n = ddSmoke(n, cap); n = inkSmoke(n, cap); n = shSmoke(n, cap); n = raSmoke(n, cap);   // Echo & Bravo's flare trails, Lil' Dipper's mist, the dances' ink (section "win moves")
   M.geometry.instanceCount = n; if(n){ SMOKE.ap.needsUpdate = SMOKE.aa.needsUpdate = SMOKE.ac.needsUpdate = true; }
 }
 /* ================= race excitement: boost rings, lap banners, photo finish, fireworks ================= */
@@ -11456,7 +11571,7 @@ async function cmSim(o){
    comes: anything else talking, a card up or the race over, and it is skipped. Not in word races (a card every few seconds), Word
    Launch or Control Tower (their own talk). It plays with the announcer switched off too: it is the planes talking, like the
    winner's cheer. Measured with cmSim({banter: true}) (tools/test/banter.mjs). */
-const BANTER_PAIRS = [["bv141","c119","friends (boom buddies: one boom and two)"],["bv141","beluga","friends (two funny shapes that fly great)"],["bv141","aerocar","friends (two unusual flyers)"],["osprey","aw139","rotor friends (Fire & Rescue's helicopter)"],["osprey","skycrane","rotor friends (two big lifters)"],["superhornet","f18","team-mates (Navy jets, Hornet cousins)"],["superhornet","f4u","mentor and student (the old Navy and the new)"],["superhornet","concorde","friendly rivals (two fast jets)"],["dromader","p51d","rivals"],["dromader","f4u","mentor and student"],["dromader","cap10","rivals"],["dromader","dh88","friendly rivals"],["dromader","geebee","friends"],["dromader","longez","friends"],["dromader","stearman","friends (his boss back home)"],["dromader","f18","friends"],["dromader","aerocar","friends (a big fan)"],["dromader","albatross","a crush kept sweet (his biggest fan)"],["dromader","dromaderf","the same plane twice"],["p51d","cap10","team-mates (the boss and his twins)"],["p51d","f4u","rivals"],["p51d","dh88","rivals"],["p51d","geebee","rivals"],["p51d","shuttle","rivals"],["f4u","f18","team-mates (the old squadron)"],["f4u","stearman","friends (two old-timers)"],["f4u","shuttle","friends (two heroes)"],["geebee","bonanza","a crush kept sweet"],["bonanza","longez","friendly rivals (two champions)"],["cap10","f18","rivals (twins and twin jets)"],["aw139","dromaderf","mentor and student"],["aw139","skycrane","team-mates"],["aw139","c119","team-mates"],["aw139","albatross","team-mates"],["skycrane","c119","team-mates"],["albatross","dromaderf","a crush kept sweet (his biggest fan)"],["beluga","c119","friends (cargo haulers)"],["beluga","skycrane","friends (heavy lifters)"],["beluga","shuttle","friends"],["beluga","albatross","friends (the whale and the scooper)"],["shuttle","f18","friends"],["aerocar","beluga","friends (two unusual flyers)"],["bristles","dromader","friends (two little planes with big dreams)"],["bristles","beluga","friends (the littlest and the biggest)"],["bristles","cap10","friendly rivals (planes that come in pieces)"],["bristles","shuttle","friends (blocks and rockets)"],["concorde","f18","friendly rivals (two fast jets)"],["concorde","shuttle","friends (fast and high)"],["concorde","bonanza","friends (two French friends)"]];
+const BANTER_PAIRS = [["hawk","superhornet","friendly rivals (two display teams: the Red Arrows and the Blue Angels)"],["hawk","dh88","friends (two British flyers)"],["bv141","c119","friends (boom buddies: one boom and two)"],["bv141","beluga","friends (two funny shapes that fly great)"],["bv141","aerocar","friends (two unusual flyers)"],["osprey","aw139","rotor friends (Fire & Rescue's helicopter)"],["osprey","skycrane","rotor friends (two big lifters)"],["superhornet","f18","team-mates (Navy jets, Hornet cousins)"],["superhornet","f4u","mentor and student (the old Navy and the new)"],["superhornet","concorde","friendly rivals (two fast jets)"],["dromader","p51d","rivals"],["dromader","f4u","mentor and student"],["dromader","cap10","rivals"],["dromader","dh88","friendly rivals"],["dromader","geebee","friends"],["dromader","longez","friends"],["dromader","stearman","friends (his boss back home)"],["dromader","f18","friends"],["dromader","aerocar","friends (a big fan)"],["dromader","albatross","a crush kept sweet (his biggest fan)"],["dromader","dromaderf","the same plane twice"],["p51d","cap10","team-mates (the boss and his twins)"],["p51d","f4u","rivals"],["p51d","dh88","rivals"],["p51d","geebee","rivals"],["p51d","shuttle","rivals"],["f4u","f18","team-mates (the old squadron)"],["f4u","stearman","friends (two old-timers)"],["f4u","shuttle","friends (two heroes)"],["geebee","bonanza","a crush kept sweet"],["bonanza","longez","friendly rivals (two champions)"],["cap10","f18","rivals (twins and twin jets)"],["aw139","dromaderf","mentor and student"],["aw139","skycrane","team-mates"],["aw139","c119","team-mates"],["aw139","albatross","team-mates"],["skycrane","c119","team-mates"],["albatross","dromaderf","a crush kept sweet (his biggest fan)"],["beluga","c119","friends (cargo haulers)"],["beluga","skycrane","friends (heavy lifters)"],["beluga","shuttle","friends"],["beluga","albatross","friends (the whale and the scooper)"],["shuttle","f18","friends"],["aerocar","beluga","friends (two unusual flyers)"],["bristles","dromader","friends (two little planes with big dreams)"],["bristles","beluga","friends (the littlest and the biggest)"],["bristles","cap10","friendly rivals (planes that come in pieces)"],["bristles","shuttle","friends (blocks and rockets)"],["concorde","f18","friendly rivals (two fast jets)"],["concorde","shuttle","friends (fast and high)"],["concorde","bonanza","friends (two French friends)"]];
 const BT_RULE = {first: 7, firstRnd: 14, load: 1, wait: 4, gap: 45, cm: 12, perLap: 1, perRace: [1, 1, 2], quiet: 2.5, clear: 3, est: 7, hist: .7, any: .3, me: .15, ansHist: .65, ansAny: .3, reply: .45};   // perRace: exchanges at most in a race of 1, 2, 3 laps
 const BT_ALIAS = {dromader: 'dromaderf', dromaderf: 'dromader'};
 function btKind(a, kind, b){ const t = a && b && PLANE_TALK[a.c.def.id], tl = t && t[lang]; if(!tl) return null;   // the speaker's lines for that plane, else for any plane
@@ -12704,7 +12819,7 @@ Object.assign(UI.en, {showOpen: 'Open up!'}); Object.assign(UI.es, {showOpen: '�
 const WM = {r: null, run: -1, id: '', at: 0, t: 0, len: 0, on: false, done: true, pend: null, steps: null, t0: null, carry: null, ev: null, ei: 0,
   k: 1, lift: 0, tw: false, why: '', cam: 'q', side: 1, S: 28, D: 0, bc: V(0,0,0), cd: V(0,0,0), yawC: 0, A: V(0,0,0), ctr: V(0,0,0), band: [0, 844, 844], ms: 0, nearN: 0, rec: null, recOn: false, log: []};
 const WM_LEAD = 1, WM_GAP = .5, WM_N = 36, WM_UP = .6, WM_DOWN = .9, WM_SETTLE = .9;   // lead: s after the finish when the blimp does not call it; gap: s from its end to the show's doors; N: samples for the plan; up, down: the safety climb's ramps (s); settle: s to come back to the racing line after a climb
-const WM_CAM = {dia: [112, 24], car: [72, 15], show: [42, 14], q: [50, 12], front: [28, 10], side: [78, 8], rear: [140, 15], fl: [125, 4], drop: [42, 9], city: [16, 12]};   // the camera, degrees: round from the nose toward the routine's side, and up (Sky City: down its avenue, which is only 68 m wide; fl: Echo & Bravo's flares, from behind and low, the fan against the sky; drop: Lil' Dipper's water drop, from her side so the curtain shows face on)
+const WM_CAM = {tor: [66, 15], dia: [112, 24], car: [72, 15], show: [42, 14], q: [50, 12], front: [28, 10], side: [78, 8], rear: [140, 15], fl: [125, 4], drop: [42, 9], city: [16, 12]};   // the camera, degrees: round from the nose toward the routine's side, and up (Sky City: down its avenue, which is only 68 m wide; fl: Echo & Bravo's flares, from behind and low, the fan against the sky; drop: Lil' Dipper's water drop, from her side so the curtain shows face on)
 const WM_FIT = {drop: .76, car: .8, show: .82};   // a camera's distance, times: Lil' Dipper's drop is fitted a little closer than the box asks (the plane big on a phone; the curtain's far end is at the box's edge)
 const wmEnv = u=>shEz(Math.min(1, u*5))*shEz(Math.min(1, (1 - u)*5));   // in and out softly
 /* the moves: o += the move at u (0 to 1) of its step. Offsets in sizes of the plane (o.f ahead, o.u up, o.s to its right), angles in radians
@@ -12982,6 +13097,43 @@ function ozFrame(r, o){ if(OZW.at !== WM.at){ OZW.at = WM.at; OZW.go = false; bb
 const OTW = {at: -1, go: false};
 function otFrame(r, o){ if(OTW.at !== WM.at){ OTW.at = WM.at; OTW.go = false; bbTalk(r, 'wobble'); }
   if(!OTW.go && WM.t0 && WM.t0.length > 1 && WM.t >= WM.t0[1]){ OTW.go = true; bbTalk(r, 'straight'); } }
+/* ---- Sir Loops-a-Lot's show (owner, 2026-12-06: "right to my side in a V formation", then "their staple formation is called the Tornado. That's
+   what I want", and nothing like Angel's): the Red Arrows. "Smoke on, go!": six more red Hawks slide in beside him, three on each side
+   stepped back, the team's V with him at its point, all in white smoke; two more tuck in behind. Then the Tornado: the V flies straight
+   on while those two roll round and round it, one trailing red smoke and one blue, so their smoke winds round the white like a twister.
+   Then all nine climb away together. The friends are copies of his own model's nodes (as Angel's: nothing built, nothing freed but the
+   nodes), posed each frame off his root; their smoke is a trail each in the smoke mesh (raSmoke; its capacity has room). His own trail is
+   white for the show and his red again after (raEnd). */
+const RAV = {slot: [1, 2, 3].flatMap(k=>[[-.5*k, -.03*k, -.52*k], [-.5*k, -.03*k, .52*k]]).concat([[-2.3, -.1, -.36], [-2.3, -.1, .36]]),   // [ahead, up, right] in sizes: the V's six, then the two who fly the Tornado
+  col: ['#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#e3202b', '#2c4fd6'].map(c=>new T.Color(c).convertSRGBToLinear()), white: new T.Color('#ffffff'),
+  g: [], tr: [], acc: 0, r: null, t1: -1, len: 4, go: false, own: null, join: [.2, 2.2, .11], tor: [-1.0, 1.6, 2]};   // join: [start s, length s, each one's delay s]; tor: [the twister's middle ahead, its radius, turns]
+const RAV_REACH = RAV.slot.map(s=>[.55, s[0], s[1], s[2]]).concat([[.6, -1.0, 1.7, 0], [.6, -1.0, -1.7, 0], [.6, -1.0, 0, 1.7], [.6, -1.0, 0, -1.7]]);   // the V and the twister, for the camera's fit (wpPlan)
+const RAW = {at: -1};
+function raMake(r){ const F = RAV; raEnd(); F.r = r; const src = r.piv || r.root.children[0]; if(!src) return;
+  F.slot.forEach(()=>{ const g = new T.Group(); g.rotation.order = 'YZX'; g.add(src.clone()); g.name = 'raFriend'; rScene.add(g); F.g.push(g);
+    const m = F.tr.length > 5 ? 2 : 1; F.tr.push({m, pos: new Float32Array(SMOKE.per*m*3), born: new Float32Array(SMOKE.per*m).fill(-99), head: 0, last: null}); });   // (the Tornado's two: twice the puffs, so their fast spirals read as ribbons)
+  if(r.smk){ F.own = r.smk.col.clone(); r.smk.col.copy(F.white).convertSRGBToLinear(); }
+  const t0 = WM.t0; F.acc = 0; F.t1 = t0 && t0.length > 2 ? t0[1] : 2.8; F.len = t0 && t0.length > 2 ? t0[2] - t0[1] : 4; F.go = false; }
+function raEnd(){ const F = RAV; if(F.r && F.r.smk && F.own) F.r.smk.col.copy(F.own); F.own = null; F.g.forEach(g=>{ if(g.parent) g.parent.remove(g); g.clear(); }); F.g = []; F.tr = []; F.r = null; }
+function raFriends(r){ const F = RAV, t = WM.t, sz = r.c.size*(rCourse && rCourse.city ? .75 : 1), J = F.join, Q = F.tor;
+  const u = Math.min(1, Math.max(0, (t - F.t1)/F.len)), w = shEz(Math.min(1, u*5))*shEz(Math.min(1, (1 - u)*5));   // the Tornado: u through it, w how far out on the twister the two are (eased out and back)
+  if(u > 0 && !F.go){ F.go = true; bbTalk(r, 'tornado'); if(!WL.m){ noiseHit(260, 2600, 2.4, .2, .9); noiseHit(900, 4800, 1.2, .1, 1.4); } }
+  _shE.set(0, r.root.rotation.y, r.root.rotation.z);
+  F.g.forEach((g, i)=>{ const s = F.slot[i], sg = Math.sign(s[2]), p = shEz((t - J[0] - J[2]*i)/J[1]), q = 1 - p; let ax = s[0], ay = s[1], az = s[2], roll = -sg*.4*Math.sin(Math.PI*p);
+    if(i > 5 && w > 0){ const th = (i === 6 ? Math.PI : 0) + 2*Math.PI*Q[2]*u, R = Q[1]; ax += (Q[0] - s[0])*w; ay += (R*Math.sin(th) - s[1])*w; az += (R*Math.cos(th) - s[2])*w; roll += th*w; }
+    _shV.set((ax - 7*q)*sz, (ay - 1.2*q)*sz, (az*(1 + 1.5*q))*sz).applyEuler(_shE).add(r.root.position); g.position.copy(_shV);
+    g.rotation.set(roll, _shE.y, _shE.z); g.visible = true; });
+  const per = SMOKE.per; F.acc += RACE.dtR || 0;   // their trails, puffs as the racers' (smokeFrame)
+  while(F.acc >= SMOKE.gap){ F.acc -= SMOKE.gap; F.g.forEach((g, i)=>{ const T2 = F.tr[i], n2 = T2.born.length;
+    _shfF.set(1, 0, 0).applyQuaternion(g.quaternion); _shV.copy(g.position).addScaledVector(_shfF, -r.c.size*.5);
+    if(T2.m > 1 && T2.last){ const k0 = T2.head; T2.head = (k0 + 1) % n2; T2.born[k0] = RACE.t - F.acc - SMOKE.gap/2; T2.pos[k0*3] = (_shV.x + T2.last.x)/2; T2.pos[k0*3 + 1] = (_shV.y + T2.last.y)/2; T2.pos[k0*3 + 2] = (_shV.z + T2.last.z)/2; }   // a puff half way from the last one
+    const k = T2.head; T2.head = (k + 1) % n2; T2.born[k] = RACE.t - F.acc; T2.pos[k*3] = _shV.x; T2.pos[k*3 + 1] = _shV.y; T2.pos[k*3 + 2] = _shV.z; if(T2.m > 1) (T2.last || (T2.last = V(0,0,0))).copy(_shV); }); } }
+function raSmoke(n, cap){ const F = RAV; if(!F.r || !F.tr.length) return n; const t = RACE.t, per = SMOKE.per, base = Math.max(5, F.r.c.size*.22)*1.4*(rCourse && rCourse.city ? .6 : 1);
+  for(let i = 0; i < F.tr.length; i++){ const S = F.tr[i], col = F.col[i], hot = i > 5; for(let k = 0; k < S.born.length && n < cap; k++){ const age = t - S.born[k]; if(age < 0 || age > SMOKE.life) continue; const f = age/SMOKE.life;
+    SMOKE.p[n*3] = S.pos[k*3]; SMOKE.p[n*3+1] = S.pos[k*3+1] + age*(hot ? 1 : 3); SMOKE.p[n*3+2] = S.pos[k*3+2];
+    SMOKE.a[n*2] = base*(hot ? 1.25 : 1)*(1 + age*(hot ? .9 : 1.3)); SMOKE.a[n*2+1] = (rCourse && rCourse.city ? .4 : hot ? .95 : .8)*Math.pow(1 - f, 1.4); SMOKE.c[n*3] = col.r; SMOKE.c[n*3+1] = col.g; SMOKE.c[n*3+2] = col.b; n++; } }
+  return n; }
+function raFrame(r, o){ if(RAW.at !== WM.at){ RAW.at = WM.at; bbTalk(r, 'smoke'); raMake(r); } if(RAV.r === r) raFriends(r); }
 /* ---- El Chupacabra's maracas (owner, 2026-10-25): a second win show for the Gee Bee, WIN_MOVE.geebee2, taking turns with his Cuban eight. He slows to a
    strut (little hops), two big painted maracas pop out beside the cockpit and he shakes them in rhythm, wiggling his wings, with a rattle "shk-shk" (noise bursts,
    as the other sfx) and a sparkle of music notes; he says one of two playful lines of his own (PLANE_TRICK, 'maracas'; original words that only nod to an old
@@ -13705,6 +13857,7 @@ const WIN_MOVE = {
   osprey:    {cam: 'q', tap: 'prop', ov: 'spin', settle: 1.2, s: [[1.2, ['rise', .18]], [2.8, ['pirouette', 1, 1], ['hop', .07, 2]], [2.4, ['dash', 2.6, 0], ['rise', .12]]]},   // Ozzie: rotors up, a hover with a helicopter spin and a bob, then rotors forward and he zooms off like a plane (ozFrame, ozShowGoal)
   superhornet: {cam: 'dia', tap: 'reheat', ov: 'wag', reach: SHF_REACH, rh: .15, cs: [[2.6, ['rise', .35]], [2.0], [2.2, ['rise', -.35]]], s: [[2.6, ['rise', .6]], [2.0], [2.2, ['rise', -.6]]]},   // Angel, the Blue Angels' lead (owner, 2026-11-01): "Smoke on!", he climbs and his friends, five more Super Hornets in the team's paint, fly in to join him: the diamond (two wingmen and the slot) and the two solos; they hold it a beat in white smoke, then all six blast off out of the picture together with a big whoosh (shFrame, SHF)
   bv141:     {cam: 'front', tap: 'star', ov: 'wag', s: [[2.6, ['sway', .14, 2], ['tailwag', .1, 2]], [1.8, ['barrel', .12, 1], ['fx', 'stars', .6]], [1.3, ['wag', .4, 2]], [.9, ['nod', .12, 1]]]},   // Otto: a big lopsided wobble ("Am I tipping over?"), then a perfect barrel roll with a burst of stars ("Just kidding! Straight as an arrow!"), a wave and a nod (otFrame; a tap: a star)
+  hawk:      {cam: 'tor', tap: 'star', ov: 'wag', reach: RAV_REACH, rh: .15, cs: [[2.8, ['rise', .35]], [4.4, ['rise', .15]], [1.8, ['rise', .35]]], s: [[2.8, ['rise', .9]], [4.4, ['rise', .3]], [1.8, ['rise', .8]]]},   // Sir Loops-a-Lot, the Red Arrows' leader (owner, 2026-12-06): "Smoke on, go!", the team slides in beside him in a V, then the Tornado: two of them roll round and round the V, their red and blue smoke winding round its white; then all nine climb away (raFrame, RAV)
   _:         {cam: 'q', s: [[1.6, ['roll', 1, 1]], [1.6, ['wag', .4, 2]]]}};                                                            // anything without its own
 /* the bursts: colours, and [count, speed ft/s, size (of the plane's size), life s, fall] (fxBurst) */
 const WM_FX = {puff: ['#ffffff', '#e8eef2'], dust: ['#f3e3a0', '#fff6d6', '#e9d38a'], splash: ['#bfe6ff', '#ffffff', '#7cc8f0'], boom: ['#ffffff', '#dff3ff'], stars: ['#ffd740', '#ff5252', '#40c4ff', '#69f0ae', '#e040fb', '#ffffff']};
@@ -13738,7 +13891,7 @@ function wmArm(r, bw, id, side){   // id: this routine (no turn taken); side: th
     k: 1, lift: 0, tw: !!r.c.pair, why: '', on: false, done: false, pend: null, t: 0, ei: 0, rec: W.recOn ? wmRecNew() : null});
   const lead = Math.max(bw || 0, WM_LEAD); W.at = RACE.clock + lead; r.wm = true; return lead + W.len; }
 const wmHold = w=>!!w && WM.r === w && !WM.done && WM.run === RACE.run;   // armed or flying: the results shot and the cheer wait (raceFrame, celebrate)
-function wmStop(){ const W = WM; if(W.r){ W.r.wm = false; wmPylons(W.r, false); bbApartRest(W.r.c); } csEnd(); W.r = null; W.on = false; W.done = true; W.pend = null; W.pyl = null; flStop(); ddStop(); mcEnd(); gsEnd(true); inkStop(); shEnd(); }   // (flStop: Echo & Bravo's flares gone too; inkStop: the dances' puffs, toys and props)
+function wmStop(){ const W = WM; if(W.r){ W.r.wm = false; wmPylons(W.r, false); bbApartRest(W.r.c); } csEnd(); W.r = null; W.on = false; W.done = true; W.pend = null; W.pyl = null; flStop(); ddStop(); mcEnd(); gsEnd(true); inkStop(); shEnd(); raEnd(); }   // (flStop: Echo & Bravo's flares gone too; inkStop: the dances' puffs, toys and props)
 const wmLiftK = t=>shEz(t/WM_UP)*(1 - shEz((t - (WM.len - WM_DOWN))/WM_DOWN));
 /* the routine at time t: its offset in the path frame in feet (o.f ahead, o.u up, o.s to the right) and its extra angles */
 function wmEval(t, o){
@@ -13854,13 +14007,14 @@ function wmPose(r, dt){
   else if(r.c.def.id === 'superhornet') shFrame(r, o);
   else if(r.c.def.id === 'osprey') ozFrame(r, o);   // Ozzie: his calls and the whoosh as he tilts   // Angel: "Smoke on!" and his burners up the climb
   else if(r.c.def.id === 'bv141') otFrame(r, o);   // Otto: his wobble, then "Just kidding!" as he rolls
+  else if(r.c.def.id === 'hawk') raFrame(r, o);   // Sir Loops-a-Lot: the Red Arrows' V and their Tornado
   if(W.bb != null) bbApartFrame(r, W.t - W.bb);   // Bristles: its blocks come off and snap back (bbApart)
   if(W.mc != null) mcPose(r, W.t - W.mc);   // El Chupacabra: his maracas
   if(W.def && W.def.flags != null) gsPose(r, W.t);   // Bulldog: his Union Jacks and the anthem
   if(W.dd != null) ddPose(r, W.t - W.dd);   // Lil' Dipper: her hatch and its water (ddFrame pours it)
   inkPen(r, dt); inkPropPose(r, dt);   // the dances: the pen's puffs, the beam and the trophy
   if(W.rec) wmRecFrame(r); }
-function wmFinish(r){ const W = WM; W.on = false; W.done = true; r.wm = false; wmPylons(r, false); bbApartRest(r.c); ddEnd(); csEnd(); mcEnd(); gsEnd(); inkFinish(); shEnd(); const L = W.log[W.log.length - 1]; if(L){ L.wall1 = performance.now(); L.t = +W.t.toFixed(2); }
+function wmFinish(r){ const W = WM; W.on = false; W.done = true; r.wm = false; wmPylons(r, false); bbApartRest(r.c); ddEnd(); csEnd(); mcEnd(); gsEnd(); inkFinish(); shEnd(); raEnd(); const L = W.log[W.log.length - 1]; if(L){ L.wall1 = performance.now(); L.t = +W.t.toFixed(2); }
   if(RACE.shot && RACE.shot.type === 'winMove'){ if(r.finished !== null) newShot('results', r); else RACE.nextCut = RACE.clock; }   // (the debug hook's routine in the middle of a race: back to the usual shots)
   if(r.finished !== null && W.run === RACE.run){ const sh = SHOW.c === r.c && SHOW.ctx === 'race' ? WM_GAP + (SHOW_REVEAL[r.c.def.id] || 0) : 0;   // the card's wall-clock limit (celebrate) counts again from now: the routine runs on the
     RACE.winEnd = Math.max(RACE.winEnd || 0, performance.now() + ((RACE.winCap || 12) + sh)*1000); }   // race's clock, which slow frames stretch (dt is capped), so a limit counted from the finish could cut it and the cheer
@@ -14337,6 +14491,7 @@ PLANE_VOICE.concorde = ['xf_mach', 1.1, 'xf_machs', 1.1];   // 2026-10-23: the C
 PLANE_VOICE.superhornet = ['am_liam', 1.03, 'xm_angels', 1.03];   // 2026-10-31: Angel, a warm, upbeat young Navy lead: am_liam (no other plane's), in Spanish xm_angels (.5 em_alex + .5 am_liam: a Spanish voice with his warmth, nobody else's); his lines ride in Echo & Bravo's packs (VO_HOST)
 PLANE_VOICE.osprey = ['xm_ozzie', 1, 'xm_ozzies', .97];   // 2026-11-01: Ozzie, a calm, friendly Marine: no plain American man's voice was left, so a blend nobody else has, xm_ozzie (.5 am_fenrir + .5 am_onyx), in Spanish xm_ozzies (.6 em_santa + .4 am_fenrir); his lines ride in Windlifter's packs (VO_HOST)
 PLANE_VOICE.bv141 = ['bm_lewis', 1.05, 'xm_ottos', 1.03];   // 2026-12-03: Otto, a cheerful, friendly scout, a voice nobody else has: bm_lewis (the clearest of ten voices and blends tried, each checked by speech recognition on the lines he says), in Spanish xm_ottos (.6 em_santa + .4 bm_lewis: his own voice in it); his lines ride in Cabbie's packs (VO_HOST)
+PLANE_VOICE.hawk = ['xm_loops', 1.05, 'xm_loopss', 1.03];   // 2026-12-06: Sir Loops-a-Lot, a jolly, polite British display pilot, a voice nobody else has: xm_loops (.6 bm_lewis + .4 am_puck, read as British English: the clearest of nine voices and blends tried, each checked by speech recognition), in Spanish xm_loopss (.6 em_alex + .4 bm_lewis); his lines ride in Bulldog's packs (VO_HOST)
 PLANE_VOICE.bristles = ['af_jessica', 1.04, 'xk_bristles', 1.04];   // 2026-10-16: Bristles, bright and young, nobody else's voice: af_jessica (the clearest of 17 voices and blends measured), in Spanish 0.6 ef_dora + 0.4 af_jessica (tools/tts/gen.py BLENDS; NARRATION.md)   // 2026-10-10: the Beluga a warm, gentle giant (lower, slower), Endeavour a calm, steady explorer
 /* Accents come from the voice: Kokoro voices trained on another language read English (or Spanish) with that accent,
    so Bulldog is a British voice, Rochelle a French one, El Chupacabra a Spanish one, Ishani an Indian English one, and
@@ -14368,6 +14523,9 @@ PLANE_TALK.osprey = {"en":{"ask":["Rotors up, partner! I'm at the back. Can you 
 PLANE_PLEA.osprey = {"en":[["Hey partner, I could use your help!","Come on, partner, let's build me!","Help me out so my rotors can spin!"],["I need you, partner! I can't do it alone!","Partner, my rotors are waiting for you!","Please help me get ready to fly!"],["Please help me, partner, I'm stuck!","Last chance, partner! Help me fly!","My crew is waiting! Help me, please!"]],"es":[["¡Oye compañero, me vendría bien tu ayuda!","¡Vamos, compañero, ármame!","¡Ayúdame para que mis rotores giren!"],["¡Te necesito, compañero! ¡Solo no puedo!","¡Compañero, mis rotores te esperan!","¡Ayúdame a prepararme para volar, por favor!"],["¡Ayúdame, compañero, estoy atascado!","¡Última oportunidad, compañero! ¡Ayúdame a volar!","¡Mi equipo me espera! ¡Ayúdame, por favor!"]]};
 PLANE_TALK.bv141 = {"en":{"ask":["Scout, I'm at the back! Can you help me?","I can see everybody from back here. Too many! Help me catch up!","Hey scout, I'm falling behind! Can you help?","My engine is on one side, and I am on the slow side! Help me answer!","Otto needs a boost! Can you help me?","I spy the leaders, far away! Can you help me?","Scout, I can't see the front from here! Will you help me?","Let's catch them together! What do you say?","I'm lopsided, not slow! Help me show them!","I'm way behind, scout! Can you help me?","Scout, I need your sharp eyes! Help me answer!","Those planes are zooming past my windows! Can you help?","Even a good scout asks for help. Can you help me?","Let's show them how a lopsided plane flies! Help me answer!"],"thanks":["Great job, scout! Thank you!","Wow, you spotted it! Here I go!","That was perfect! Straight as an arrow!","Thank you, scout! Off we go!","Sharp eyes! Full speed!","You helped me fly! Thanks, scout!","Super answer! Now I'm really zooming!","Yes! That's teamwork!","Thank you! I can see the front now!","Awesome, scout! Lopsided and fast!","You did it! I'm flying fast now!","Way to go! Thanks for the boost!","That's the right one! Thank you!","Perfect! You're a great scout!"],"retry":["Almost, scout! Let's try again.","Not that one. Look again, slowly.","That's okay! Scouts look twice. Try again!","Good try! Let's look one more time.","Hmm, not quite. You can do it!","Close! Take your time, scout.","Oops, not that one. Try another!","Keep trying! Every scout learns."],"zoom":["Zoom! Lopsided plane coming through!","Whoosh! Here I go!","Full power!","Look at me fly!","Straight as an arrow! Zoom!","Full speed ahead!","Passing! I see you!","Up, up, and away!"],"win":["We won! Great scouting, my friend!","First place! Thank you for flying with me!","Yes! Lopsided and first!","We did it! What a team!","Hooray! I saw the finish line first!","First place! You're the best scout!","We won! Not bad for a lopsided plane!","Amazing! Thank you, scout!"],"pass:any":["Passing on your left! I see you!","Coming through! Lopsided plane on the way!","Excuse me! Scout plane passing!"],"ans:any":["My scout knew the answer! Your turn!","Sharp eyes, scout! Your turn!"],"rep:any":["Nice pass! I saw that!","Wow, nice flying! Here I come!","Good one! Let's race!"],"pass:c119":["Hi, Cabbie! You have two booms, and I have one!","Passing, Cabbie! One boom is plenty!","Coming through, Cabbie! Boom buddies!"],"ans:c119":["My scout knew it, Cabbie! Your turn!","Great answer! Your turn, Cabbie!"],"rep:c119":["Nice pass, Cabbie! Two booms are fast!","Wow, Cabbie! Wait for me!","Here I come, Cabbie!"],"pass:beluga":["Hi, Baby Beluga! We both look funny, and we both fly great!","Passing, Baby Beluga! Nice big bubble!","Coming through, Baby Beluga! I can see you from far away!"],"ans:beluga":["My scout knew it, Baby Beluga! Your turn!","Great answer! Your turn, Baby Beluga!"],"rep:beluga":["Nice pass, Baby Beluga! You are so big!","Wow, Baby Beluga! Wait for me!","Here I come, Baby Beluga!"],"pass:aerocar":["Hallo, Franz! Passing on your left!","Hi, Franz! A car that flies, and a plane that is lopsided!","Coming through, Franz! Two funny flyers!"],"ans:aerocar":["My scout knew it, Franz! Your turn!","Great answer! Your turn, Franz!"],"rep:aerocar":["Nice pass, Franz! Wunderbar!","Wow, Franz! Wait for me!","Here I come, Franz!"]},"es":{"ask":["¡Explorador, voy hasta atrás! ¿Me ayudas?","Desde aquí atrás veo a todos. ¡Son muchos! ¡Ayúdame a alcanzarlos!","¡Oye, explorador, me estoy quedando atrás! ¿Me ayudas?","¡Mi motor va de un lado, y yo voy del lado lento! ¡Ayúdame a contestar!","¡Otto necesita un empujón! ¿Me ayudas?","¡Veo a los primeros, muy lejos! ¿Me ayudas?","¡Explorador, desde aquí no veo el frente! ¿Me ayudas?","¡Alcancémoslos juntos! ¿Qué dices?","¡Soy chueco, no lento! ¡Ayúdame a demostrarlo!","¡Voy muy atrás, explorador! ¿Me ayudas?","¡Explorador, necesito tus ojos de águila! ¡Ayúdame a contestar!","¡Esos aviones pasan volando por mis ventanas! ¿Me ayudas?","Hasta un buen explorador pide ayuda. ¿Me ayudas?","¡Mostremos cómo vuela un avión chueco! ¡Ayúdame a contestar!"],"thanks":["¡Muy bien, explorador! ¡Gracias!","¡Guau, lo encontraste! ¡Allá voy!","¡Eso fue perfecto! ¡Derechito como una flecha!","¡Gracias, explorador! ¡Vámonos!","¡Ojos de águila! ¡A toda velocidad!","¡Me ayudaste a volar! ¡Gracias, explorador!","¡Súper respuesta! ¡Ahora sí voy rapidísimo!","¡Sí! ¡Eso es trabajo en equipo!","¡Gracias! ¡Ya veo el frente!","¡Increíble, explorador! ¡Chueco y veloz!","¡Lo lograste! ¡Ya vuelo rápido!","¡Bien hecho! ¡Gracias por el empujón!","¡Esa es la correcta! ¡Gracias!","¡Perfecto! ¡Eres un gran explorador!"],"retry":["¡Casi, explorador! Intentemos otra vez.","Esa no. Mira otra vez, despacito.","¡Está bien! Los exploradores miran dos veces. ¡Otra vez!","¡Buen intento! Miremos una vez más.","Mmm, no exactamente. ¡Tú puedes!","¡Cerca! Tómate tu tiempo, explorador.","¡Uy, esa no! ¡Prueba otra!","¡Sigue intentando! Todos los exploradores aprenden."],"zoom":["¡Zum! ¡Ahí va un avión chueco!","¡Fuuum! ¡Allá voy!","¡A toda potencia!","¡Mírame volar!","¡Derechito como una flecha! ¡Zum!","¡A toda velocidad!","¡Paso! ¡Ya te vi!","¡Arriba, arriba, y lejos!"],"win":["¡Ganamos! ¡Qué bien exploraste, amigo!","¡Primer lugar! ¡Gracias por volar conmigo!","¡Sí! ¡Chueco y en primer lugar!","¡Lo logramos! ¡Qué equipo!","¡Hurra! ¡Yo vi la meta primero!","¡Primer lugar! ¡Eres el mejor explorador!","¡Ganamos! ¡Nada mal para un avión chueco!","¡Increíble! ¡Gracias, explorador!"],"pass:any":["¡Paso por tu izquierda! ¡Ya te vi!","¡Con permiso! ¡Ahí va un avión chueco!","¡Perdón! ¡Pasa un avión explorador!"],"ans:any":["¡Mi explorador sabía la respuesta! ¡Te toca!","¡Ojos de águila, explorador! ¡Te toca!"],"rep:any":["¡Buen rebase! ¡Lo vi todo!","¡Guau, qué bien vuelas! ¡Ahí voy!","¡Buena! ¡A competir!"],"pass:c119":["¡Hola, Cabbie! ¡Tú tienes dos colas, y yo una!","¡Paso, Cabbie! ¡Con una cola me basta!","¡Con permiso, Cabbie! ¡Amigos de cola larga!"],"ans:c119":["¡Mi explorador se la sabía, Cabbie! ¡Te toca!","¡Gran respuesta! ¡Te toca, Cabbie!"],"rep:c119":["¡Buen rebase, Cabbie! ¡Dos colas son veloces!","¡Guau, Cabbie! ¡Espérame!","¡Ahí voy, Cabbie!"],"pass:beluga":["¡Hola, Bebé Beluga! ¡Los dos nos vemos chistosos, y los dos volamos muy bien!","¡Paso, Bebé Beluga! ¡Qué burbuja tan grande!","¡Con permiso, Bebé Beluga! ¡Te veo desde muy lejos!"],"ans:beluga":["¡Mi explorador se la sabía, Bebé Beluga! ¡Te toca!","¡Gran respuesta! ¡Te toca, Bebé Beluga!"],"rep:beluga":["¡Buen rebase, Bebé Beluga! ¡Qué grandota eres!","¡Guau, Bebé Beluga! ¡Espérame!","¡Ahí voy, Bebé Beluga!"],"pass:aerocar":["¡Hallo, Franz! ¡Paso por tu izquierda!","¡Hola, Franz! ¡Un coche que vuela, y un avión chueco!","¡Con permiso, Franz! ¡Dos voladores chistosos!"],"ans:aerocar":["¡Mi explorador se la sabía, Franz! ¡Te toca!","¡Gran respuesta! ¡Te toca, Franz!"],"rep:aerocar":["¡Buen rebase, Franz! ¡Wunderbar!","¡Guau, Franz! ¡Espérame!","¡Ahí voy, Franz!"]}};   // 2026-12-03: Otto (he calls the child "scout")
 PLANE_PLEA.bv141 = {"en":[["Hey scout, I could use your help!","Come on, scout, you and me can do this!","Help me out, scout, so I can fly!"],["I need you, scout! I can't do it alone!","Scout, my propeller is waiting for you!","Please, scout, help me fly straight!"],["Please help me, scout, I'm stuck!","Scout, last chance! Help me fly!","My windows are all ready! Help me, please!"]],"es":[["¡Oye, explorador, me vendría bien tu ayuda!","¡Vamos, explorador, tú y yo podemos!","¡Ayúdame, explorador, para poder volar!"],["¡Te necesito, explorador! ¡Yo solo no puedo!","¡Explorador, mi hélice te está esperando!","¡Por favor, explorador, ayúdame a volar derechito!"],["¡Ayúdame, por favor, explorador, estoy atascado!","¡Explorador, última oportunidad! ¡Ayúdame a volar!","¡Mis ventanas ya están listas! ¡Ayúdame, por favor!"]]};
+PLANE_TALK.hawk = {"en":{"ask":["I say, ace, I'm at the back! Can you help me?","Oh dear, the others are getting away! Help me catch up!","Tally-ho, ace! I need a boost! Can you help?","A Red Arrow never flies alone! Help me answer!","Sir Loops-a-Lot needs his ace! Can you help me?","My smoke is ready, but I am far behind! Can you help me?","Ace, I can hardly see the leaders! Will you help me?","Let's catch them together! What do you say?","Red Arrows fly as a team! Help me, teammate!","I'm rather far behind, ace! Can you help me?","Ace, I need your clever eyes! Help me answer!","Goodness, they are fast! Can you help?","Even a display pilot asks for help. Can you help me?","Let's give them a jolly good show! Help me answer!"],"thanks":["Jolly good, ace! Thank you!","Splendid! Smoke on, go!","Spot on! That was perfect!","Thank you, ace! Off we go!","Brilliant! Full speed!","You helped me fly! Thanks, ace!","Smashing answer! Now I'm really zooming!","Yes! That's teamwork!","Thank you! Tally-ho!","Well done, ace! Loop the loop!","You did it! I'm flying fast now!","Top marks! Thanks for the boost!","That's the right one! Thank you!","Perfect! You're a first-class ace!"],"retry":["Almost, ace! Let's try again.","Not that one. Look again, slowly.","Never mind! Try again, ace!","Good try! Let's look one more time.","Hmm, not quite. You can do it!","Close! Take your time, ace.","Oops, not that one. Try another!","Keep trying! Every ace learns."],"zoom":["Tally-ho! Red Arrow coming through!","Whoosh! Here I go!","Full power!","Look at me fly!","Smoke on! Zoom!","Full speed ahead!","Loop the loop! Wheee!","Up, up, and away!"],"win":["We won! Jolly good flying, ace!","First place! Thank you for flying with me!","Yes! Red, white, and blue, and first!","We did it! What a team!","Hooray! What a splendid show!","First place! You're the best ace!","We won! Three cheers for my ace!","Brilliant! Thank you, ace!"],"pass:any":["Pardon me! Red Arrow coming through!","Tally-ho! Passing on your left!","Excuse me! Display pilot passing!"],"ans:any":["My ace knew the answer! Your turn!","Clever ace! Your turn!"],"rep:any":["Nice pass! Jolly well flown!","I say, nice flying! Here I come!","Good one! Let's race!"],"pass:superhornet":["Tally-ho, Angel! Red Arrows passing the Blue Angels!","Pardon me, Angel! Nine red jets coming through!","Lovely diamond, Angel! Now watch my Tornado!"],"ans:superhornet":["My ace knew it, Angel! Your turn, old chap!","Jolly good answer! Over to you, Angel!"],"rep:superhornet":["Smashing pass, Angel! The crowd loved it!","Well flown, Angel! Blue is fast today!","Nice one, Angel! I'm right behind you!"],"pass:dh88":["Hello, Bulldog! Fancy a race, old chap?","Passing, Bulldog! Jolly good to see you!","Coming through, Bulldog! Red Arrows on the way!"],"ans:dh88":["My ace knew it, Bulldog! Your turn!","Jolly good answer! Your turn, Bulldog!"],"rep:dh88":["Nice pass, Bulldog! Well flown!","I say, Bulldog! Wait for me!","Here I come, Bulldog!"]},"es":{"ask":["¡Oye, campeón, voy hasta atrás! ¿Me ayudas?","¡Ay, los demás se me escapan! ¡Ayúdame a alcanzarlos!","¡Vamos, campeón! ¡Necesito un empujón! ¿Me ayudas?","¡Un Red Arrow nunca vuela solo! ¡Ayúdame a contestar!","¡Sir Loops-a-Lot necesita a su campeón! ¿Me ayudas?","¡Mi humo está listo, pero voy muy atrás! ¿Me ayudas?","¡Campeón, casi no veo a los primeros! ¿Me ayudas?","¡Alcancémoslos juntos! ¿Qué dices?","¡Los Red Arrows vuelan en equipo! ¡Ayúdame, compañero!","¡Voy muy atrás, campeón! ¿Me ayudas?","¡Campeón, necesito tus ojos listos! ¡Ayúdame a contestar!","¡Caramba, qué rápidos son! ¿Me ayudas?","Hasta un piloto de exhibición pide ayuda. ¿Me ayudas?","¡Démosles un gran show! ¡Ayúdame a contestar!"],"thanks":["¡Muy bien, campeón! ¡Gracias!","¡Espléndido! ¡Humo, ya!","¡Justo! ¡Eso fue perfecto!","¡Gracias, campeón! ¡Vámonos!","¡Brillante! ¡A toda velocidad!","¡Me ayudaste a volar! ¡Gracias, campeón!","¡Súper respuesta! ¡Ahora sí voy rapidísimo!","¡Sí! ¡Eso es trabajo en equipo!","¡Gracias! ¡Allá voy!","¡Bien hecho, campeón! ¡Un rizo en el cielo!","¡Lo lograste! ¡Ya vuelo rápido!","¡Diez de diez! ¡Gracias por el empujón!","¡Esa es la correcta! ¡Gracias!","¡Perfecto! ¡Eres un campeón de primera!"],"retry":["¡Casi, campeón! Intentemos otra vez.","Esa no. Mira otra vez, despacito.","¡No importa! ¡Otra vez, campeón!","¡Buen intento! Miremos una vez más.","Mmm, no exactamente. ¡Tú puedes!","¡Cerca! Tómate tu tiempo, campeón.","¡Uy, esa no! ¡Prueba otra!","¡Sigue intentando! Todos los campeones aprenden."],"zoom":["¡Allá voy! ¡Pasa un Red Arrow!","¡Fuuum! ¡Allá voy!","¡A toda potencia!","¡Mírame volar!","¡Humo! ¡Zum!","¡A toda velocidad!","¡Un rizo! ¡Yupi!","¡Arriba, arriba, y lejos!"],"win":["¡Ganamos! ¡Qué bien volaste, campeón!","¡Primer lugar! ¡Gracias por volar conmigo!","¡Sí! ¡Rojo, blanco y azul, y en primer lugar!","¡Lo logramos! ¡Qué equipo!","¡Hurra! ¡Qué show tan espléndido!","¡Primer lugar! ¡Eres el mejor campeón!","¡Ganamos! ¡Tres hurras por mi campeón!","¡Brillante! ¡Gracias, campeón!"],"pass:any":["¡Con permiso! ¡Pasa un Red Arrow!","¡Allá voy! ¡Paso por tu izquierda!","¡Perdón! ¡Pasa un piloto de exhibición!"],"ans:any":["¡Mi campeón sabía la respuesta! ¡Te toca!","¡Qué listo, campeón! ¡Te toca!"],"rep:any":["¡Buen rebase! ¡Muy bien volado!","¡Vaya, qué bien vuelas! ¡Ahí voy!","¡Buena! ¡A competir!"],"pass:superhornet":["¡Hola, Angel! ¡Los Red Arrows rebasan a los Blue Angels!","¡Con permiso, Angel! ¡Pasan nueve jets rojos!","¡Lindo diamante, Angel! ¡Ahora mira mi Tornado!"],"ans:superhornet":["¡Mi campeón se la sabía, Angel! ¡Te toca, amigo!","¡Gran respuesta! ¡Te toca, Angel!"],"rep:superhornet":["¡Qué rebase, Angel! ¡Al público le encantó!","¡Bien volado, Angel! ¡El azul va rápido hoy!","¡Buena, Angel! ¡Voy justo detrás de ti!"],"pass:dh88":["¡Hola, Bulldog! ¿Una carrera, amigo?","¡Paso, Bulldog! ¡Qué gusto verte!","¡Con permiso, Bulldog! ¡Pasan los Red Arrows!"],"ans:dh88":["¡Mi campeón se la sabía, Bulldog! ¡Te toca!","¡Gran respuesta! ¡Te toca, Bulldog!"],"rep:dh88":["¡Buen rebase, Bulldog! ¡Bien volado!","¡Vaya, Bulldog! ¡Espérame!","¡Ahí voy, Bulldog!"]}};   // 2026-12-06: Sir Loops-a-Lot (he calls the child "ace")
+PLANE_PLEA.hawk = {"en":[["I say, ace, I could use your help!","Come on, ace, you and I can do this!","Help me out, ace, so I can fly!"],["I need you, ace! I can't do it alone!","Ace, my engine is waiting for you!","Please, ace, help me lead the team!"],["Please help me, ace, I'm stuck!","Ace, last chance! Help me fly!","My smoke is all ready! Help me, please!"]],"es":[["¡Oye, campeón, me vendría bien tu ayuda!","¡Vamos, campeón, tú y yo podemos!","¡Ayúdame, campeón, para poder volar!"],["¡Te necesito, campeón! ¡Yo solo no puedo!","¡Campeón, mi motor te está esperando!","¡Por favor, campeón, ayúdame a guiar al equipo!"],["¡Ayúdame, por favor, campeón, estoy atascado!","¡Campeón, última oportunidad! ¡Ayúdame a volar!","¡Mi humo ya está listo! ¡Ayúdame, por favor!"]]};
+Object.assign(PLANE_TALK.superhornet.en, {"pass:hawk":["Blue Angels passing the Red Arrows! Smoke on!","Hey, Sir Loops-a-Lot! Nice red paint! See you at the finish!","Passing on your left, Sir Loops-a-Lot! Great show!"],"ans:hawk":["My teammate knew it! Your turn, Sir Loops-a-Lot!","Great answer! Your turn, Red Arrow!"],"rep:hawk":["Nice pass, Sir Loops-a-Lot! That was air show good!","Whoa, the Red Arrows are fast! Here I come!","Good one, Sir Loops-a-Lot! Blue is coming back!"]}); Object.assign(PLANE_TALK.superhornet.es, {"pass:hawk":["¡Los Blue Angels rebasan a los Red Arrows! ¡Humo encendido!","¡Oye, Sir Loops-a-Lot! ¡Qué bonito rojo! ¡Nos vemos en la meta!","¡Paso por tu izquierda, Sir Loops-a-Lot! ¡Gran show!"],"ans:hawk":["¡Mi compañero se la sabía! ¡Te toca, Sir Loops-a-Lot!","¡Gran respuesta! ¡Te toca, Red Arrow!"],"rep:hawk":["¡Buen rebase, Sir Loops-a-Lot! ¡Digno de un show aéreo!","¡Guau, los Red Arrows son veloces! ¡Ahí voy!","¡Buena, Sir Loops-a-Lot! ¡El azul regresa!"]});   // Angel's own words for Sir Loops-a-Lot (owner, 2026-12-06: the two display teams tease each other, as friends)
 Object.entries(PLANE_PLEA_MORE).forEach(([id, o])=>Object.entries(o).forEach(([L, st])=>{ const P = PLANE_PLEA[id] && PLANE_PLEA[id][L]; if(P) st.forEach((a, i)=>a.forEach(x=>{ if(!P[i].includes(x)) P[i].push(x); })); }));
 Object.entries(PLANE_PLEA).forEach(([id, o])=>Object.entries(o).forEach(([L, st])=>{ const t = PLANE_TALK[id] && PLANE_TALK[id][L]; if(t) st.forEach((a, i)=>{ t['plea' + (i + 1)] = a; }); }));
 /* the planes' own lines for the show (recorded in each plane's pack, pv-<voice>-<id>, as its other lines: voAllLines through PLANE_TALK) */
@@ -14390,8 +14548,9 @@ PLANE_TRICK.dh88 = {en: {anthem: ['God save the Queen! Hip hip hooray!', 'God sa
 PLANE_TRICK.superhornet = {en: {smoke: ['Smoke on!', 'Hit it! Smoke on!']}, es: {smoke: ['¡Humo encendido!', '¡Ahora! ¡Humo encendido!']}};   // Angel's call as his win show starts (shFrame): the Blue Angels' "smoke on"
 PLANE_TRICK.osprey = {en: {hover: ['Rotors up! Watch me hover!'], tilt: ['Rotors forward! Zoom!', 'Tilt and go!']}, es: {hover: ['¡Rotores arriba! ¡Mírame flotar!'], tilt: ['¡Rotores adelante! ¡Zum!', '¡A inclinar y a volar!']}};   // Ozzie's calls in his win show (ozFrame)
 PLANE_TRICK.bv141 = {en: {wobble: ['Whoa, whoa! Am I tipping over?'], straight: ['Just kidding! Straight as an arrow!', 'Ta-da! Lopsided, and I fly just fine!']}, es: {wobble: ['¡Ay, ay! ¿Me estoy cayendo de lado?'], straight: ['¡Era broma! ¡Derechito como una flecha!', '¡Tarán! ¡Chueco, y vuelo muy bien!']}};   // Otto's calls in his win show (otFrame)
+PLANE_TRICK.hawk = {en: {smoke: ['Smoke on, go!'], tornado: ['Tornado, go!', 'Here comes the Tornado!']}, es: {smoke: ['¡Humo, ya!'], tornado: ['¡Tornado, ya!', '¡Aquí viene el Tornado!']}};   // Sir Loops-a-Lot's calls in his win show (raFrame): the Red Arrows' "smoke on, go"
 Object.entries(PLANE_TRICK).forEach(([id, o])=>Object.entries(o).forEach(([L, k])=>{ const t = PLANE_TALK[id] && PLANE_TALK[id][L]; if(t) Object.assign(t, k); }));
-const PT_RACE = new Set(['win', 'apart', 'clicks', 'together', 'flares', 'maracas', 'anthem', 'smoke', 'hover', 'tilt', 'wobble', 'straight']);   // the kinds in a plane's race pack (with the banter, kinds with a colon)
+const PT_RACE = new Set(['win', 'apart', 'clicks', 'together', 'flares', 'maracas', 'anthem', 'smoke', 'hover', 'tilt', 'wobble', 'straight', 'tornado']);   // the kinds in a plane's race pack (with the banter, kinds with a colon)
 const PLEA_ANY = {en:[["Hey buddy, I could use your help!", "Come on, buddy, help me fly!"], ["I need you, buddy! Please help me!", "Buddy, I can't do it without you!"], ["I can't move! Please help me!", "Help me, buddy! I really need you!"]],
   es:[["¡Oye amigo, me vendría bien tu ayuda!", "¡Vamos, amigo, ayúdame a volar!"], ["¡Te necesito, amigo! ¡Ayúdame, por favor!", "¡Amigo, sin ti no puedo!"], ["¡No me puedo mover! ¡Ayúdame, por favor!", "¡Ayúdame, amigo! ¡De verdad te necesito!"]]};
 const PLEA_AT = [15, 40, 60];
@@ -16801,9 +16960,9 @@ const FIELD = {on:false, group:null, planes:{}, meta:null, cam:{az:0, el:.92, fi
 /* 2026-11-01 (owner: "cluttered on the runway ... make it look more like an airport"): the planes park on an apron beside the
    runway, in rows of stands with painted lines; the helicopters on helipads; the three biggest at the terminal gates at the back */
 const FIELD_ROWS = [['bristles','cap10','geebee','longez'], ['aerocar','stearman','bonanza','p51d'], ['dh88','f4u','dromader','dromaderf','bv141'],
-  ['f18','superhornet','albatross','c119'], ['aw139','skycrane','osprey'], ['shuttle','beluga','concorde']];   // front (near the camera) to back. Row 4: helipads (Ozzie, the Osprey, on the third pad)
+  ['f18','superhornet','albatross','c119','hawk'], ['aw139','skycrane','osprey'], ['shuttle','beluga','concorde']];   // front (near the camera) to back. Row 4: helipads (Ozzie, the Osprey, on the third pad)
 const FIELD_RX = [1850, 1745, 1640, 1535, 1425, 1290], FIELD_PADS = 4, FIELD_BIG = 5;   // each row's x (the runway runs along x, centre line z = 430)
-const FIELD_RZ = [[250,178,106,34], [250,178,106,34], [262,196,130,64,-2], [262,190,112,26], [250,142,34], [262,140,8]];
+const FIELD_RZ = [[250,178,106,34], [250,178,106,34], [262,196,130,64,-2], [262,196,130,64,-2], [250,142,34], [262,140,8]];
 const FIELD_C = V(1570, 0, 148), FIELD_TOY = 52;
 const FIELD_AP = {x0:1170, x1:1920, z0:-40, z1:364};   // the apron (and the taxiway along the runway edge, z 300..364)
 const FIELD_SLOTS = FIELD_ROWS.flatMap((row, r)=>row.map((id, k)=>V(FIELD_RX[r], 0, FIELD_RZ[r][k])));
@@ -18583,6 +18742,7 @@ Object.assign(SC_MIXW, {beluga: 1, shuttle: 1, concorde: 1});   // 2026-10-10
 SC_MIXW.superhornet = 2; SC_TIER.superhornet = 2;   // 2026-10-31: Angel, a fighter like the Hornet (weight 2, the fast lanes)
 SC_MIXW.osprey = 2;   // 2026-11-01: Ozzie, in the helicopters' lanes (SC_HELIS)
 SC_MIXW.bv141 = 2; SC_TIER.bv141 = 1;   // 2026-12-03: Otto, in the medium lanes
+SC_MIXW.hawk = 2; SC_TIER.hawk = 2;   // 2026-12-06: Sir Loops-a-Lot, a fast jet (the fast lanes)
 Object.assign(SC_MIXW, {bristles: 2}); SC_TIER.bristles = 1;   // 2026-10-16: Bristles, a small plane in the medium lanes (as the CAP 10)
 const SC_BAG = {}; const scBagAdd = (k, i)=>{ const b = SC_BAG[k] || (SC_BAG[k] = []); for(let n = 0; n < (SC_MIXW[SC_TYPES[i]] || 2); n++) b.push(i); };
 Object.keys(SCK).forEach(c=>SCK[c].forEach(i=>{ scBagAdd(c, i); if(c === 'plane') scBagAdd('plane' + (SC_TIER[SC_TYPES[i]] || 0), i); }));   // phase 7: plane0..2, the bags of the slow, medium and fast lanes

@@ -28,4 +28,7 @@
 - **Completed in v2 pass 7 (Imported Otto / BV 141 from `planes-hangar@d5041b0`):**
   1. Imported Otto (`bv141`) procedural 3D model, 8 build steps, win show, Sky City traffic, `models/field/meta.json`, `tools/content/bv141/*`, `tools/tts/*`, and 14 updated `vo/*.mp3` packs cleanly with zero overlap against v2 audio packs.
   2. Merged Otto's 803 recorded voice lines into `vo/index.json` (20,365 clips), `vo/index-en.json` (12,038 clips), and `vo/index-es.json` (8,327 clips). Verified via `npm run test:static` (0 failures) and headless Chrome render.
+- **Completed in v2 pass 8 (Imported Sir Loops-a-Lot / Hawk T1 from `5c825fe` & upgraded `bv141` + `hawk` eyes/mouth):**
+  1. Imported BAE Systems Hawk T1 (`hawk`, keeping `HAWK.name = 'Sir Loops-a-Lot'` until renamed voice lines are ready), `gfxHawk` Red Arrows livery, Tornado win show, `models/field/meta.json`, `tools/content/hawk/*`, `tools/tts/*`, and 16 updated `vo/*.mp3` packs; merged into `vo/index.json` (21,144 clips), `vo/index-en.json` (12,436 clips), and `vo/index-es.json` (8,708 clips).
+  2. Added `bv141` and `hawk` to `CHAR_EYES` and `DEFAULT_EYEJOIN` with tuned `shieldK` and `mouthK`, verified in headless Chrome.
 - **Deferred to follow-up pass:** `.json` to `.glb` model compression, splitting `index.html` into native ES modules, and full 64-96 kbps / 44.1 kHz neural TTS re-recording of legacy Kokoro teaching packs (`en-lt1..lt5`, `en-words`, `en-wf1..wf6`).
