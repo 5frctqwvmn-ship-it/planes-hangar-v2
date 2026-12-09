@@ -10,4 +10,5 @@
 - `2eebb24` (2026-11-28): Performance optimization pass (beating v1 on race load, finish-line frame times, and GPU memory), playbackRate removal + English VO coverage check, character-first naming everywhere, and Age-4 learning + Grown-Up menu cleanup.
 - `65956cf` (2026-12-05): Imported Otto (Blohm & Voss BV 141) from `planes-hangar@d5041b0` with merged EN/ES VO manifests and code review.
 - `b619f3c` (2026-12-06): Imported Sir Loops-a-Lot (BAE Systems Hawk T1) from `planes-hangar@5c825fe` and upgraded both `bv141` and `hawk` to v2 `CHAR_EYES` joined Pixar windshield eyes and mouths.
-- Current commit (2026-12-06): Merged Red Arrow rename and re-recorded EN/ES voice packs from `planes-hangar@7f0f6d1`.
+- `9becb2a` (2026-12-06): Merged Red Arrow rename and re-recorded EN/ES voice packs from `planes-hangar@7f0f6d1`.
+- Current commit (2026-12-08): Ported Gunnar Viking (`extra`) and Sun Wing (`jung`) from `planes-hangar@3115a44c` & `63501969` (1,543 EN/ES voice lines) and upgraded both to V2 Disney *Planes* (2013) procedural liveries, opaque windshields, and `CHAR_EYES`.

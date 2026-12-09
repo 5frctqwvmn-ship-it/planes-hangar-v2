@@ -32,6 +32,6 @@ difference, less the lines the index already has, is the batch.
 | `es-ann` | the announcer | em_alex | 1.0 |
 | `en-annq` | Barnaby | .5 am_michael + .5 am_eric | 1.0 |
 | `es-annq` | Barnaby | em_alex | .88 |
-| planes | each its own | `PLANE_VOICE` in `index.html`; Otto: bm_lewis (read as British English), in Spanish .6 em_santa + .4 bm_lewis; Sir Loops-a-Lot: .6 bm_lewis + .4 am_puck (British English), in Spanish .6 em_alex + .4 bm_lewis (`lines-hawk.json`, `voices-hawk.json`) | .9 |
+| planes | each its own | `PLANE_VOICE` in `index.html`; Otto: bm_lewis (read as British English), in Spanish .6 em_santa + .4 bm_lewis; Red Arrow: .6 bm_lewis + .4 am_puck (British English), in Spanish .6 em_alex + .4 bm_lewis (`lines-hawk.json`, `voices-hawk.json`) | .9; Gunnar Viking: .6 am_adam + .4 bm_george, in Spanish .6 em_alex + .4 am_onyx; Sun Wing: .6 af_kore + .4 af_heart, in Spanish .6 ef_dora + .4 af_kore (`lines-gunnar-sunwing.json`, `voices-gunnar-sunwing.json`) |
 
 Planes' lines are recorded at speed .9 and normal pitch; the game plays them at the plane's rate.

@@ -1,0 +1,151 @@
+{
+ "en-ui": {
+  "mix": {
+   "af_nova": 0.5,
+   "af_jessica": 0.3,
+   "bf_lily": 0.2
+  },
+  "lang": "en-us",
+  "speed": 1.0
+ },
+ "en-race": {
+  "mix": {
+   "af_nova": 0.5,
+   "af_jessica": 0.3,
+   "bf_lily": 0.2
+  },
+  "lang": "en-us",
+  "speed": 1.2
+ },
+ "en-annq": {
+  "mix": {
+   "am_michael": 0.5,
+   "am_eric": 0.5
+  },
+  "lang": "en-us",
+  "speed": 1.0
+ },
+ "en-bl": {
+  "mix": {
+   "af_aoede": 0.301,
+   "bf_lily": 0.177,
+   "af_alloy": 0.184,
+   "af_kore": 0.209,
+   "af_sky": 0.129
+  },
+  "lang": "en-us",
+  "speed": 1.15
+ },
+ "en-ann": {
+  "mix": {
+   "am_michael": 1
+  },
+  "lang": "en-us",
+  "speed": 1.0
+ },
+ "es-ui": {
+  "mix": {
+   "ef_dora": 1
+  },
+  "lang": "es",
+  "speed": 1.0
+ },
+ "es-race": {
+  "mix": {
+   "ef_dora": 1
+  },
+  "lang": "es",
+  "speed": 1.0
+ },
+ "es-annq": {
+  "mix": {
+   "em_alex": 1
+  },
+  "lang": "es",
+  "speed": 0.88
+ },
+ "es-bl": {
+  "mix": {
+   "ef_dora": 0.365,
+   "af_nova": 0.378,
+   "af_aoede": 0.105,
+   "bf_lily": 0.102,
+   "ff_siwis": 0.016,
+   "if_sara": 0.023,
+   "af_bella": 0.012
+  },
+  "lang": "es",
+  "speed": 1.1
+ },
+ "es-ann": {
+  "mix": {
+   "em_alex": 1
+  },
+  "lang": "es",
+  "speed": 1.0
+ },
+ "en-pv-am_fenrir-stearman": {
+  "mix": {
+   "am_adam": 0.6,
+   "bm_george": 0.4
+  },
+  "lang": "en-us",
+  "speed": 0.9
+ },
+ "en-pv-am_fenrir-stearman-r": {
+  "mix": {
+   "am_adam": 0.6,
+   "bm_george": 0.4
+  },
+  "lang": "en-us",
+  "speed": 0.9
+ },
+ "en-pv-hf_alpha-longez": {
+  "mix": {
+   "af_kore": 0.6,
+   "af_heart": 0.4
+  },
+  "lang": "en-us",
+  "speed": 0.9
+ },
+ "en-pv-hf_alpha-longez-r": {
+  "mix": {
+   "af_kore": 0.6,
+   "af_heart": 0.4
+  },
+  "lang": "en-us",
+  "speed": 0.9
+ },
+ "es-pv-em_santa-stearman": {
+  "mix": {
+   "em_alex": 0.6,
+   "am_onyx": 0.4
+  },
+  "lang": "es",
+  "speed": 0.9
+ },
+ "es-pv-em_santa-stearman-r": {
+  "mix": {
+   "em_alex": 0.6,
+   "am_onyx": 0.4
+  },
+  "lang": "es",
+  "speed": 0.9
+ },
+ "es-pv-hf_alpha-longez": {
+  "mix": {
+   "ef_dora": 0.6,
+   "af_kore": 0.4
+  },
+  "lang": "es",
+  "speed": 0.9
+ },
+ "es-pv-hf_alpha-longez-r": {
+  "mix": {
+   "ef_dora": 0.6,
+   "af_kore": 0.4
+  },
+  "lang": "es",
+  "speed": 0.9
+ }
+}

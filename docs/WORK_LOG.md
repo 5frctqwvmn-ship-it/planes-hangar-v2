@@ -120,6 +120,17 @@
 - **Risks:** None.
 - **Next step:** Push to `main` and deploy to GitHub Pages.
 
+## 2026-12-08 — Ported Gunnar Viking (`extra`) and Sun Wing (`jung`) from V1 (`3115a44c`, `63501969`) & upgraded both to V2 Disney *Planes* visual standard
+- **Goal:** Port commits `3115a44c` and `63501969` from `5frctqwvmn-ship-it/planes-hangar` into `planes-hangar-v2` (models, build steps, win shows, dialogue, 18 updated voice packs, 1,543 new EN/ES lines) and upgrade Gunnar Viking (`extra`, Sweden #12) and Sun Wing (`jung`, China #8) to V2's procedural livery, opaque painted windshield, and `CHAR_EYES` standard.
+- **Files changed:** `index.html`, `models/field/meta.json`, `tools/content/gunnar-sunwing/*`, `tools/tts/README.md`, `tools/tts/lines-gunnar-sunwing.json`, `tools/tts/voices-gunnar-sunwing.json`, 18 updated `vo/*.mp3` packs, `vo/index.json`, `vo/index-en.json`, `vo/index-es.json`, `docs/WORK_LOG.md`, `docs/handoff/01_PROJECT_STATE.md`, `docs/handoff/07_FILE_MAP.md`, `docs/handoff/08_GIT_HISTORY_SUMMARY.md`, `docs/handoff/09_NEXT_AGENT_PROMPT.md`.
+- **What changed:**
+  - Applied `git diff 7f0f6d12..3115a44c -- index.html` cleanly with 0 rejects, copied all 18 updated MP3 packs (zero overlap with V2-only packs), and merged all 1,543 new lines into `vo/index.json` (22,632 clips / 250 packs), `vo/index-en.json` (13,198 clips / 139 packs / 94 natural Word Launch clips), and `vo/index-es.json` (9,434 clips).
+  - Upgraded Gunnar Viking (`extra`, Sweden #12) with rich Swedish yellow base (`0xe6aa06`), royal blue gear/wheel pants (`0x143a82`), sweeping blue/white mid-fuselage stripe, Swedish Nordic cross tail fin, bold `#12` on fuselage & tail, blue/white wingtips & leading edges, opaque windshield, and yellow-lid `CHAR_EYES`.
+  - Upgraded Sun Wing (`jung`, China #8) with golden-yellow base (`0xeab008`), crimson radial cowl & struts, dark prop blades, sweeping crimson/gold sunburst stripe, red/black checkered tail fin & wingtips, crimson `#8` in cream roundel on fuselage & wings, opaque windshield, and red-lid feminine `CHAR_EYES`.
+- **Verification result:** `npm run test:static` passed (0 failures, exact target clip counts). Verified both `extra` and `jung` in headless Chrome across hangar and Farmfield Classic race views with 0 console/page errors.
+- **Risks:** None.
+- **Next step:** Confirm GitHub Pages deployment at `https://5frctqwvmn-ship-it.github.io/planes-hangar-v2/`.
+
 
 
 
