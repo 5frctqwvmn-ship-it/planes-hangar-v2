@@ -4335,6 +4335,9 @@ function voIndex(L){
     if(!j) return VO.idx || null;
     if(!VO.idx) VO.idx = {v: j.v || 1, clips: {}};
     Object.assign(VO.idx.clips, j.clips || {});
+    // Optional per-pack metadata. Only short, newly recorded teaching packs
+    // should opt in. Legacy sprite frame offsets stay on the 24 kHz path.
+    if(j.packFormats)Object.assign(VO.idx.packFormats||=(Object.create(null)),j.packFormats);
     VO.idxLoaded[L] = true;
     return VO.idx;
   }).catch(()=>{ delete VO.idxPs[L]; return VO.idx || null; }));
@@ -4368,8 +4371,17 @@ function voUnlock(ev){
 ['click', 'touchend', 'keydown'].forEach(ev=>document.addEventListener(ev, voUnlock, true));
 /* Decoded speech is kept at 24 kHz, the rate the recordings were made at: decoding into the 48 kHz playback context
    doubled every pack's memory for nothing (a 4-minute pack was 46 MB, now 23). A buffer plays at any rate. */
-function voDecode(b){ const a = audio(), OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+function voTeaching44(name){
+  const f=VO.idx?.packFormats?.[name];
+  return f?.version===1&&f.sampleRate===44100&&f.channels===1&&f.codec==='mp3'
+}
+function voDecode(b,name){ const a = audio(), OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
   const dec = (ctx, buf)=>new Promise((res, rej)=>{ try{ const p = ctx.decodeAudioData(buf, res, rej); if(p && p.catch) p.catch(rej); }catch(e){ rej(e); } });
+  if(voTeaching44(name)){
+    if(!OC||VO.dec44===false)return dec(a,b);
+    try{VO.dec44=VO.dec44||new OC(1,1,44100)}catch{VO.dec44=false;return dec(a,b)}
+    return dec(VO.dec44,b.slice(0)).catch(()=>dec(a,b))
+  }
   if(OC && VO.dec !== false){ try{ VO.dec = VO.dec || new OC(1, 1, 24000); }catch(e){ VO.dec = false; } }
   return VO.dec ? dec(VO.dec, b.slice(0)).catch(()=>{ VO.dec = false; return dec(a, b); }) : dec(a, b); }
 /* plane voices: at most three decoded at once, the least recently used goes first */
@@ -4446,7 +4458,7 @@ async function voCal(p){   // the lag, in decoded samples, of a bare slice again
   return VOS.calP; }
 /* the whole pack decoded as before ({pcm, ...}, voHold): the fallback, and Bulldog's song */
 function voPackFull(name){ VO.full = VO.full || {}; if(VO.full[name]) return VO.full[name];
-  return (VO.full[name] = fetch('vo/' + name + '.mp3').then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(voDecode).then(x=>{ x = voHold(x); x.mb = x.length*(x.pcm ? 2 : x.numberOfChannels*4)/1e6; return x; }).catch(()=>{ delete VO.full[name]; return null; })); }
+  return (VO.full[name] = fetch('vo/' + name + '.mp3').then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(buf=>voDecode(buf,name)).then(x=>{ x = voHold(x); x.mb = x.length*(x.pcm ? 2 : x.numberOfChannels*4)/1e6; return x; }).catch(()=>{ delete VO.full[name]; return null; })); }
 const voLineKey = (p, st, du)=>p.name + '|' + st + '|' + du;
 function voLineKeep(key, v, sec){ VOS.lines.set(key, {v, sec}); VOS.sec += sec;
   for(const [k, e] of VOS.lines){ if(VOS.sec <= VOS.max || VOS.lines.size <= 1) break; if(k === key) continue; VOS.lines.delete(k); VOS.sec -= e.sec; } }
@@ -4473,7 +4485,7 @@ async function voPrefetch(parts, opt){ try{ const a = audio(); if(!a) return; co
 function voPack(name){ const a = audio(); if(!a) return Promise.resolve(null);
   VO.used = VO.used || {}; VO.used[name] = performance.now();
   if(VO.packs[name]) return VO.packs[name];
-  VO.packs[name] = fetch('vo/' + name + '.mp3').then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(buf=>{ const p = VOS.on && !VO_WHOLE.test(name) ? voParse(buf, name) : null; return p || voDecode(buf).then(x=>{ x = voHold(x); x.mb = x.length*(x.pcm ? 2 : x.numberOfChannels*4)/1e6; x.name = name; return x; }); })
+  VO.packs[name] = fetch('vo/' + name + '.mp3').then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(buf=>{ const p = VOS.on && !voTeaching44(name) && !VO_WHOLE.test(name) ? voParse(buf, name) : null; return p || voDecode(buf,name).then(x=>{ x = voHold(x); x.mb = x.length*(x.pcm ? 2 : x.numberOfChannels*4)/1e6; x.name = name; return x; }); })
     .then(x=>{ (VO.mbs = VO.mbs || {})[name] = x.mb; (VO.got = VO.got || {})[name] = performance.now(); return x; }).catch(()=>{ delete VO.packs[name]; return null; });   // VO.got: when it was ready (tests: her packs before her hello)
   const pvs = r=>Object.keys(VO.packs).filter(n=>n.indexOf('-pv-') > 0 && /-r$/.test(n) === r).sort((x, y)=>(VO.used[x] || 0) - (VO.used[y] || 0)), pv = pvs(false), pr = pvs(true);
   while(pv.length > VO_PV_MAX) delete VO.packs[pv.shift()]; while(pr.length > VO_PVR_MAX) delete VO.packs[pr.shift()];
@@ -20964,7 +20976,7 @@ if(/[?&]debug\b/.test(location.search)) window.__hangar = {
   voSlices: on=>{ VOS.on = !!on; if(on){ VOS.cal = null; VOS.calP = null; } return VOS.on; },   // tests: slices off (the fallback) or on again
   voLineWav: async (name, st, du, full)=>{ const a = audio(), p = full ? await voPackFull(name) : await voPack(name), [b, off] = full ? voClip(a, p, st, du) : await voLine(a, p, st, du), d = b.getChannelData(0), n0 = Math.round(off*b.sampleRate), n = Math.round(du*b.sampleRate), o = new Int16Array(n); for(let i = 0; i < n; i++){ const v = Math.max(-1, Math.min(1, d[n0 + i] || 0)); o[i] = v*32767; } let s = ''; const u = new Uint8Array(o.buffer); for(let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return {sr: b.sampleRate, b64: btoa(s)}; },   // tests: a line's samples as it plays (for listening)
   voLineCheck: async (name, st, du)=>{ const a = audio(), p = await voPack(name), w = await voPackFull(name), [b, off] = await voLine(a, p, st, du), [b2, off2] = voClip(a, w, st, du), d = b.getChannelData(0), e = b2.getChannelData(0); let m = 0; for(let i = 0; i < Math.min(d.length, e.length); i++) m = Math.max(m, Math.abs(d[i] - e[i])); return {slice: !!p.slice, len: [d.length, e.length], off: [off, off2], maxDiff: m}; },
-  voClipCheck: async (name, st, du)=>{ const p = await voPackFull(name); if(st < 0) st += p.length/p.sampleRate; const r = await fetch('vo/' + name + '.mp3').then(x=>x.arrayBuffer()).then(voDecode), [b, off] = voClip(audio(), p, st, du), d = b.getChannelData(0), o = r.getChannelData(0), n0 = Math.round((st - off)*p.sampleRate); let m = 0, e = 0;   // tests: a line copied out of the 16-bit pack against the same samples of a fresh float decode
+  voClipCheck: async (name, st, du)=>{ const p = await voPackFull(name); if(st < 0) st += p.length/p.sampleRate; const r = await fetch('vo/' + name + '.mp3').then(x=>x.arrayBuffer()).then(buf=>voDecode(buf,name)), [b, off] = voClip(audio(), p, st, du), d = b.getChannelData(0), o = r.getChannelData(0), n0 = Math.round((st - off)*p.sampleRate); let m = 0, e = 0;   // tests: a line copied out of the 16-bit pack against the same samples of a fresh float decode
     for(let i = 0; i < d.length; i++){ const x = Math.abs(d[i] - (o[n0 + i] || 0)); if(x > m) m = x; e += (o[n0 + i] || 0)**2; } return {maxDiff: m, rms: Math.sqrt(e/d.length), held: !!p.pcm, len: d.length, off, mb: p.mb, floatMB: r.length*4/1e6, gain: p.gain}; },
   voGot: names=>Object.fromEntries(names.map(n=>[n, VO.packs[n] ? (VO.got && VO.got[n] ? 'ready' : 'asked') : 'no'])), voIdx: ()=>VO.idx ? 'ready' : VO.idxP ? 'asked' : 'no',   // tests: which packs are asked for or decoded and ready, and the line index
   cmSay: (who, kind)=>{ const K = who === 'blimp' ? BL_LINES[lang] : COLOUR[lang], line = cmPick(K[kind]); return sayCm(line, 1, kind, who); },   // tests: one of the blimp's or Barnaby's lines now (when nothing plays)

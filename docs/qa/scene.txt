@@ -1,0 +1,23 @@
+boot 8815 [ 'dromader', 26 ]
+{
+  glTimer: true,
+  antialias: true,
+  materialTextureMiB: 57.2,
+  shadowSize: 2048
+}
+{"mode":"full","wall":{"n":12,"median":16.6,"avg":68.3},"timer":null,"calls":91,"tris":183797,"geos":168,"texs":51,"progs":39}
+{"mode":"frozen","wall":{"n":12,"median":459,"avg":406.9},"timer":null,"calls":91,"tris":183797,"geos":168,"texs":51,"progs":39}
+{"mode":"smallShadow","wall":{"n":12,"median":418.6,"avg":450.1},"timer":null,"calls":91,"tris":183797,"geos":168,"texs":51,"progs":39}
+{"mode":"low","wall":{"n":12,"median":451.5,"avg":514.7},"timer":null,"calls":91,"tris":183797,"geos":168,"texs":51,"progs":39}
+{"mode":"noCourse","wall":{"n":12,"median":256.8,"avg":255.2},"timer":null,"calls":19,"tris":20039,"geos":168,"texs":51,"progs":39}
+{"mode":"noLife","wall":{"n":12,"median":79.7,"avg":120.9},"timer":null,"calls":65,"tris":79987,"geos":168,"texs":51,"progs":39}
+{"mode":"noTerrace","wall":{"n":12,"median":398.4,"avg":262.4},"timer":null,"calls":91,"tris":183797,"geos":168,"texs":51,"progs":39}
+{"mode":"plain","wall":{"n":12,"median":411.9,"avg":451.3},"timer":null,"calls":91,"tris":183797,"geos":168,"texs":51,"progs":42}
+{"mode":"plain","wall":{"n":12,"median":128.2,"avg":187.4},"timer":null,"calls":91,"tris":183797,"geos":168,"texs":51,"progs":42}
+{"mode":"noTerrace","wall":{"n":12,"median":65.4,"avg":70.9},"timer":null,"calls":91,"tris":183797,"geos":168,"texs":51,"progs":42}
+{"mode":"noLife","wall":{"n":12,"median":380.9,"avg":252.8},"timer":null,"calls":65,"tris":79987,"geos":168,"texs":51,"progs":42}
+{"mode":"noCourse","wall":{"n":12,"median":391.9,"avg":376.8},"timer":null,"calls":19,"tris":20039,"geos":168,"texs":51,"progs":42}
+{"mode":"low","wall":{"n":12,"median":84.1,"avg":190.1},"timer":null,"calls":91,"tris":183797,"geos":168,"texs":51,"progs":42}
+{"mode":"smallShadow","wall":{"n":12,"median":222.1,"avg":182.1},"timer":null,"calls":91,"tris":183797,"geos":168,"texs":51,"progs":42}
+{"mode":"frozen","wall":{"n":12,"median":420.8,"avg":405.8},"timer":null,"calls":91,"tris":183797,"geos":168,"texs":50,"progs":42}
+{"mode":"full","wall":{"n":12,"median":435.5,"avg":441.8},"timer":null,"calls":91,"tris":183797,"geos":168,"texs":51,"progs":42}

@@ -1,0 +1,13 @@
+boot 8206 [ 'dromader', 26 ]
+{
+  glTimer: true,
+  antialias: true,
+  materialTextureMiB: 57.2,
+  shadowSize: 2048
+}
+{"mode":"full","wall":{"n":10,"median":16.8,"avg":493.3},"timer":{"n":10,"median":500,"avg":489.1},"calls":110,"tris":206797,"geos":164,"texs":46,"progs":37}
+{"mode":"low","wall":{"n":10,"median":16.8,"avg":283.3},"timer":{"n":10,"median":278.5,"avg":277.9},"calls":110,"tris":206797,"geos":164,"texs":46,"progs":37}
+{"mode":"noLife","wall":{"n":10,"median":16.7,"avg":475},"timer":{"n":10,"median":464,"avg":469.9},"calls":85,"tris":102987,"geos":164,"texs":46,"progs":37}
+{"mode":"noLife","wall":{"n":10,"median":16.7,"avg":470},"timer":{"n":10,"median":453.9,"avg":465.2},"calls":85,"tris":102987,"geos":164,"texs":46,"progs":37}
+{"mode":"low","wall":{"n":10,"median":16.7,"avg":273.3},"timer":{"n":10,"median":268.3,"avg":268.6},"calls":110,"tris":206797,"geos":164,"texs":46,"progs":37}
+{"mode":"full","wall":{"n":10,"median":16.7,"avg":576.6},"timer":{"n":10,"median":553.3,"avg":570.6},"calls":110,"tris":206797,"geos":164,"texs":46,"progs":37}

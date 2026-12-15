@@ -1,0 +1,16 @@
+trial 0 before
+boot 7806 [ 'dromader', 26 ]
+switch 2873
+before {"load":5292,"n":50,"mean":466.9,"fps":2.14,"p50":422.6,"p95":935.6,"p99":2518.4,"max":2518.4,"js":1.35,"submit":4.83,"pr":1,"long":3,"gpu":true,"calls":65,"tris":199085,"geos":187,"texs":54,"progs":38,"heap":77405702,"shot":"launch","error":""}
+trial 1 preview
+boot 7129 [ 'dromader', 26 ]
+switch 4623
+preview {"load":5032,"n":50,"mean":385.36,"fps":2.59,"p50":380.2,"p95":888.9,"p99":2006.3,"max":2006.3,"js":21.46,"submit":26.56,"pr":0.6,"long":7,"gpu":true,"calls":76,"tris":164161,"geos":186,"texs":57,"progs":41,"heap":78223647,"shot":"launch","error":""}
+trial 2 preview
+boot 7538 [ 'dromader', 26 ]
+switch 4255
+preview {"load":5092,"n":50,"mean":519.83,"fps":1.92,"p50":403,"p95":1408.9,"p99":3711,"max":3711,"js":23.56,"submit":33.53,"pr":0.6,"long":6,"gpu":true,"calls":85,"tris":198437,"geos":218,"texs":60,"progs":42,"heap":78791732,"shot":"launch","error":""}
+trial 3 before
+boot 6846 [ 'dromader', 26 ]
+switch 4081
+before {"load":6994,"n":50,"mean":642.98,"fps":1.56,"p50":583.4,"p95":1577.2,"p99":2393,"max":2393,"js":1.67,"submit":35.63,"pr":1,"long":3,"gpu":true,"calls":87,"tris":275937,"geos":209,"texs":55,"progs":40,"heap":78282514,"shot":"launch","error":""}

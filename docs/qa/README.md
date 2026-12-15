@@ -2,6 +2,8 @@
 
 Captured in headless Chromium with SwiftShader. These are renders of the game with the original game assets, including procedural geometry. No composited reference images. Review the private build in the owner's account. The public GitHub Pages build is unchanged.
 
+Read the [whole-build comparison and fixed-camera measurements](PERFORMANCE.md) first for timings and regressions. The earlier mode experiments below predate the spectator changes.
+
 ## Pictures
 
 - [Matched Red Arrow finishes](comparison.jpg) shows the same camera and environment for each row. Both columns have the corrected seats and new hangar. Original restores clear glass to show the interior. Enhanced uses an opaque blue canopy, clearcoat, wheel rims and ground shading. The older individual JPEGs in this directory predate the fleet pass.
@@ -15,7 +17,7 @@ Captured in headless Chromium with SwiftShader. These are renders of the game wi
 | --- | --- |
 | Static | Passed. 27 pre-existing English UI keys have no Spanish counterpart. Both languages' pack files remain in place. |
 | Chromium smoke | 12 passed. Boot, memory baseline, three switches, ruler steps, studio, Sky City, two completed classic races, memory threshold, Letter Race, narration cleanup, Next and Back cancellation. |
-| Memory | 76 geometries and 37 textures initially. After first race 221 and 57. After second 224 and 57. This short check allows cache growth. |
+| Memory | 76 geometries and 37 textures initially. After first race 206 and 57. After second 232 and 58. The second trip grew by 26 geometries and one texture. This passed the threshold but two trips cannot rule out a leak. |
 | Race setup | Red Arrow stayed first and out of the guest set across Random, Surprise Me, Random, closing and reopening. Eight unique racers. Explicit deselection remains possible. |
 | Course routing | 11 starts. Each added a spectator mesh. Sky City pointer drag left flight control null and no hint visible. |
 | Win show | The cargo-door test hook returned false on the Hawk. The solo button is the correct entry point. Verified the active maneuver was Hawk with no error banner. |
@@ -23,6 +25,8 @@ Captured in headless Chromium with SwiftShader. These are renders of the game wi
 | Dashboard | Synthetic migration, export, two schema versions, repeated import, corrupt file rejection, malformed queue warning and unchanged legacy raw data passed. Physical storage exhaustion, native sharing and real data remain unverified. |
 | Audio | [Results](teaching.txt) cover generated strings, pack bounds and sample decoding. 18 comparisons across six packs, each sampled at beginning, middle and end. Slice differences remained below the test tolerance of 0.01 in normalized amplitude. No new voice generated. Listen to phoneme clarity and boundaries separately. |
 | Mobile meter | Optional ?meter startup and reset with a quality change passed at 390 by 844. This was a separate check after the smoke pass. |
+| Preferences | Verified custom paint, quality switch, face and opaque canopy, reload, Capitals Only and adult level overrides. |
+| Teaching format | Tagged 44.1 kHz mono test audio at 64 and 96 kbps retained the source rate and boundaries. These are test tones. The production library is unchanged. |
 
 ## Performance
 

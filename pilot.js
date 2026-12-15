@@ -3,7 +3,7 @@ window.installPilot=({$,audio,stop,say,chime,log,shuffle,reduce})=>{
   const picture={cat:'🐈',dog:'🐕',pig:'🐖',sun:'☀️',bus:'🚌',bug:'🐞',jet:'✈️',fox:'🦊',bed:'🛏️',box:'📦',cup:'🥤',map:'🗺️',hat:'🎩',bat:'🦇',cap:'🧢',pen:'🖊️',pin:'📌',pan:'🍳',pot:'🍲',log:'🪵',bag:'👜',fan:'🪭',nut:'🥜'};
   const words=Object.keys(picture).filter(w=>!['box','fox'].includes(w));
   const chains=['cat hat','hat bat','cat cap','cap cup','cap map','pin pen','pig pin','pen pan','pan fan','pan pin','bag bug','bag bat','bus bug','dog log','bed red','pot hot'];
-  const contrasts=['cat cap','pin pen','dog log','pan fan','bag bug','bus bug'];
+  const contrasts=['cat hat','pin pen','dog log','pan fan','bag bug','bus bug'];
   const colors={red:'#da3326',blue:'#106ac9',green:'#0e835f',yellow:'#c99800'};
   const dlg=$('pilot'),title=$('pilotTask'),label=$('pilotWord'),box=$('pilotOptions'),hint=$('pilotHint'),hear=$('pilotHear'),skip=$('pilotSkip'),plane=$('pilotPlane');
   const L=FlightLog;
@@ -70,7 +70,10 @@ window.installPilot=({$,audio,stop,say,chime,log,shuffle,reduce})=>{
     const q=current={...plan(),id,pos:0,miss:0,start:performance.now(),help:false,replay:0};
     const {kind,word,slots,options,read,listen,build,sentence,silent}=q;
     const spoken=sentence?['the','jet','is',word]:[word];
-    const play=()=>{if(!silent)say(spoken,{L:'en',force:true,plain:spoken,rate:1})};
+    // A few legacy standalone takes include a lead-in. Favor reviewed teacher
+    // takes and the same speaker on both sides of listening contrasts.
+    const teacher=sentence||listen||['cat','hat','map','cup','pin','pot','hot','dog','log','fan','jet','bed'].includes(word);
+    const play=()=>{if(!silent)say(spoken,{L:'en',force:true,plain:spoken,rate:1,her:teacher,qpref:/-wl-q$/})};
     const draw=()=>{
       if(sentence){label.style.fontSize='24px';label.textContent='The jet is '+word+'.'}
       else if(listen)label.textContent=silent?picture[word]:'👂';

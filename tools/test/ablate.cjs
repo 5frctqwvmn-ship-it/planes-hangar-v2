@@ -14,7 +14,7 @@ const {open}=require('./probe.cjs');
    s.traverse(o=>{if(o.material)for(const m of [].concat(o.material))for(const x of Object.values(m))if(x?.isTexture)assets.add(x)});
    let bytes=0;for(const t of assets){const a=t.image;if(a?.width&&a?.height)bytes+=a.width*a.height*4*(t.generateMipmaps?4/3:1)}
    const unlit=new THREE.MeshBasicMaterial({color:0xcccccc});
-   window.study=async(mode,n)=>{
+   window.study=async(mode,n,drain)=>{
      const base=mode.split('/')[0];
      s.overrideMaterial=base==='plain'?unlit:null;
      k.group.visible=base!=='noCourse';
@@ -36,13 +36,23 @@ const {open}=require('./probe.cjs');
          gl.deleteQuery(q)
        }
      }
+     // A software driver can queue a whole short trial before returning a
+     // single timer query. Optionally drain at the boundaries, never read pixels.
+     const settle=async()=>{
+       if(!drain||!gl.fenceSync)return;
+       const sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
+       const deadline=performance.now()+15000;
+       while(gl.clientWaitSync(sync,0,0)===gl.TIMEOUT_EXPIRED&&performance.now()<deadline)await frame();
+       gl.deleteSync(sync);harvest()
+     };
      for(let i=-4;i<n;i++){
+       if(!i)await settle();
        await frame();harvest();if(i>=0)times.push(performance.now());
        if(ext&&i>=0){const q=gl.createQuery();gl.beginQuery(ext.TIME_ELAPSED_EXT,q);pending.push(q)}
        r.render(s,c);
        if(ext&&i>=0)gl.endQuery(ext.TIME_ELAPSED_EXT);
      }
-     await frame();times.push(performance.now());
+     await settle();await frame();times.push(performance.now());
      for(let i=0;i<6&&pending.length;i++){harvest();if(pending.length)await frame()}
      pending.forEach(q=>gl.deleteQuery(q));
      const summary=a=>{if(!a.length)return null;a.sort((a,b)=>a-b);return {n:a.length,median:+a[Math.floor(a.length/2)].toFixed(1),avg:+(a.reduce((a,b)=>a+b,0)/a.length).toFixed(1)}};
@@ -51,7 +61,7 @@ const {open}=require('./probe.cjs');
    return {glTimer:!!ext,antialias:gl.getContextAttributes().antialias,materialTextureMiB:+(bytes/1048576).toFixed(1),shadowSize:sun.shadow.mapSize.x}
  }));
  const modes=['full','frozen','smallShadow','low','noCourse','noLife','noTerrace','plain'];
- const order=process.env.NOAA?['full','low']:modes;
- for(const m of [...order,...[...order].reverse()])console.log(JSON.stringify(await p.evaluate(([m,n])=>study(m,n),[m,Number(process.env.N||16)])));
+ const order=process.env.DRAIN?['full','low','noLife']:process.env.NOAA?['full','low']:modes;
+ for(const m of [...order,...[...order].reverse()])console.log(JSON.stringify(await p.evaluate(args=>study(...args),[m,Number(process.env.N||16),!!process.env.DRAIN])));
  await browser.close()
 })().catch(e=>{console.error(e);process.exit(1)})

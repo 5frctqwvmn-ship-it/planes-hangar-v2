@@ -1,0 +1,11 @@
+boot 5973 [ 'dromader', 26 ]
+{
+  glTimer: true,
+  antialias: false,
+  materialTextureMiB: 57.2,
+  shadowSize: 2048
+}
+{"mode":"full","wall":{"n":12,"median":18,"avg":104.4},"timer":null,"calls":91,"tris":216403,"geos":139,"texs":44,"progs":36}
+{"mode":"low","wall":{"n":12,"median":302.9,"avg":312.3},"timer":null,"calls":91,"tris":216403,"geos":139,"texs":44,"progs":36}
+{"mode":"low","wall":{"n":12,"median":173.1,"avg":164.6},"timer":null,"calls":91,"tris":216403,"geos":139,"texs":44,"progs":36}
+{"mode":"full","wall":{"n":12,"median":155,"avg":170.6},"timer":null,"calls":91,"tris":216403,"geos":139,"texs":44,"progs":36}

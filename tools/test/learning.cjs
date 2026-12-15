@@ -14,9 +14,10 @@ const {open}=require('./probe.cjs'),assert=require('node:assert/strict'),fs=requ
    },[ok,double]);
    await p.waitForTimeout(190)
  };
- await start('Ending');
+ await p.evaluate(()=>FlightLog.set('sound','d'));await start('Ending');await p.evaluate(()=>FlightLog.set('sound',''));
  await p.waitForTimeout(1300);await p.screenshot({path:'/tmp/pilot.png'});
- console.log('audio',JSON.stringify(await p.evaluate(()=>__hangar.voiceLog().slice(-1))).slice(0,200));
+ await p.waitForFunction(()=>__hangar.voiceLog().some(v=>v.u.includes('bed')&&v.packs?.includes('en-words-q')),{},{timeout:15000});
+ console.log('PASS selected ending D, scheduled recorded teacher take');
  await pick(false,true);await pick(false);await click('pilotHear');await pick(true,true);
  await p.waitForFunction(()=>pilotTest()?.kind==='Ending');await click('pilotSkip');
  for(let i=0;i<3;i++){await pick(true);await p.waitForTimeout(1900)}

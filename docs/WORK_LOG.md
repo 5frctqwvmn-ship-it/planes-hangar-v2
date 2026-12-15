@@ -175,3 +175,18 @@ index.html and project state: five-card Word Pilot with recorded prompts, replay
 
 - Added docs/qa/README.md and capture sheets. Added tools/test/ablate.cjs for isolated draw checks, with results still pending. The owner-only full-asset release including the optional meter returned success. The site bundles the five matching vendor scripts, which the repository ordinarily pulls from CDNs. It uses a different origin from production. No automatic cross-origin transfer of saved settings, aircraft designs or learning records.
 - Rechecked local static validation and the meter toggle. Confirm the previous-branch comparison and timer queries separately. Keep the integration branch isolated until owner review.
+
+## 2026-12-15 20:05 UTC | Full-build timings and customization
+
+- tools/test/ablate.cjs now waits for completion at diagnostic batch boundaries when DRAIN=1. Added tools/test/preferences.cjs and recorded docs/qa/{compare,scene,aa,timers}.txt and PERFORMANCE.md. The earlier timer window returned null results. Timed fixed scenes on SwiftShader favored lower internal resolution over removing scenery. Real launch mean fell 18.4% with reduced sharpness. Worst frame rose to 3.71 seconds. The earlier estimate of an order-of-magnitude gain remains unverified.
+- Retrieved remote 29b013c and verified the tree against the tested integration. A synthetic color, face, finish toggles, saved quality and livery survived a reload. Saved caps and grown-up overrides passed. Next reproduce long tasks on device and test sustained memory pressure.
+
+## 2026-12-15 20:09 UTC | Listening and teaching format
+
+- Spot listening found leading sounds and weak consonants in some legacy recordings. Updated pilot.js to prefer selected existing teacher takes and keep the same voice on contrasts. Updated tools/test/learning.cjs to verify a preferred letter and actual scheduled teacher pack. The five-card and local data suite passed again.
+- Added optional per-pack metadata handling in index.html and tools/test/teaching-format.cjs. A controlled 44.1 kHz MP3 previously decoded at 24 kHz. At 64 and 96 kbps tagged mono inputs now return 11,027 rather than 6,002 samples for 250 ms plus two guard samples. Both had a nonzero test signal with silent lead and tail. This is a synthetic decoder test. No new teaching recording, charge or bulk synthesis. Current packs and manifests are unchanged. Rechecked all generated English prompt groups and 18 slice comparisons. Static passed with the existing translation warning. Retest on iOS before introducing new packs.
+
+## 2026-12-15 20:13 UTC | Final preview checks
+
+- Updated docs/qa/README.md with the separate branch comparison, preference and audio checks and latest resource counts. The final private release including the optional decoder reported success. The deployed page requires owner sign-in. Interactive checks ran locally in Chromium.
+- After the decoder changes npm run test:smoke passed all 12 checks in 223 seconds. The second round trip added 26 geometries and one texture, within threshold. Short runs cannot establish sustained memory stability. Next check the preview on iPhone, especially the slower aircraft switch, long launch frames, battery and crowd views, before considering production.
