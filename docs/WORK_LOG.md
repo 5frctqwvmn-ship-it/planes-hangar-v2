@@ -131,6 +131,8 @@
 - **Risks:** None.
 - **Next step:** Confirm GitHub Pages deployment at `https://5frctqwvmn-ship-it.github.io/planes-hangar-v2/`.
 
+## 2026-12-15 06:00 UTC | Recover local history
+Add progress.html and update file map. Read only hangar-pgq, summarize first answers and export JSON. Static passed; HTTP Chromium synthetic retry excluded and two events downloaded. Shared origin may mix versions. Next: verify on iPhone before personalization.
 
 
 

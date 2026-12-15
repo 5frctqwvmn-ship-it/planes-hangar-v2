@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning progress | Planes Hangar</title>
+<style>
+body{background:#eef5f5;color:#163345;font:16px/1.5 system-ui;margin:24px auto;padding:0 18px;max-width:620px}
+header{font-weight:800;letter-spacing:2px;color:#096861;font-size:12px}h1{line-height:1.1}
+section{background:white;padding:18px;border-radius:18px;margin:16px 0}
+button,a{display:inline-block;background:#08665f;color:white;border:none;padding:14px;border-radius:14px;font:bold 16px system-ui;margin:4px;text-decoration:none}
+button:disabled{opacity:.5}meter{width:100%;height:18px}p{margin:10px 0}small{color:#476274}
+</style>
+<header>PLANES HANGAR / GROWN-UPS</header><h1>Learning progress</h1>
+<p id="status"></p><button id="download" disabled>Export Progress</button><button hidden id="share">Share file</button>
+<p><small>Only records from this browser. V1 and V2 can share storage on this site. Export includes learning events and timestamps. Keep the file private.</small></p>
+<section><b>First answers</b><p>Retries, skips and counting taps are excluded. Correct answers may have included hints.</p><div id="scores"></div></section>
+<section><b>Practice history</b><div id="counts"></div></section>
+<a href="./">Back to hangar</a>
+<script>
+const el=id=>document.getElementById(id);
+function line(id,text){const p=document.createElement('p');p.textContent=text;el(id).append(p);return p}
+try{
+ const sessions=JSON.parse(localStorage.getItem('hangar-pgq')??'[]');
+ if(!Array.isArray(sessions)||sessions.some(s=>!Array.isArray(s?.ev)))throw Error();
+ const groups=new Map(),counts=new Map();
+ for(const s of sessions)for(const e of s.ev){
+   if(!e?.g)continue;
+   counts.set(e.g,(counts.get(e.g)||0)+1);
+   if(e.try!==1||typeof e.ok!=='boolean'||e.skip||!['letter','num','pair','reading'].includes(e.g))continue;
+   const key=e.g==='letter'?({first:'Beginning sounds',end:'Ending sounds',mid:'Middle sounds',dig:'Letter pairs'}[e.kind]||'Letters'):e.g==='num'?'Numbers / '+e.lvl:e.kind||e.g;
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push(e);
+ }
+ el('status').textContent=sessions.length?sessions.length+' saved sessions · '+sessions.reduce((n,s)=>n+s.ev.length,0)+' events':'No sessions found. Open this page in the same Chrome profile used to play. Do not clear site data.';
+ if(!groups.size)line('scores','No scored first answers available.');
+ for(const [key,rows] of groups){
+   const n=rows.filter(e=>e.ok).length;
+   line('scores',key+' · '+n+'/'+rows.length+' correct');
+   const m=document.createElement('meter');m.max=rows.length;m.value=n;m.setAttribute('aria-label',key);el('scores').append(m);
+   if(key==='Beginning sounds'&&rows.length>=20&&n/rows.length>=.9)line('scores','Try a few ending sounds and missing letters next. Check again without picture labels.');
+ }
+ for(const [k,n] of counts)line('counts',k+' · '+n+' events');
+ if(sessions.length){
+   const f=new File([JSON.stringify({version:1,sessions})],'hangar-progress.json',{type:'application/json'});
+   el('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
+   el('download').disabled=false;
+   if(navigator.canShare?.({files:[f]})){el('share').hidden=false;el('share').onclick=()=>navigator.share({files:[f]}).catch(()=>{})}
+ }
+}catch{el('status').textContent='Could not read progress. No data was changed. Check browser storage permissions.'}
+</script></html>

@@ -1,5 +1,7 @@
 # File Map
 
+- progress.html: standalone local session viewer/export; no uploads, no game initialization. V1/V2 can share the same origin.
+
 - `index.html` — Main game HTML/CSS/JS.
 - `models/` — Aircraft `.json` meshes, textures (`-t*.jpg/.png`), `-city.json` LODs, and `field/*.webp` icons.
 - `env/` — Course terrain, sky, prop meshes/textures, and flag manifests.
