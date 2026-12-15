@@ -12,7 +12,7 @@ async function open(width=405,height=720){
  });
  let html=fs.readFileSync(process.env.SOURCE||'index.html','utf8');
  html=html.replace('function frame(now){',`
- window.probe={restartQuality:raceQualityStart,models:MODELS.map(m=>m.id),course:()=>COURSES.map(c=>c.id),endRace,raceBegin,get cam(){return cam},frameStep,frames:[],long:[],run:false,view:()=>({SC,crRender,scStatics,rScene,rSun,sun,cur,scene,camera,rCourse,rCourses,renderer})};
+ window.probe={restartQuality:raceQualityStart,models:MODELS.map(m=>m.id),course:()=>COURSES.map(c=>c.id),endRace,raceBegin,get cam(){return cam},frameStep,frames:[],long:[],run:false,view:()=>({buildCourse,useCourse,raceEnvFrame,rCam,SC,crRender,scStatics,rScene,rSun,sun,cur,scene,camera,rCourse,rCourses,renderer})};
  if(${!!process.env.STARTUP}){
    probe.watchOpening=()=>{
      const events=probe.opening=[],start=performance.now(),record=name=>events.push({

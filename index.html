@@ -1337,7 +1337,7 @@ G({id:'p51d', retract:{main:'in',tail:'fwd'}, glb:'models/p51d.json', faceEyes:'
     S('prop',P('Two propellers','Dos hélices','contra',2),'^(propBlade|spinner)',{en:['Last parts: two propellers','Like Precious Metal, the front and back propellers spin in opposite directions.'],es:['Últimas piezas: dos hélices','Como en Precious Metal, la hélice de adelante y la de atrás giran al revés.']})
   ]});
 
-G({id:'dh88', retract:{main:'back'}, glb:'models/dh88.json', twin:true, faceEyes:'shield', shieldK:{size:1.25}, name:'de Havilland DH.88 Comet', short:'Comet', character:'Bulldog',
+G({id:'dh88', retract:{main:'back'}, glb:'models/dh88.json', twin:true, faceEyes:'shield', shieldK:{size:1.65,fwd:.45}, name:'de Havilland DH.88 Comet', short:'Comet', character:'Bulldog',
   credit:'DH.88 Comet by Emmanuel Baranger',
   note:{en:'Shown in red as G-ACSS "Grosvenor House," the Comet that won the 1934 England to Australia air race.',
         es:'Se muestra en rojo como G-ACSS "Grosvenor House", el Comet que ganó la carrera aérea de Inglaterra a Australia de 1934.'},
@@ -1466,7 +1466,7 @@ G({id:'cap10', glb:'models/cap10.json', faceEyes:'shield', shieldK:{size:1.35, f
 
 /* Lil' Dipper's part in Fire & Rescue: the Grumman HU-16 Albatross, a big amphibian with two radial engines on a high
    wing, a boat hull and floats under the wings (FlightGear model by Detlef Faber, GPL). Scoops and drops water on the tour. */
-G({id:'albatross', fem:true, glb:'models/albatross.json', twin:true, film:'fr', name:'Grumman HU-16 Albatross', short:'Albatross', character:"Lil' Dipper",
+G({id:'albatross', faceEyes:'shield', shieldK:{size:1.32,fwd:.38}, fem:true, glb:'models/albatross.json', twin:true, film:'fr', name:'Grumman HU-16 Albatross', short:'Albatross', character:"Lil' Dipper",
   credit:'HU-16 Albatross by Detlef Faber',
   note:{en:'The Albatross is a big plane that lands on water or runways. It flew rescue missions to help people at sea.',
         es:'El Albatross es un avión grande que aterriza en agua o en pista. Hacía misiones de rescate en el mar.'},
@@ -1485,7 +1485,7 @@ G({id:'albatross', fem:true, glb:'models/albatross.json', twin:true, film:'fr', 
 /* Blade Ranger's part in Fire & Rescue: the AgustaWestland AW139 rescue helicopter (FlightGear model by Heiko Schulz and
    others, GPL). The main and tail rotors are separate FlightGear sub-models, placed by tools/models/convert_all.py (fg()),
    and spin on their own axes here (heli: true, groups 'rotor' and 'tailrotor'). */
-G({id:'aw139', glb:'models/aw139.json', heli:true, film:'fr', name:'AgustaWestland AW139', short:'AW139', character:'Blade Ranger',
+G({id:'aw139', faceEyes:'shield', shieldK:{size:1.32,fwd:.38}, glb:'models/aw139.json', heli:true, film:'fr', name:'AgustaWestland AW139', short:'AW139', character:'Blade Ranger',
   credit:'AW139 by Heiko Schulz and others',
   note:{en:'The AW139 is a big helicopter with 2 engines. It rescues people and helps with fires.',
         es:'El AW139 es un helicóptero grande con 2 motores. Rescata personas y ayuda con los incendios.'},
@@ -1538,7 +1538,7 @@ G({id:'c119', build:'boxcar', twin:true, faceEyes:'shield', shieldK:{size:1.3, f
    say so instead of naming a film). Both are built in code (buildBeluga, buildShuttle). bkLocal: a name or short name that
    differs in Spanish (the shown and spoken fields are single strings for every other aircraft). */
 const bkLocal = (d, f)=>Object.keys(f).forEach(k=>Object.defineProperty(d, k, {get: ()=>f[k][lang === 'es' ? 1 : 0], enumerable: true, configurable: true}));
-G({id:'beluga', build:'beluga', fem:true, jet:true, film:'own', retract:{main:'in', nose:'fwd'}, name:'Baby Beluga', short:'Baby Beluga', character:'Baby Beluga',
+G({id:'beluga', faceEyes:'shield', shieldK:{size:1.4}, build:'beluga', fem:true, jet:true, film:'own', retract:{main:'in', nose:'fwd'}, name:'Baby Beluga', short:'Baby Beluga', character:'Baby Beluga',
   credit:'Baby Beluga built in code for this game',
   note:{en:'Baby Beluga is a Beluga XL, a giant cargo jet shaped like a smiling whale. The real ones carry big airplane parts, like whole wings, from one airplane factory to another. Her paint is like a toy Beluga XL: white, with big grey XL letters and a blue tail with stripes.',
         es:'Bebé Beluga es un Beluga XL, un jet de carga gigante con forma de ballena sonriente. Los de verdad llevan piezas grandes de avión, como alas enteras, de una fábrica de aviones a otra. Su pintura es como la de un Beluga XL de juguete: blanca, con letras XL grises grandes y la cola azul con rayas.'},
@@ -1561,7 +1561,7 @@ bkLocal(MODELS[MODELS.length - 1], {name:['Baby Beluga', 'Bebé Beluga'], short:
    lines (build_talk.py checks); a rename re-records only the announcer, blimp and race name lines. hinge: the nose's hinge, ft from its tip; droop: radians down on the ground. */
 const CONCORDE = {name: 'Concorde', hinge: 33, droop: .3, first: {en: 'March 2, 1969', es: '2 de marzo de 1969'}};   // the character's name in one place (the owner may rename it); droop: the nose's angle down on the ground, radians
 const SHUTTLE = {name:'Endeavour', first:{en:'May 1992', es:'mayo de 1992'}};
-G({id:'shuttle', build:'shuttle', jet:true, glowEach:true, film:'own', retract:{main:'fwd', nose:'fwd'}, short:'Shuttle', character:SHUTTLE.name,
+G({id:'shuttle', faceEyes:'shield', shieldK:{size:1.32,fwd:.38}, build:'shuttle', jet:true, glowEach:true, film:'own', retract:{main:'fwd', nose:'fwd'}, short:'Shuttle', character:SHUTTLE.name,
   credit:'Space Shuttle orbiter built in code for this game',
   note:{en:`The Space Shuttle flew astronauts to space from 1981 to 2011 and came home to land on a runway like a glider. ${SHUTTLE.name} looks like the orbiters of the 1990s. The real ${SHUTTLE.name} first flew in ${SHUTTLE.first.en}.`,
         es:`El transbordador espacial llevó astronautas al espacio de 1981 a 2011 y volvía a aterrizar en una pista, planeando. ${SHUTTLE.name} se ve como los orbitadores de los años noventa. El ${SHUTTLE.name} de verdad voló por primera vez en ${SHUTTLE.first.es}.`},
@@ -1599,7 +1599,7 @@ bkLocal(MODELS[MODELS.length - 1], {name:['Homemade Block Plane', 'Avión de Blo
 /* The Concorde (owner, 2026-10-23): the supersonic airliner built by France and Britain, built in code (buildConcorde, which says how). A character made for this game
    (film:'own', named CONCORDE.name), not from the Planes films. Default paint: white with a grey stripe, no airline, logo or lettering. droop: its long nose is
    lowered on the ground and for landing and raised in the air (the pivot is made in prepareGLB, driven by setGearFor). */
-G({id:'concorde', build:'concorde', jet:true, glowEach:true, droop:true, fem:true, film:'own', retract:{main:'in', nose:'fwd'}, name:'Aerospatiale/BAC Concorde', short:'Concorde', character:CONCORDE.name,
+G({id:'concorde', faceEyes:'shield', shieldK:{size:2.4,fwd:.58,up:.48}, build:'concorde', jet:true, glowEach:true, droop:true, fem:true, film:'own', retract:{main:'in', nose:'fwd'}, name:'Aerospatiale/BAC Concorde', short:'Concorde', character:CONCORDE.name,
   credit:'Concorde built in code for this game',
   note:{en:`The Concorde was a supersonic airliner built by France and Britain. It flew passengers from 1976 to 2003, at about twice the speed of sound, high up at around 60,000 feet. Its long pointed nose droops down for take-off and landing so the pilots can see the runway. She has the classic Concorde shape: a slim body, a pointy delta wing, and four engines in two pods.`,
         es:`El Concorde fue un avión de pasajeros supersónico construido por Francia y Gran Bretaña. Voló de 1976 a 2003, al doble de la velocidad del sonido, muy alto, a unos 60,000 pies. Su nariz larga y puntiaguda se baja para despegar y aterrizar, para que los pilotos vean la pista. Tiene la forma clásica del Concorde: cuerpo delgado, ala delta puntiaguda y cuatro motores en dos cápsulas.`},
@@ -3098,6 +3098,7 @@ function buildOsprey(T, lod){
   const B0 = K.curve([0, 1, 3, 6, 9, 12, 33, 38, 43, 48, 52, 55, 55.8], [6.7, 5.7, 4.5, 3.5, 3.0, 2.8, 2.8, 3.6, 5.4, 7.6, 8.9, 9.7, 10.2]);
   const W0 = K.curve([0, 1, 3, 6, 10, 14, 34, 42, 48, 52, 55, 55.8], [.02, 1.1, 2.1, 3.0, 3.6, 3.85, 3.85, 3.4, 2.4, 1.5, .7, .05]);
   const FS = x=>{ const t = T0(x), b = B0(x), y = (t + b)/2; return [y, Math.max(.01, W0(x)), Math.max(.01, t - y), Math.max(.01, y - b), 2.2 + 1.4*sm(x/10), 2.2 + 1.6*sm(x/10)]; };
+  tint.userData.windshield=true;
   const win = [[2.6, 8.2, -1.1, 1.1], [5.4, 9.4, 1.22, 1.85], [5.4, 9.4, -1.85, -1.22]];   // the windscreen, the side windows [x0, x1, a0, a1]
   put(body, loft(FS, 0, 55.8, n(80, 12), -PI, PI, n(52, 10), {holes: D ? win : null}), grey);
   win.forEach(w=>put(cab, loft(FS, w[0], w[1], n(10, 2), w[2], w[3], n(10, 2), {grow: D ? -.04 : .04}), tint));   // 2026-11-02 (owner: his windscreen was see-through): an opaque dark tinted canopy, painted, so the nose is solid and his eyes sit on it (not the clear game glass)
@@ -3284,6 +3285,7 @@ function buildBV141(T, lod){
   const gW = K.curve([G0, 6, 14, 17.5, 21, G1], [2.2, 2.3, 2.3, 1.95, 1.25, .3]), gY = K.curve([G0, 14, 21, G1], [6.8, 6.8, 7.0, 7.15]);
   const fN = x=>nose(x - G0, 3.4, 2.3)*nose(G1 + .05 - x, .9, 2.2);
   const GS = x=>{ const f = fN(x), y = gY(x); return [y, Math.max(.01, gW(x)*f), Math.max(.01, (gT(x) - y)*f), Math.max(.01, (y - gB(x))*f), 2.4, 2.9]; };
+  BV.crewSection = GS;
   const aG = x=>H.angAt(GS(x), 5.55, false);
   const win = [[G0 + .45, 7.6, -1.55, 1.55], [7.6, 12.6, -1.2, 1.2], [16.6, 23.0, -1.5, 1.5]];   // the nose's windows (above its middle: the smile's chin stays skin), the canopy, the tail cone's [x0, x1, a0, a1]
   put(body, loft(GS, G0, G1, n(84, 10), x=>-aG(x), L > 1 ? x=>2*PI - aG(x) : aG, n(60, 10), {zc: ZG, ease: 1, holes: D ? win : null}), main);
@@ -3358,6 +3360,28 @@ function hawkSection(x){
 }
 // Wrap the animated eye texture over the windshield. The usual spherical
 // eye dome cuts through the middle of this narrow, sloping pane.
+// Fit a single animated windshield to the forward cross sections. Both noses
+// are convex here. Work in the builder's feet, then bake exactly like the hull.
+// In particular the cargo door is never part of Beluga's projection surface.
+function crewWindshield(id,mat,scale){
+  const pod=id==='bv141', section=pod?BV.crewSection:BK_SHOW.beluga.LS;
+  const g=new T.PlaneGeometry(1,1,24,12), p=g.attributes.position;
+  const k=Math.max(.5,Math.min(1.06,scale)), lift=pod?.15:.41;
+  for(let i=0;i<p.count;i++){
+    const u=2*p.getX(i)*k, v=2*p.getY(i)*k;
+    const z=-u*(pod?1.99:7.55), y=pod?7.62+.98*v-.26*u*u:20.35+3.12*v-2.1*u*u;
+    let a=pod?2.2:0, b=pod?5.9:24;
+    for(let j=0;j<13;j++){
+      const mid=(a+b)*.5, q=section(mid), up=y>=q[0], e=q[up?4:5];
+      if(Math.pow(Math.abs(z)/q[1],e)+Math.pow(Math.abs(y-q[0])/q[up?2:3],e)>1)a=mid;
+      else b=mid;
+    }
+    p.setXYZ(i,(pod?BV.C:100)-b+lift,y,z+(pod?BV.zg:0));
+  }
+  g.scale(.3048,.3048,.3048);g.computeVertexNormals();
+  const m=new T.Mesh(g,mat);m.receiveShadow=true;m.userData.decal=true;m.name='crew-windshield';
+  return m;
+}
 function hawkWindshield(mat,scale){
   const K=bkKit(T,x=>HK.C-x);
   const size=Math.max(.5,Math.min(1.22,scale));
@@ -3723,6 +3747,7 @@ function prepareGLB(def, gltf,hangarCopy=false){
       c.envMapIntensity = def.metal ? 1.1 : .7;
       if(glassy){ c.color.set(GLASS.color); c.opacity = GLASS.opacity; c.roughness = GLASS.roughness; c.metalness = GLASS.metalness; c.envMapIntensity = GLASS.env; c.map = null; c.side = T.DoubleSide; }
       if(canopy){
+        c.userData.windshield=true;
         c.color.setHex(0x112c44);
         if(mt.userData.hawkRole==='canopy')c.color.convertSRGBToLinear();
         c.roughness=.16;c.metalness=.32;c.envMapIntensity=.7;
@@ -3978,7 +4003,10 @@ function goTo(n, instant){
   tiltDelay = step === cur.gearStep ? now + 1100 : 0;
   if(instant) pivot.rotation.z = tiltGoal;
   const ty = s.flight ? null : s.parts[ids[0]].type, cv = s.flight ? cur.def.homeCam || [.8,.2,1.0] : CAMS[ty === 'prop' && cur.def.pusher ? 'pusher' : ty] || CAMS.body;   // (a pusher's propeller: seen from behind)   // (def.homeCam: a plane's own finished view [az, el, k]; Angel, 2026-11-01: lower and a little closer, so no roof tie crosses in front of him)
-  camGoal.pref = cv[0]; camGoal.el = cv[1]; camGoal.k = Math.max(.9, Math.min(1.1, cv[2])); camGoal.az = bestView(cv[0], cv[1], camGoal.k);
+  // A taildragger rests nose-high. Set the opening view above the long
+  // cowling without changing its gear pose, a saved face, or manual orbit.
+  const homeEl=s.flight&&!cur.def.homeCam&&cur.tilt>.07?Math.min(.42,cur.tilt+.17):cv[1];
+  camGoal.pref = cv[0]; camGoal.el = homeEl; camGoal.k = Math.max(.9, Math.min(1.1, cv[2])); camGoal.az = bestView(cv[0], homeEl, camGoal.k);
   if(instant){ cam.az = camGoal.az; cam.el = camGoal.el; cam.dist = fitDist(cam.az, cam.el)*camGoal.k; }
   userDriven = false; propSpeed = 0;
   render();
@@ -6056,7 +6084,7 @@ function computeExtras(def, wrap, groups, bb){
       Object.entries(groups).forEach(([gid, g])=>g.traverse(o=>{ if(!o.isMesh || o.userData.decal) return; const mt = Array.isArray(o.material) ? o.material[0] : o.material;
         // An opaque finish still has a windshield. Use the actual glass tag,
         // independent of the current opacity and assembly fade.
-        if(mt?.userData && (mt.userData.hawkRole==='canopy'||(mt.userData.baseTransparent && mt.opacity<.95))){ gmAll.push(o); if(gid === 'cab') gmCab.push(o); } }));
+        if(mt?.userData && (mt.userData.windshield||mt.userData.hawkRole==='canopy')){ gmAll.push(o); if(gid === 'cab') gmCab.push(o); } }));
       const gm = gmCab.length ? gmCab : gmAll;
       let shield = [null, null], shieldSize = es;
       if(gm.length){ const gb = boxOfMeshes(gm), gw = gb.max.z - gb.min.z, gh = gb.max.y - gb.min.y;
@@ -6079,7 +6107,7 @@ function computeExtras(def, wrap, groups, bb){
       let hornet = null, hornetSize = es, xw = null;
       const K = window.__faceK || FACE_K, fus = [];
       ['body','engine','cab','hopper','intake','scoop'].forEach(id=>{ const g = groups[id]; if(g) g.traverse(o=>{ if(!o.isMesh || !o.visible || o.userData.decal) return;
-        const mt = Array.isArray(o.material) ? o.material[0] : o.material; if(mt?.userData && (mt.userData.hawkRole==='canopy'||(mt.userData.baseTransparent && mt.opacity<.95))) return; fus.push(o); }); });
+        const mt = Array.isArray(o.material) ? o.material[0] : o.material; if(mt?.userData && (mt.userData.windshield||mt.userData.hawkRole==='canopy')) return; fus.push(o); }); });
       if(gm.length){ const gb2 = boxOfMeshes(gm), top = gb2.max.y - (gb2.max.y - gb2.min.y)*.4;
         gm.forEach(m=>{ const mb = boxOfMeshes([m]); if(mb.max.y >= top && mb.max.x < xF - len*.03) xw = xw === null ? mb.max.x : Math.max(xw, mb.max.x); }); }
       if(xw === null) xw = xF - len*.25;
@@ -6112,7 +6140,7 @@ const GLASS = {color:'#ffffff', opacity:.21, roughness:.45, metalness:.1, env:.7
 const FACE_K = {at:.6, size:.45, sep:.27, max:.09, elev:58*Math.PI/180, az:63*Math.PI/180, tilt:35*Math.PI/180};   // the Hornet's eyes face 58 degrees up, 63 degrees out from straight ahead   // Hornet-style default eyes: where, how big and how far apart, against the nose's width
 const FACES = [['off','Off','Sin cara'],['friendly','Friendly','Amigable'],['racer','Racer','Corredor'],['silly','Silly','Chistosa']];
 const DEFAULT_FACE = {p51d: 'racer', geebee: 'racer', cap10: 'racer', f18: 'racer'};
-const DEFAULT_EYEJOIN = {dromader: 1, dromaderf: 1, f4u: 1, p51d: 1, dh88: 1, geebee: 1, longez: 1, bonanza: 1, stearman: 1, cap10: 1, f18: 1, aerocar: 1, bv141: 1, hawk: 1, extra: 1, jung: 1};
+const DEFAULT_EYEJOIN = {bristles:1, beluga:1, albatross:1, aw139:1, shuttle:1, concorde:1, c119:1, skycrane:1, osprey:1, superhornet:1, dromader: 1, dromaderf: 1, f4u: 1, p51d: 1, dh88: 1, geebee: 1, longez: 1, bonanza: 1, stearman: 1, cap10: 1, f18: 1, aerocar: 1, bv141: 1, hawk: 1, extra: 1, jung: 1};
 function faceStyleOf(id){ return saveGet('hangar-face-'+id) || DEFAULT_FACE[id] || 'friendly'; }
 function eyeJoinOf(id){ const v = saveGet('hangar-eyejoin-'+id); return v !== null ? v === '1' : !!DEFAULT_EYEJOIN[id]; }
 function faceDefault(c){ return {eyes:(c && c.def && c.def.faceEyes) || 'nose', mouth:'chin', scale:1}; }   // Windshield is offered where a plane has glass; not the default until its sizing is checked on every plane (def.faceEyes: Windlifter and Cabbie look out of their windscreens, as in the film; owner, 2026-10-30: the eyes on their blunt noses looked squashed)
@@ -6194,6 +6222,15 @@ const CHAR_EYES = {
   cap10:     {lid:'#1ea83a', iris:'#28944a', iris2:'#62db86', droop:.36, slant:.18},
   f18:       {lid:'#d41c24', iris:'#3278bc', iris2:'#75b8f4', droop:.42, slant:.16, bandana:1},
   aerocar:   {lid:'#48cfa2', iris:'#3378ba', iris2:'#73b3ed', droop:.22, slant:-.04},
+  aw139: {lid:'#d83832', iris:'#244762', iris2:'#64b7d2', droop:.23, slant:.02},
+  albatross: {lid:'#7490b2', iris:'#244762', iris2:'#64b7d2', droop:.23, slant:.02, fem:1},
+  shuttle: {lid:'#354a63', iris:'#244762', iris2:'#64b7d2', droop:.23, slant:.02},
+  skycrane: {lid:'#699638', iris:'#244762', iris2:'#64b7d2', droop:.23, slant:.02},
+  c119: {lid:'#4d687d', iris:'#244762', iris2:'#64b7d2', droop:.23, slant:.02},
+  osprey: {lid:'#465d6f', iris:'#244762', iris2:'#64b7d2', droop:.23, slant:.02},
+  concorde: {lid:'#5984a9', iris:'#244762', iris2:'#64b7d2', droop:.23, slant:.02, fem:1},
+  superhornet: {lid:'#203476', iris:'#244762', iris2:'#64b7d2', droop:.23, slant:.02},
+  beluga:    {lid:'#4168aa', iris:'#204579', iris2:'#53bcf0', droop:.20, slant:-.06, fem:1},
   bv141:     {lid:'#5c7a52', iris:'#2e8b57', iris2:'#7cd9a2', droop:.24, slant:-.04},
   hawk:      {lid:'#c8102e', iris:'#2468b8', iris2:'#6cb0ff', droop:.32, slant:.08},
   extra:     {lid:'#f2c21a', iris:'#2478d4', iris2:'#72bfff', droop:.30, slant:.06},
@@ -6420,8 +6457,20 @@ function buildFace0(c){
     c.face.isJoined = c.face.joined && E.length === 2 && E[0].nw.dot(E[1].nw) > -.2;
     if(c.face.isJoined){ const s = R.eyeSize*FT, pw = E[0].pw.clone().add(E[1].pw).multiplyScalar(.5), nw = E[0].nw.clone().add(E[1].nw).normalize();
       const mat = eyeMat(c.face.jT);
-      const fitted=c.def.id==='hawk' && R.eyes===c.faceSpec.eyeSpots.shield && E[0].gid==='cab';
-      const m=fitted ? hawkWindshield(mat,c.facePlace?.scale||1) :
+      const fitted=R.eyes===c.faceSpec.eyeSpots.shield && E[0].gid==='cab', scale=c.facePlace?.scale||1;
+      if(c.def.id==='bristles' && R.eyes===c.faceSpec.eyeSpots.nose){
+        // Use the clear strip on the top block. The stationary gear conceals
+        // the automatic upward-facing eye pair at a child's eye level.
+        pw.copy(c.model.localToWorld(V(1.32*BB.u/FT,1.82*BB.u/FT,0)));
+        nw.set(1,.4,0).transformDirection(c.model.matrixWorld);
+      }
+      // The bridge of a rounded nose can cover both pupils on a recessed windshield.
+      if(R.eyes===c.faceSpec.eyeSpots.shield){
+        const lift=({dh88:.46,aw139:.23,albatross:.22,c119:.15,osprey:.22,concorde:.3,shuttle:.1})[c.def.id];
+        if(lift)pw.addScaledVector(upw,s*lift).addScaledVector(nw,s*.05);
+      }
+      const m=fitted && c.def.id==='hawk' ? hawkWindshield(mat,scale) :
+        fitted && (c.def.id==='bv141'||c.def.id==='beluga') ? crewWindshield(c.def.id,mat,scale) :
         makeEyeDome(pw, nw, upw, E[0].pw.distanceTo(E[1].pw) + s*.95, s*1.02, mat, c.model);
       c.groups[E[0].gid].add(m); c.groups[E[0].gid].userData.mats.push(mat); c.face.meshes.push(m); }
     else R.eyes.forEach((e,i)=>{ const pw = c.model.localToWorld(e.p.clone()), nw = e.n.clone().transformDirection(c.model.matrixWorld), s = R.eyeSize*FT;
@@ -8345,7 +8394,22 @@ vec3 terrainColor(vec3 P, vec3 N){
   }
   if(uMode > 0.5 && uMode < 1.5) {} else {
     float under = 1.0 - smoothstep(uWater - 1.0, uWater + 1.0, h); c = mix(c, c*vec3(.55,.7,.72), under); }
-  vec2 su = (p - uExt.xy) / uExt.z; float sh = texture2D(tShade, su).r; c *= 1.0 - .6*sh;
+  vec2 su = (p - uExt.xy) / uExt.z; vec3 mask=texture2D(tShade,su).rgb;
+  float land=smoothstep(uWater+0.2,uWater+2.0,h);
+  vec3 verge=uSnow<500.0 ? vec3(.48,.63,.75) : vec3(.095,.235,.064);
+  if(uExt.w>0.5){
+    // Kerbs, crossings and broken centrelines on the 300-foot grid.
+    vec2 q=abs(mod(p,300.0)-vec2(150.0));
+    float w=min(q.x,q.y), along=max(q.x,q.y);
+    float street=1.0-smoothstep(18.0,20.0,w);
+    float dash=(1.0-smoothstep(.7,1.7,w))*step(16.0,mod(along,29.0))*step(33.0,along);
+    float cross=(1.0-smoothstep(3.5,5.0,abs(along-25.0)))*step(3.4,mod(w,6.0));
+    c=mix(.24*c+vec3(.11,.17,.105),vec3(.31,.32,.29),max(mask.g,1.0-smoothstep(25.0,27.0,w)));
+    c=mix(c,vec3(.066,.077,.09)+vec3(.56,.52,.42)*max(cross,dash),street);
+  }
+  c=mix(c,verge+c*.24,smoothstep(.2,.68,mask.b)*land*.72);
+  if(uExt.w<.5)c=mix(c,vec3(.086,.102,.121)+c*.105,smoothstep(.25,.71,mask.g)*land*.96);
+  c*=1.0-.6*mask.r;
   return c;
 }`;
 function makeTerrainMaterial(U){
@@ -8810,7 +8874,7 @@ async function buildCourse0(idx){
   // tree / rock placement (shadows are painted into the terrain shade map)
   const shadeCv = document.createElement('canvas'); shadeCv.width = shadeCv.height = 2048; const sg = shadeCv.getContext('2d'); sg.fillStyle = '#000'; sg.fillRect(0,0,2048,2048);
   const shadeDot = (x, z, r, a)=>{ const px = (x - sunDir.x*r*.8 - X0)/SIZE*2048, pz = (z - sunDir.z*r*.8 - Z0)/SIZE*2048, pr = Math.max(1.2, r/SIZE*2048);
-    const gr = sg.createRadialGradient(px, pz, 0, px, pz, pr); gr.addColorStop(0, `rgba(255,255,255,${a})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); sg.fillStyle = gr; sg.fillRect(px-pr, pz-pr, pr*2, pr*2); };
+    const gr = sg.createRadialGradient(px, pz, 0, px, pz, pr); gr.addColorStop(0, `rgba(255,0,0,${a})`); gr.addColorStop(1, 'rgba(255,0,0,0)'); sg.fillStyle = gr; sg.fillRect(px-pr, pz-pr, pr*2, pr*2); };
   const nearPath = (x, z, r)=>{ for(let s=0;s<samples.length;s+=5){ const q = samples[s]; if((q.x-x)*(q.x-x) + (q.z-z)*(q.z-z) < r*r) return true; } return false; };
   const inRunway = (x, z, m)=> Math.abs(z) < 230 + (m||0) && x > R_FRONT-1500 && x < 320;
   const place = (count, test, cb, spread) => { let k = 0, tries = 0; while(k < count && tries < count*30){ tries++;
@@ -8863,9 +8927,9 @@ async function buildCourse0(idx){
     if(shrubM) place(C.id === 'pyramid' ? 160 : 50, (y,x,z)=>y > water + 4 && slopeAt(x,z) < .4, (x,y,z)=>{ const sz = 3.5 + Math.random()*3; mtx.compose(V(x, y - .5, z), quat.setFromEuler(eul.set(0, Math.random()*6.28, 0)), V(sz, sz*(.7 + Math.random()*.5), sz)); shrubMats.push(mtx.clone()); });
     if(heroM) heroNear(12, h0*1.1, h1, y=>y > water + 3); }
   // terrain
-  const shadeT = new T.CanvasTexture(shadeCv); shadeT.minFilter = T.LinearFilter; shadeT.generateMipmaps = false;
+  const shadeT = new T.CanvasTexture(shadeCv); shadeT.flipY=false; shadeT.minFilter = T.LinearFilter; shadeT.generateMipmaps = false;
   const TU = {tA:{value:tA}, tB:{value:tB}, tC:{value:tC}, tD:{value:tD}, tMacro:{value:macroT || tA}, tShade:{value:shadeT},
-    uMode:{value:C.mode !== undefined ? C.mode : {farm:0, canyon:1, mountain:2, coast:3}[C.id]}, uWater:{value:water}, uSnow:{value:C.snow || 9999}, uExt:{value:new T.Vector4(X0, Z0, SIZE, 0)},
+    uMode:{value:C.mode !== undefined ? C.mode : {farm:0, canyon:1, mountain:2, coast:3}[C.id]}, uWater:{value:water}, uSnow:{value:C.snow || 9999}, uExt:{value:new T.Vector4(X0, Z0, SIZE, C.id==='skyline'?1:0)},
     uMacroExt:{value:new T.Vector4(...(C.id==='canyon' ? [0, 0, 4400] : [0,0,1]), 0)}, uTime:{value:0}, uAvg:{value:texAverage(C.id==='farm' ? tA : tB)}};
   // the terrain is drawn as 8 x 8 tiles sharing one vertex buffer, so the parts behind or beside the camera are skipped
   const terrain = new T.Group(), TM = makeTerrainMaterial(TU), CH = 8, cs = SEG/CH, gi = geo.index.array, tv = V(0,0,0); terrain.name = 'terrain';
@@ -8911,7 +8975,7 @@ async function buildCourse0(idx){
   const towerMat = new T.MeshPhysicalMaterial({map:tower, roughness:.4, clearcoat:.6});
   [1,-1].forEach(s=>{ const gy = H(gate.x, s*125); const th = 190 - gy; const tw = new T.Mesh(new T.CylinderGeometry(6, 7.5, th, 32), towerMat); tw.position.set(gate.x, gy + th/2, s*125); tw.castShadow = true; tw.userData.gate = true; group.add(tw);
     const fp = makeFlagPole(24, 30, 19, fCheck, 2.8); fp.position.set(gate.x, 190, s*125); fp.userData.gate = true; group.add(fp); });   // (gate: Radio Out hides the race's start and finish)
-  const ban = rTex((g,w,h)=>{ g.fillStyle = '#d62828'; g.fillRect(0,0,w,h); for(let i=0;i<w/16;i++){ g.fillStyle = i%2 ? '#111' : '#fff'; g.fillRect(i*16,0,16,10); g.fillStyle = i%2 ? '#fff' : '#111'; g.fillRect(i*16,h-10,16,10); } g.fillStyle = '#fff'; g.font = '900 60px Arial Black, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('FINISH', w/2, h/2+2); }, 1024, 192, null);
+  const ban = rTex((g,w,h)=>rallyBanner(C,g,w,h),1024,192,null);
   [1,-1].forEach(s=>{ const b = new T.Mesh(new T.PlaneGeometry(250, 44, 40, 1), new T.MeshStandardMaterial({map:ban, roughness:.75, side:T.DoubleSide})); b.position.set(gate.x + s*.6, 168, 0); b.rotation.y = s>0 ? Math.PI/2 : -Math.PI/2;
     const p = b.geometry.attributes.position; for(let i=0;i<p.count;i++){ const u = p.getX(i)/125; p.setY(i, p.getY(i) - (1 - u*u)*6); } b.geometry.computeVertexNormals(); b.userData.gate = true; group.add(b); });
   // pylons on the outside of the turns
@@ -9363,7 +9427,7 @@ function lifeBuild(K){
   LF.mat = lfMat('std'); LF.matS = lfMat('std', {roughness:.3, metalness:.4}); LF.matE = lfMat('basic'); LF.matG = lfMat('std', {polygonOffset:true, polygonOffsetFactor:-3, polygonOffsetUnits:-3});
   LF.matA = lfMat('basic', {transparent:true, depthWrite:false, blending:T.AdditiveBlending, side:T.DoubleSide, fog:true});
   const X = lfContext(K); LF.X = X;
-  const t0 = performance.now(); try{ LIFE[K.C.id](X); if(LIFE2[K.C.id]) LIFE2[K.C.id](X); }catch(e){ window.__lifeErr = e; console.warn('course life ' + K.C.id, e); }
+  const t0 = performance.now(); try{ LIFE[K.C.id](X); if(LIFE2[K.C.id]) LIFE2[K.C.id](X); venueDistricts(X); }catch(e){ window.__lifeErr = e; console.warn('course life ' + K.C.id, e); }
   K.life = {g, anim:LF.anim, geos:LF.geos, mats:LF.mats, texs:LF.texs, regs:LF.regs, pts:LF.pts, sites:LF.sites, keep:LF.keep, id:K.C.id, ms:Math.round(performance.now() - t0)};
   if(K.shadeT) K.shadeT.needsUpdate = true;
 }
@@ -10083,7 +10147,7 @@ function lfHullGeo(hf, o){ o = o || {}; const N = o.N || 24, len = hf.len, pr = 
 function lfSpot(X, u0, sd, off0, off1, o){ o = o || {}; const H = X.H, L = X.L, wl = X.wl, kr = o.kr || 50, span = o.span || 500;
   for(let k = 0; k < 140; k++){ const du = (k % 2 ? 1 : -1)*Math.floor(k/2)*span/70/L, u = (((u0 + du) % 1) + 1) % 1, off = sd*(off0 + ((k*37) % 100)/100*(off1 - off0)), p = X.at(u, off);
     if(!o.runway && X.runway(p.x, p.z, 80)) continue; if(X.dist(p.x, p.z) < Math.abs(off)*.8) continue;
-    const gy = H(p.x, p.z); if(o.sea){ if(gy > wl - (o.deep || 6)) continue; } else { if(gy < wl + 2 || X.slope(p.x, p.z) > (o.slope || .45)) continue; if(o.ok && !o.ok(p, gy)) continue; }
+    const gy = H(p.x, p.z); if(o.sea){ if(gy > wl - (o.deep || 6) || (o.waterClear && !o.waterClear(p))) continue; } else { if(gy < wl + 2 || X.slope(p.x, p.z) > (o.slope || .45)) continue; if(o.ok && !o.ok(p, gy)) continue; }
     { const M0 = X.at(u, 0), A = X.at(u - 250/L, 0), B = X.at(u + 250/L, 0), sag = ((A.x + B.x)/2 - M0.x)*(-M0.tz*sd) + ((A.z + B.z)/2 - M0.z)*(M0.tx*sd); if(Math.abs(off) - sag < (o.bend || 96)) continue; }
     let bad = false; const kp = LF.keep; for(let i = 0; i < kp.length; i += 3){ if(Math.hypot(kp[i] - p.x, kp[i + 1] - p.z) < kp[i + 2] + kr + (o.gap === undefined ? 70 : o.gap)){ bad = true; break; } } if(bad) continue;
     LF.keep.push(p.x, p.z, kr); const ry = -Math.atan2(p.tz, p.tx); return {x:p.x, y:o.sea ? wl : gy, z:p.z, u, sd, off, py:p.py, rise:p.py - gy, ry, fy:ry + sd*Math.PI/2, tx:p.tx, tz:p.tz, r:LF.r()}; }
@@ -10754,16 +10818,463 @@ function finishTerrace(width,primary,accent,raised=false){
   return m;
 }
 
+// Keep the course palette consistent from the pit wall to the line and out on the circuit.
+const VENUE = {
+  farm:    ['#ad2926','#ffc746','#f7ecd1'], canyon: ['#953733','#ffbc56','#efc091'],
+  mountain:['#195748','#ed4b38','#e2ecf4'], coast:  ['#00689e','#ff8a3a','#fff2d7'],
+  glacier: ['#225898','#56e9d6','#def7fe'], skyline:['#19345c','#ffc42a','#adcad7'],
+  pyramid: ['#096559','#f6b02f','#e2c480'], lookout:['#85472b','#ef9d20','#edce9e'],
+  armada:  ['#075d78','#ff6a34','#cde7ee'], carrier:['#273f6a','#f0bc29','#acbcc7'],
+  city:    ['#20244e','#35f2ed','#ee45ad']
+};
+function rallyBanner(C,g,w,h){
+  const [ink,gold]=VENUE[C.id], a=g.createLinearGradient(0,0,w,0);
+  a.addColorStop(0,ink);a.addColorStop(.5,'#11203a');a.addColorStop(1,ink);
+  g.fillStyle=a;g.fillRect(0,0,w,h);
+  for(const side of [0,1]){
+    g.save();g.translate(side*w,0);g.scale(side?-1:1,1);
+    const step=h/6;
+    for(let i=0;i<4;i++)for(let j=0;j<6;j++){
+      g.fillStyle=(i+j)%2?'#fffaf0':'#101d30';g.fillRect(i*step,j*step,step+1,step+1);
+    }
+    g.fillStyle=gold;
+    for(let n=0;n<3;n++){
+      const x=4*step+10+n*26;
+      g.beginPath();g.moveTo(x,h*.18);g.lineTo(x+17,h*.18);g.lineTo(x+41,h*.5);g.lineTo(x+17,h*.82);
+      g.lineTo(x,h*.82);g.lineTo(x+24,h*.5);g.fill();
+    }
+    g.restore();
+  }
+  g.textAlign='center';g.textBaseline='middle';g.fillStyle=gold;
+  g.fillRect(0,0,w,5);g.fillRect(0,h-5,w,5);
+  g.font='bold '+Math.round(h*.225)+'px Arial, sans-serif';
+  g.fillText((C[lang]||C.en).toUpperCase(),w/2,h*.22,w*.52);
+  g.fillStyle='#fff';g.font='italic 900 '+Math.floor(h*.64)+'px Arial, sans-serif';
+  g.fillText(lang==='es'?'META':'FINISH',w/2,h*.65,w*.55);
+}
+// Paint roads, paths and lawns into two unused channels of the course's
+// existing terrain map. UVs match the height grid, including an offset origin.
+// R remains shade, G paving, B vegetation. No extra texture fetch or road mesh.
+function venueMap(X){
+  const u=X.K.terrainU.uExt.value, cv=X.K.shadeT.image, g=cv.getContext('2d');
+  const k=cv.width/u.z;
+  g.save();g.setTransform(k,0,0,k,-k*u.x,-k*u.y);
+  g.lineJoin=g.lineCap='round';g.globalCompositeOperation='lighten';
+  return {
+    line(points,width,lawn=false){
+      if(points.length<2)return;
+      g.strokeStyle=lawn?'#0000e4':'#00fe00';g.lineWidth=width;g.beginPath();
+      points.forEach(({x,z},i)=>i?g.lineTo(x,z):g.moveTo(x,z));g.stroke();
+    },
+    rect(x,z,w,d,lawn){
+      g.fillStyle=lawn?'#0000a2':'#009f00';g.fillRect(x-w/2,z-d/2,w,d);
+    },
+    end(){g.restore()}
+  };
+}
+function metroBlocks(X,b,map){
+  // A shared street grid ties every tower to a pavement, a block and its neighbours.
+  const towers=X.K.group.userData.cityList||[], dark='#304861',r=lfRng(736);
+  X.K.districts=towers.length;
+  for(let a=-7050;a<7200;a+=300){
+    map.line([{x:a,z:-7200},{x:a,z:7200}],44);
+    map.line([{x:-7200,z:a},{x:7200,z:a}],44);
+  }
+  const filled=new Set();
+  for(const t of towers){
+    const x=t.x,z=t.z;map.rect(x,z,240,240,false);
+    if(Math.hypot(x-X.K.centroid.x,z-X.K.centroid.z)>3790)continue;
+    const side=x%600?1:-1;
+    for(const s of [-1,1]){
+      const xx=x+side*85,zz=z+s*76,y=X.H(xx,zz);
+      if(y<X.wl+4||X.dist(xx,zz)<122||X.runway(xx,zz)||filled.has(xx+'/'+zz))continue;
+      filled.add(xx+'/'+zz);
+      const h=26+r()*68,col=r()>.5?'#83aab5':'#c78e6a';
+      b.add('box',col,xx,y-10,zz,49,h+10,71);
+      for(let j=10;j<h-5;j+=18)b.add('box',dark,xx,y+j,zz,50,7,72);
+      b.add('box','#e0d7bf',xx,y+h,zz,52,3,74);
+      b.add('box',dark,xx+11,y+h+3,zz,17,6,25);
+    }
+  }
+  // Green squares and traffic between districts. Keep the racing corridor clear.
+  for(let i=0;i<90;i++){
+    const a=X.at(i/90,i%2?290:-290),x=Math.round(a.x/300)*300,z=Math.round(a.z/300)*300;
+    if(X.runway(x,z,200)||X.H(x,z)<X.wl+7||filled.has(x+'/'+z))continue;
+    filled.add(x+'/'+z);
+    if(!towers.some(t=>t.x===x&&t.z===z)){
+      map.rect(x,z,236,236,true);map.line([{x:x-100,z},{x:x+100,z}],18);
+      if(X.dist(x,z)>173&&X.slope(x,z)<.15){
+        for(const s of [-1,1]){
+          const zz=z+s*61,y=X.H(x,zz),h=36+Math.floor(r()*3)*12;
+          if(y<X.wl+3)continue;
+          b.add('box',s===1?'#d39b78':'#749ba9',x,y-9,zz,89,h+9,58);
+          for(let j=8;j<h;j+=12)b.add('box',dark,x,y+j,zz,90,6,59);
+          b.add('box','#fff2dd',x,y+h,zz,92,3,61);
+        }
+      }
+      for(let j=-1;j<=1;j+=2)for(let s=-1;s<=1;s+=2){
+        const px=x+j*78,pz=z+s*66;
+        b.add('ico','#3a805b',px,X.H(px,pz)+9,pz,23,23,21);
+      }
+    }
+    for(let j=0;j<3;j++){
+      const px=x-84+j*45,pz=z+141,y=X.H(px,pz);
+      if(y<X.wl+1)continue;
+      b.add('box',j===0?'#feb71e':j===1?'#cd4c36':'#edf3e8',px,y-1,pz,23,7,10);
+      b.add('box',dark,px,y+6,pz,14,4,9);
+    }
+  }
+}
+// Colourful yacht clubs. The jetty and breakwater face the course and the
+// boats berth perpendicular to it, with a passage down the middle.
+function raceMarina(b,c,ink,gold,coast){
+  const p=new LBag(),ivory='#fffae2',slate='#314555';
+  p.add('box',slate,0,-4,0,258,7,30);
+  p.add('box','#d3af7b',0,3,0,260,1.5,32);
+  for(const s of [-1,1]){
+    p.add('box',slate,s*123,-3,-49,12,6,90);
+    p.add('box',ivory,s*123,3,-49,13,1.5,90);
+    p.add('cyl6',ivory,s*123,3,-92,5,18,5);
+    p.add('cone6',gold,s*123,21,-92,7,8,7);
+    p.add('box',slate,s*42,-2,38,7,6,62);
+  }
+  for(let i=0;i<6;i++){
+    const color=[ink,'#ed583b',gold,'#31b7bc','#fc9351',ink][i], x=(i-2.5)*36;
+    p.add('box',color,x,-2,-55,17,8,53);
+    p.add('box',ivory,x,6,-55,18,3,55);
+    p.add('box',slate,x,9,-44,13,7,20);
+    p.add('box',ivory,x,16,-44,14,1,21);
+    p.add('box',ivory,x,8,-55,1,56,1);
+    const h=54+(i%3)*7;
+    p.add('prism',color,x,14,-65,32,h-14,1.2,Math.PI/2);
+  }
+  for(const x of [-78,0,78]){
+    p.add('box',ivory,x,4,0,59,18,24);
+    p.add('box','#21586d',x,10,0,60,10,25);
+    p.add('pyr',x===0?gold:ink,x,22,0,66,coast?23:12,32);
+  }
+  b.stamp(p,c.x,c.y,c.z,c.ry+(c.sd<0?Math.PI:0),1);
+}
+function district(X,b,map,c,index){
+  const id=X.C.id, [ink,gold,wall]=VENUE[id], alpine=['mountain','glacier','lookout'].includes(id);
+  const farm=id==='farm', temple=id==='pyramid', adobe=id==='canyon', snowy=alpine&&id!=='lookout';
+  const dark='#3a4a54',white='#fff6df',pine=alpine?'#225040':'#54843d',timber='#915335';
+  const loc=(a,d)=>{const x=c.x+c.tx*a-c.tz*d*c.sd,z=c.z+c.tz*a+c.tx*d*c.sd;return {x,z,y:X.H(x,z)}};
+  const angle=c.ry+(c.sd<0?Math.PI:0);
+  const place=(q,kind,col,dy,w,h,d,turn=0)=>b.add(kind,col,q.x,q.y+dy,q.z,w,h,d,angle+turn);
+  const direct=(a,d,kind,col,dy,w,h,l)=>place(loc(a,d),kind,col,dy,w,h,l);
+  const lane=[loc(-170,0),loc(0,0),loc(170,0)];
+  map.line(lane,temple?62:31,true);map.line(lane,temple?38:17);
+  map.line([loc(0,-90),loc(0,99)],20);
+  let count=0;
+  for(const side of [-1,1])for(const a of [-128,-61,61,128]){
+    const q=loc(a,side*57);
+    if(X.dist(q.x,q.z)<94||q.y<X.wl+2||X.slope(q.x,q.z)>.62||X.runway(q.x,q.z))continue;
+    const h=25+((index+count)%3)*6,trim=count%2?ink:gold;
+    const roof=snowy?'#edf3f3':farm?'#574b43':trim;
+    const base=(side<0&&farm)?ink:alpine?timber:wall;
+    if(temple){
+      // Ceremonial stair terraces around a stepped central court.
+      for(let i=0;i<4;i++)place(q,'box',i%2?'#cea561':wall,i*6-14,58-i*9,20,58-i*9);
+      place(q,'box',ink,10,30,15,30);place(q,'box',gold,25,33,2,33);
+    }else{
+      place(q,'box',base,-25,48,h+25,43);
+      place(q,'box',dark,h-14,48.6,9,43.6);
+      if(adobe){
+        place(q,'box',trim,h,52,4,48);place(q,'box',wall,h+4,27,10,24);
+      }else{
+        place(q,'prism',roof,h,54,alpine?26:15,51);
+        place(q,'box',white,h-2,51,2.3,46);
+        if(alpine)place(q,'box',trim,h-14,54,3,49);
+      }
+      const door=loc(a,side*35);
+      b.add('box',farm?'#faf2d6':ink,door.x,q.y-7,door.z,15,h-5,2,angle);
+      b.add('box',trim,door.x,q.y+h-6,door.z,18,3,3,angle);
+      if(!adobe&&count%2===0){
+        const stack=loc(a+14,side*63);
+        b.add('box',timber,stack.x,q.y+h,stack.z,5,24,5,angle);
+      }
+      map.line([q,loc(a,0)],13);
+    }
+    X.shade(q.x,q.z,52,.79); count++;
+  }
+  // Distinct, visible silhouettes break up the roofs and help identify each stop.
+  const q=loc(0,65);
+  if(q.y>X.wl+2&&X.slope(q.x,q.z)<.58&&X.dist(q.x,q.z)>100){
+    if(farm){
+      for(const a of [-16,16]){
+        direct(a,70,'cyl',white,-10,13,69,13);direct(a,70,'cone',ink,59,14,15,14);
+      }
+    }else if(adobe){
+      for(const a of [-10,10])for(const d of [55,75])direct(a,d,'box',timber,-16,3,68,3);
+      place(q,'cyl',timber,47,21,30,21);place(q,'cone',ink,77,24,11,24);
+    }else if(temple){
+      for(const a of [-20,20])direct(a,65,'box',wall,-10,14,72,14);
+      place(q,'box',ink,62,62,12,19);place(q,'box',gold,74,64,4,22);
+    }else{
+      place(q,'box',wall,-10,27,66,26);place(q,'box',dark,45,28,9,27);
+      place(q,'pyr',ink,56,36,31,36);place(q,'box',gold,85,2,17,2);
+    }
+  }
+  for(const s of [-1,1])for(let j=0;j<8;j++){
+    const tree=loc(164*s,22*j-69);
+    if(tree.y<X.wl+1||X.dist(tree.x,tree.z)<90)continue;
+    place(tree,'box',timber,-5,4,22,4);
+    if(temple||id==='coast'){
+      for(let n=0;n<3;n++)place(tree,'ico',pine,21,19,5,6,n*1.05);
+    }else place(tree,alpine?'cone6':'ico',j%2?pine:'#507446',alpine?7:23,14,alpine?45:19,14);
+  }
+  return count;
+}
+// Keep activity in the sight line down a steep pass. Consecutive supports
+// sit on the same side of the flight corridor. Break the lift at walls,
+// gates and hairpins instead of stretching cables through the course.
+function passTransit(X,b,ink,gold){
+  const timber='#49382f', light='#f9f0dc', steel='#354454',glass='#2e6785';
+  const lines=[],o=110,lookout=X.C.id==='lookout';
+  let last=null;
+  for(let i=0;i<70;i++){
+    const a=X.at((i+.5)/70,o), h=a.y+91, ry=-Math.atan2(a.tz,a.tx);
+    if(X.runway(a.x,a.z,55)||X.dist(a.x,a.z)<91||a.y<=X.wl+1||a.y>a.py+35){
+      last=null;continue;
+    }
+    const p={x:a.x,y:h,z:a.z,ry};
+    if(last){
+      const x=(p.x+last.x)*.5,z=(p.z+last.z)*.5;
+      if(Math.hypot(last.x-a.x,last.z-a.z)>370||Math.abs(last.y-h)>129||X.dist(x,z)<88||
+          X.H(x,z)>(p.y+last.y)*.5-52||X.runway(x,z,45))last=null;
+    }
+    if(last){
+      for(const q of [last,p]){
+        if(q.post)continue;
+        q.post=true;
+        const st=lines.length%5===0;
+        if(lookout){
+          // Timber lookout huts on the ridge, with open legs and projecting balconies.
+          if(st){
+            for(const sx of [-1,1])for(const sz of [-1,1]){
+              const dx=sx*16,dz=sz*12;
+              b.add('box',timber,q.x+dx,q.y-148,q.z+dz,4,103,4);
+              b.beam('box',timber,q.x+dx,q.y-95,q.z+dz,q.x-dx,q.y-49,q.z+dz,3,3);
+            }
+            b.add('box',timber,q.x,q.y-48,q.z,50,5,45);
+            b.add('box',gold,q.x,q.y-43,q.z,36,10,34);
+            b.add('box',glass,q.x,q.y-33,q.z,36,13,34);
+            b.add('pyr',ink,q.x,q.y-20,q.z,51,18,49);
+            b.add('box',light,q.x,q.y-4,q.z,1,24,1);
+            b.add('box',gold,q.x+9,q.y+11,q.z,18,9,1);
+            LF.keep.push(q.x,q.z,36);
+          }
+          continue;
+        }
+        b.add('box',steel,q.x,q.y-100,q.z,4,101,4,q.ry);
+        b.add('box',steel,q.x,q.y-1,q.z,5,4,23,q.ry);
+        if(st){
+          b.add('box',timber,q.x,q.y-116,q.z,54,47,38,q.ry);
+          b.add('box',glass,q.x,q.y-75,q.z,55,15,39,q.ry);
+          b.add('box',light,q.x,q.y-60,q.z,60,2,45,q.ry);
+          b.add('prism',ink,q.x,q.y-58,q.z,46,18,64,q.ry+Math.PI/2);
+          b.add('box',gold,q.x,q.y-77,q.z,57,3,41,q.ry);
+          LF.keep.push(q.x,q.z,38);
+        }else{
+          b.add('box',ink,q.x,q.y-100,q.z,8,27,8,q.ry);
+          b.add('box',gold,q.x,q.y-73,q.z,8,5,8,q.ry);
+        }
+      }
+      if(lookout){lines.push(p);last=p;continue}
+      b.beam('box',steel,last.x,last.y,last.z,p.x,p.y,p.z,1.4,1.4);
+      if(lines.length%2===0){
+        const x=(last.x+p.x)*.5,y=(last.y+p.y)*.5,z=(last.z+p.z)*.5;
+        b.add('box',steel,x,y-14,z,2,15,2,ry);
+        b.add('box',gold,x,y-33,z,19,8,16,ry);
+        b.add('box',glass,x,y-25,z,20,11,17,ry);
+        b.add('box',light,x,y-14,z,22,2,19,ry);
+      }
+      lines.push(p);
+    }
+    last=p;
+  }
+  X.K.passSegments=lines.length;
+}
+// Link the race apron and satellite villages. Small vans shuttle along
+// validated road segments using the course clock and one instanced draw.
+function raceService(X,runs,ink,gold){
+  if(!runs.length)return;
+  const selected=runs.sort((a,b)=>b.length-a.length).slice(0,6), van=new LBag();
+  van.add('box','#252c3a',0,.4,0,23,3,11);
+  van.add('box',ink,0,3,0,25,6,12);
+  van.add('box','#27425a',0,9,0,23,6,11);
+  van.add('box',gold,0,15,0,24,2,12);
+  van.add('box','#fff5bb',12.6,5,0,1,2,10);
+  for(const dx of [-8,8])van.add('box','#242735',dx,0,0,4,5,13);
+  const ctr=X.K.centroid;
+  lfAnim(van,selected.length,(i,t,m)=>{
+    const run=selected[i],n=run.length-1,phase=(i*.37+t*32/(n*X.L/400))%2,f=phase<1?phase:2-phase;
+    const u=f*n,j=Math.min(n-1,Math.floor(u)),a=run[j],b=run[j+1],v=u-j;
+    const x=a.x+(b.x-a.x)*v,z=a.z+(b.z-a.z)*v;
+    const yaw=-Math.atan2(b.z-a.z,b.x-a.x),tilt=Math.atan2(b.y-a.y,Math.hypot(b.x-a.x,b.z-a.z));
+    lfPut(m,x,X.H(x,z)+.5,z,yaw+(phase<1?0:Math.PI),0,phase<1?tilt:-tilt);
+  },[ctr.x,300,ctr.z,5700],{name:'venue-service'});
+}
+function venueDistricts(X){
+  const id=X.C.id, b=new LBag(),map=venueMap(X),[ink,gold]=VENUE[id],sea=id==='armada'||id==='carrier';
+  if(id==='skyline')metroBlocks(X,b,map);
+  else{
+    // A continuous valley route follows the usable floor through the passes.
+    // Stop at water, steep walls and the runway. Never put a solid on the line.
+    const route=[],runs=[],snow=id==='mountain'||id==='glacier';
+    const flush=()=>{
+      if(route.length>1){
+        map.line(route,snow?64:42,true);map.line(route,snow?35:26);
+        if(route.length>8)runs.push(route.slice());
+      }
+      route.length=0;
+    };
+    if(!sea){
+      for(let i=0;i<=400;i++){
+        const p=X.at(i/400,42*Math.sin(i*.05));
+        if((X.runway(p.x,p.z)&&p.x<120)||p.y<=X.wl+2||X.slope(p.x,p.z)>.82)flush();
+        else route.push(p);
+      }
+      flush();
+      if(snow||id==='lookout')passTransit(X,b,ink,gold);
+      raceService(X,runs,ink,gold);
+    }
+    let n=0;
+    const waterClear=p=>{
+      if(!X.free(p.x,p.z,174,202))return false;
+      for(const [kind,x,,z] of LF.sites)if(kind==='carrier'&&Math.hypot(p.x-x,p.z-z)<820)return false;
+      for(const dx of [-135,0,135])for(const dz of [-104,104]){
+        if(X.H(p.x+dx*p.tx-dz*p.tz,p.z+dx*p.tz+dz*p.tx)>X.wl-3)return false;
+      }
+      return true;
+    };
+    for(let i=0;i<8;i++){
+      const u=.07+i*.113,sd=i%2?-1:1;
+      if(sea||id==='coast'){
+        const opts={sea:true,deep:12,kr:174,span:1100,gap:69,waterClear};
+        const c=lfSpot(X,u,sd,245,560,opts)||lfSpot(X,u,-sd,245,620,opts);
+        if(c){raceMarina(b,c,ink,gold,id==='coast');n++;if(sea||i%2===0)continue}
+      }
+      if(sea)continue;
+      const opts={kr:175,gap:20,span:820,slope:.35};
+      const c=lfSpot(X,u,sd,196,360,opts)||lfSpot(X,u,-sd,192,367,opts);
+      if(!c)continue;
+      if(district(X,b,map,c,i)){
+        n++;const p=X.at(c.u,42*Math.sin(c.u*20));
+        if(p.y>X.wl+2)map.line([p,c],20);
+      }
+    }
+    X.K.districts=n;
+  }
+  map.end();
+  if(b.P.length)b.mesh(null,'venue-'+id,4300);
+}
+// The main stand and timing tower share a concourse with team garages and
+// service vehicles. All solid pieces are one vertex-colour draw. No shadow pass.
+function venuePits(X,terrace){
+  const [ink,gold,wall]=VENUE[X.C.id], navy='#203044',glass='#296181',cream='#fff7e0';
+  const b=new LBag(), box=(...p)=>b.add('box',...p), deck=X.C.deck, floor=deck?X.wl:0;
+  const teams=[ink,gold,'#18888a','#ef5831','#3e68a5',ink];
+  for(const s of [-1,1]){
+    const z=s*151, start=deck?-365:-1510, end=114;
+    box('#78838c',(start+end)/2,floor-6,z,end-start,6.22,84);
+    box('#374757',(start+end)/2,floor-4,s*110,end-start,5.7,4);
+    for(let x=start+13,j=0;x<end-9;x+=26,j++){
+      box(j%2?ink:cream,x,floor+1.65,s*110,25.96,3.8,4);
+      if(j%5===0){
+        box(navy,x,floor+1,s*116,1,26,1);
+        box(j%2?gold:ink,x,floor+10,s*116,1.1,17,5);
+      }
+    }
+    const stand=new T.Mesh(terrace.geometry,terrace.material);
+    stand.position.set(-237,floor,z-s*13);stand.rotation.y=s>0?Math.PI:0;
+    stand.name='venue-fans';lfReg(stand,stand.position,133,2800);
+    LF.keep.push(-237,z,115);
+    // Cantilever roof and end trusses leave the entire crowd visible from the course.
+    for(let i=-2;i<=2;i++){
+      box(navy,-237+i*53,floor,s*179,3,47,4);
+      box(cream,-237+i*53,floor+45,s*156,3,2.2,54,0,s*.1);
+    }
+    box(ink,-237,floor+47,s*156,226,2,56,0,s*.1);
+    box(gold,-237,floor+48.5,s*129,226,3,2);
+    box(cream,-237,floor+47.2,s*155,226,2.3,6,0,s*.1);
+    if(deck)continue;
+    // Two racetrack access lanes with painted edges and turnout markings.
+    box('#565e66',-908,.2,z,1100,.1,76);
+    for(let i=0;i<26;i++)box(cream,-1435+i*42,.31,s*130,19,.1,1.7);
+    box(gold,-910,.31,s*143,1084,.1,1.6);
+    for(let i=0;i<10;i++){
+      const x=-1082+i*66,c=teams[i%teams.length];
+      if(s<0){
+        box(wall,x,.35,z-18,64,20,39);
+        box(navy,x,1,z+2,54,16,1.6);
+        box(glass,x,16,z+3,53,2.6,1);
+        box(c,x,20,z-14,65,3,52);
+        box(cream,x,23,z-15,63,.8,41);
+        box(c,x,16,z+11,65,4,2);
+        for(const dx of [-29,29])box(cream,x+dx,0,z+10,1.5,19,1.5);
+        box(cream,x+26,.35,z+10,1.3,.2,14);
+      }else{
+        box(cream,x,15,z+12,56,2,36);
+        b.add('pyr',c,x,17,z+12,57,15,37);
+        box(ink,x,2,z+29,54,13,1);
+        for(const dx of [-25,25])box(navy,x+dx,0,z-4,2,16,2);
+      }
+      // Parked support vans, with contrasting windshields, bumpers and wheels.
+      if(i%3!==1){
+        const u=x+(i%2?10:-10), v=s*152;
+        box(navy,u,1,v,16,2,9);box(c,u,3,v,17,4,8);
+        box(glass,u+2,7,v,10,3.6,7);box(cream,u+2,10.6,v,11,.85,8);
+        for(const dx of [-5,5])box(navy,u+dx,.3,v,3.7,4,9.5);
+        box(cream,u+8.6,3.6,v,.5,1.6,7);
+      }
+    }
+    for(const x of [-1040,-900,-760,-620,-480])LF.keep.push(x,s*168,82);
+  }
+  // The carrier has its own flight deck and tower. Keep the ship clear.
+  if(!deck){
+    const x=-384,z=-159;
+    for(const [y,h,w,c] of [[0,9,21,navy],[9,44,15,wall],[45,5,15.5,ink],[53,4,27,navy],
+        [57,3,25,cream],[60,15,23,glass],[75,4,26,ink],[79,1,26,gold],[80,5,11,cream],[85,14,1.2,navy],[99,3,2,gold]]){
+      b.add('cyl',c,x,y,z,w,h,w);
+    }
+    for(let i=0;i<10;i++)box(cream,x+22.9*Math.cos(.2*Math.PI*i),59,z+22.9*Math.sin(.2*Math.PI*i),1.7,17,1.7);
+    LF.keep.push(x,z,39);
+    for(const s of [-1,1]){
+      for(const u of [-1350,-1210]){
+        box(wall,u,0,s*158,125,30,59);
+        b.add('prism',ink,u,30,s*158,128,16,66);
+        box(navy,u,0,s*128,104,24,1);
+        for(let i=-2;i<=2;i++)box(glass,u+i*20,16,s*127,17,6,1);
+        X.shade(u,s*158,79,.74);
+      }
+    }
+  }
+  if(!deck){
+    box('#586270',-86,-.6,0,390,.86,137);
+    for(const s of [-1,1]){
+      box(cream,-86,.26,s*64,390,.09,2);
+      box(ink,-86,.26,s*58,390,.09,7);
+      for(let i=0;i<8;i++)box(gold,-261+i*49,.35,s*58,20,.06,7);
+      for(let i=0;i<4;i++)box(cream,-252+i*58,.31,s*21,6,.08,47,s*-.48);
+    }
+    for(let j=0;j<2;j++)for(let i=0;i<16;i++)
+      box((i+j)%2?cream:navy,-4+j*8,.35,-60+i*8,8,.13,8);
+  }
+  skAO(b,0,floor,floor+34,.4);b.mesh(null,'venue-pits',3600);
+}
+
 function lfGrandstand(X, th, len){ len = len || 130; const H = X.H, wl = X.wl; let sd = 0, zAbs = 170;
   for(const [s, z] of [[-1, 170], [1, 170], [-1, 200], [1, 200]]){ const x = 40, g = H(x, s*z); if(g > wl + 2 && X.slope(x, s*z) < .3 && Math.abs(H(x, s*(z + 30)) - g) < 14){ sd = s; zAbs = z; break; } }
   if(!sd){ sd = -1; zAbs = 190; }
   const anchor=lfPlaceStand(X, th, len, 40, sd, zAbs, true);
-  const side=-sd, z=side*184, y=Math.max(wl,H(0,z),H(-95,z),H(95,z));
+  const side=-sd, z=side*144, y=Math.max(wl,H(0,z),H(-95,z),H(95,z));
   const block=finishTerrace(220,th.roof,th.roof2);
   block.position.set(0,y-1,z);block.rotation.y=side>0?Math.PI:0;
   LF.geos.push(block.geometry);LF.mats.push(block.material);LF.texs.push(block.material.map);
   lfReg(block,block.position,165,2400);LF.keep.push(0,z,125);
-  LF.anim.push(t=>block.userData.pulse(t));return anchor; }
+  LF.anim.push(t=>block.userData.pulse(t));venuePits(X,block);return anchor; }
 
 /* ===== third pass, shared hero pieces: houses and cabins, pines, crags, sailboats, palms ===== */
 /* a two-storey gabled house, front +z: o = {W, D, H, wall(y) colour fn or colour, base, roof, snow, shutter, trim, balcony, chimney, dormer, porch, flower} */
@@ -10828,7 +11339,15 @@ function prSkyline(group, H, place, nearPath, slopeAt, shadeDot, water, beside, 
   const cityM = new T.MeshStandardMaterial({map:prWinTex(), roughness:.35, metalness:.12, vertexColors:true}), R = lfRng(77);
   const cb = new LBag().uv(), pal = ['#ffffff', '#cfe0f5', '#f3e2c4', '#d5efe4', '#c4cff5', '#f6d6cf'], list = [], tile = (x, y, z, nx, ny, nz)=>{ if(ny > .75) return [.03, .97]; const h = Math.hypot(nx, nz) || 1; return [(-nz*x + nx*z)/h/56, y/48]; };
   cb.uv(tile);
-  place(220, (y, x, z)=>y > water + 4 && slopeAt(x, z) < .25 && !nearPath(x, z, 170), (x, y, z)=>{ const w = 50 + Math.random()*60, ht = 80 + Math.pow(Math.random(), 1.6)*360, d = w*(.7 + Math.random()*.6), ry = Math.round(Math.random()*2)*Math.PI/4, c = pal[Math.floor(Math.random()*pal.length)], c2 = lfMulC(c, .93), c3 = lfMulC(c, .86), y0 = y - 2;
+  const cells=new Set();
+  place(220, (y,x,z)=>{
+    const px=Math.round(x/300)*300,pz=Math.round(z/300)*300;
+    if(cells.has(px+'/'+pz)||Math.abs(pz)<390&&px>-2250&&px<500)return false;
+    return H(px,pz)>water+6 && slopeAt(px,pz)<.18 && !nearPath(px,pz,210);
+  }, (x,y,z)=>{
+    x=Math.round(x/300)*300;z=Math.round(z/300)*300;y=H(x,z);
+    cells.add(x+'/'+z);
+    const w = 50 + Math.random()*60, ht = 80 + Math.pow(Math.random(), 1.6)*360, d = w*(.7 + Math.random()*.6), ry = Math.round(Math.random())*Math.PI/2, c = pal[Math.floor(Math.random()*pal.length)], c2 = lfMulC(c, .93), c3 = lfMulC(c, .86), y0 = y - 2;
     const tall = ht > 190, mid = !tall && ht > 120, f = tall ? .42 : mid ? .7 : 1; list.push({x, y:y0, z, w:w*f, d:d*f, h:tall ? ht*.96 : ht + 2, ry, r:Math.max(w, d)*.75});
     if(ht > 190){ const h0 = ht*.68, h1 = ht*.2; cb.add('box', c, x, y0, z, w, h0 + 2, d, ry); cb.add('box', c2, x, y0 + h0, z, w*.74, h1, d*.74, ry); cb.add('box', c3, x, y0 + h0 + h1, z, w*.42, ht*.08, d*.42, ry); cb.beam('cyl6', '#aab4c0', x, y0 + ht*.96, z, x, y0 + ht*1.12, z, 1.1, .3); }
     else if(ht > 120){ const h0 = ht*.82; cb.add('box', c, x, y0, z, w, h0 + 2, d, ry); cb.add('box', c2, x, y0 + h0, z, w*.7, ht*.18, d*.7, ry); }
@@ -20771,12 +21290,22 @@ function crDeck(group){
   [-1, 1].forEach(s=>{ const e = new T.Mesh(new T.BoxGeometry(len, 1.6, 1.6), glow); e.position.set(cx, y + .2, s*(W/2 + .2)); group.add(e); });
   const posts = new T.InstancedMesh(new T.BoxGeometry(2.2, 9, 2.2), glowP, 2*Math.ceil(len/60)), d = new T.Object3D(); let n = 0;
   for(let x = x0 + 20; x < x1; x += 60) [-1, 1].forEach(s=>{ d.position.set(x, y + 4.5, s*(W/2 - 2)); d.updateMatrix(); posts.setMatrixAt(n++, d.matrix); }); posts.count = n; group.add(posts);
+  // Projecting observation decks on the two supports, below the racing surface.
+  const pavilions=new LBag();
+  for(const px of [R_FRONT-300,R_FRONT-20])for(const side of [-1,1]){
+    const z=side*98;
+    pavilions.add('box','#283252',px,y-32,side*60,106,13,116);
+    for(const [dy,w,h,col] of [[-27,110,6,'#28cee1'],[-21,103,17,'#16233e'],[-4,112,4,'#dc459d']])
+      pavilions.add('box',col,px,y+dy,z,w,h,45);
+    for(let i=-3;i<=3;i++)pavilions.add('box','#83dfeb',px+i*14,y-20,z+side*23,2,15,1);
+  }
+  const pm=new T.MeshBasicMaterial({vertexColors:true}),platforms=new T.Mesh(skGeo(pavilions),pm);
+  platforms.name='venue-pits';group.add(platforms);M.push(pm);
   CR.mats = (CR.mats || []).concat(M);
 }
 function crGate(group, curve){
   const p = curve.getPointAt(0), xm = p.x/FT, ym = p.y/FT + CR.gateUp, a = crWall(xm, ym, 0, 0, -1, 70), b = crWall(xm, ym, 0, 0, 1, 70), w = (a + b + 2)*FT, zc = (b - a)/2*FT;   // (16 m over the line: under the helicopter lane, 254 m and up)
-  const ban = crTex(1024, 128, (g, W, H)=>{ g.fillStyle = '#d62828'; g.fillRect(0, 0, W, H); for(let i = 0; i < W/16; i++){ g.fillStyle = i%2 ? '#111' : '#fff'; g.fillRect(i*16, 0, 16, 12); g.fillStyle = i%2 ? '#fff' : '#111'; g.fillRect(i*16, H - 12, 16, 12); }
-    g.fillStyle = '#fff'; g.font = '900 64px Arial Black, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('FINISH', W/2, H/2 + 2); });
+  const ban = crTex(1024,128,(g,w,h)=>rallyBanner(COURSES.find(c=>c.city),g,w,h));
   ban.wrapS = T.RepeatWrapping; ban.repeat.set(Math.max(1, Math.round(w/260)), 1);
   const bm = new T.MeshStandardMaterial({map: ban, roughness: .6, emissive: '#ffffff', emissiveMap: ban, emissiveIntensity: .35}), steel = new T.MeshStandardMaterial({color: '#2c313b', roughness: .5, metalness: .6}), lamp = new T.MeshBasicMaterial({color: '#ffe9a8', fog: false});
   const beam = new T.Mesh(new T.BoxGeometry(14, 30, w), [bm, bm, steel, steel, steel, steel]); beam.position.set(p.x, ym*FT + 15, zc); beam.rotation.y = 0; group.add(beam);   // (the banner on the two long faces the racers fly at, +x and -x; red team, 2026-10-23: it was on the 14 ft ends against the walls, the gantry plain steel from the lap)
@@ -20784,6 +21313,13 @@ function crGate(group, curve){
   const gallery=finishTerrace(Math.min(w*.95,240),'#0c637d','#f6be2e',true);
   gallery.position.set(p.x-7,ym*FT+30,zc);gallery.rotation.y=-Math.PI/2;
   group.add(gallery);CR.gallery=gallery;
+  // Share the finishing crowd's atlas, animation and buffers on the starting balconies.
+  for(const side of [-1,1]){
+    const fans=new T.Mesh(gallery.geometry,gallery.material);
+    fans.name='venue-fans';fans.scale.set(105/(Math.min(w*.95,240)),.77,.88);
+    fans.position.set(R_FRONT-300,CR.deckM*FT,side*81);fans.rotation.y=side>0?Math.PI:0;
+    group.add(fans);
+  }
   CR.mats = (CR.mats || []).concat([bm, steel, lamp,gallery.material]); CR.gateW = [a, b];
   (CR.solid = CR.solid || []).push({x: xm, z: (b - a)/2, y0: ym - .5, sx: 4.5, sz: a + b + 2, sy: 10});   // for the camera (crInBr) and the dodge (CR.brK, crBridges)
 }

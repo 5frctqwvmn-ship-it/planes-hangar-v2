@@ -230,3 +230,35 @@ At 21:39 UTC, tools/test/city-detail.cjs compared a frozen 390 by 844 Sky City l
 - Packaged the separate owner preview from source 55e29d3 and verified the archived index matches the staged game with local vendor scripts. No V1 or public Pages update. Verify the owner's cockpit review and phone performance before promotion. Resolution recovery costs GPU work and the software tests cannot estimate phone FPS, battery life or thermals.
 
 At 21:45 UTC the owner-only preview reached version 6. All 536 staged files matched the tested game or the local copies of the five scripts. Keep comparison images private and use the reproducible browser checks in the repository.
+
+## 2026-12-15 22:45 UTC | Windshield placement
+Compared all 26 aircraft head on and at a quarter turn in the previous preview. In index.html, separated windshield identification from transparency, tagged Ozzie's solid glass, and fitted Otto's offset crew pod and Baby Beluga's lower cockpit using the hull sections. Added joined defaults for misplaced pairs, retaining saved overrides. The first diagnostic pass restored the glass targets but still clipped Beluga's pupils. Inspect fitted surfaces and other aircraft at both angles next. Stationary propellers can hide faces at eye level.
+
+## 2026-12-15 22:47 UTC | Recessed cockpit review
+The fitted pair renders on Otto's crew pod and under Beluga's hold. The inspection also exposed partially buried lower pupils on several deep windshields. Tuned shield offsets and joined eyelids in index.html. Recheck head-on and at a quarter turn, especially the helicopters and Concorde.
+
+## 2026-12-15 22:47 UTC | Race paddock
+index.html now pairs course-specific finish signage with covered grandstands, team garages, hospitality, pit crews' support vans, a timing tower and marked service lanes. Reused the existing animated fan mesh and material. Carrier keeps its own deck and the city uses observation decks below the elevated start. Check clearance, culling and readability from the race camera next.
+
+## 2026-12-15 22:50 UTC | Districts and road networks
+Added course-specific villages, stepped courts, marinas and city blocks to index.html. Roads use the existing terrain texture's spare channels, with the shade canvas oriented to the height grid. The runway now has markings through the finish. Early paddock views from Farmfield, Lighthouse Coast and Carrier showed the fans and garages but a bare finish apron. Check the full circuits, placement counts, disposal, GPU load and close passes. Adjusted the small Comet windshield in the same pass.
+
+## 2026-12-15 22:52 UTC | Activity in the passes
+Snowcap's villages were hidden from some flight views. Added lift towers, cables, stations and gondolas along the open sides of the passes in index.html. Added one instanced service vehicle draw per eligible course, sharpened terrain masks and differentiated Metro's crossings and sidewalks. Building and road detail uses the current terrain map and existing materials. Verify overhead, coverage, placement and hill clearance on these changes next.
+
+## 2026-12-15 22:54 UTC | Sight lines and spacing
+The first integrated build passed all 12 smoke checks. Further visual inspection found sailboats too close to passing vessels, and Lookout resembled the two snowy courses. Updated index.html to respect water reservations and shore depth, use timber observation huts on Lookout, reuse the Sky City crowd at the starting balconies and clear Bristles' stationary nose gear. Recheck the final build and both coastal layouts, including the number of sites successfully placed.
+
+## 2026-12-15 22:56 UTC | Front visibility
+Ray checks against the parked aircraft show Otto and Beluga unobstructed, but a low view can look straight into a spinner or a long nose on a taildragger. Set the default hangar elevation relative to gear tilt in index.html where there is no custom view. Kept free orbit and actual geometry intact. Expanded tools/test/courses.cjs to check shared spectator buffers, finite geometry and district placement. Recheck saved choices, manual orbit and the latest smoke run.
+
+## 2026-12-15 22:58 UTC | Reproducible rendering checks
+Added tools/test/faces.cjs and tools/test/venue-views.cjs, exposing build and camera references only in tools/test/probe.cjs. Verify the 26 default face meshes, windshield targets and two unobstructed ray samples on the named fitted faces. Capture identical course views with draw and triangle counters before JPEG readback. These are structural checks and images, not frame-time benchmarks. Keep inspection images outside the public repository.
+
+## 2026-12-15 23:01 UTC | Venue review build
+Published owner-only preview 7 from Sites source 16ebcb60940d45a47abd61cd7cffbd66acc0b0fe. Compared 536 staged files to the V2 checkout including the five local vendor script substitutions. Updated docs/handoff/11_INTEGRATION.md with camera-specific scene counts, decisions, and reproduction steps. No changes to either production branch, audio, child records or quality settings.
+
+- Static passed with the existing warning for 27 untranslated UI keys. Smoke passed 12/12 on the final build. The second round trip had 9 more geometries and 0 more textures. This short run cannot establish a long-term memory bound.
+- The course test loaded all 11 races and verified fan geometry sharing, finite positions and the Sky City pointer behavior. Inspected landscape launch with both racers visible. The warm frames preceded the reveal and audio. Canceling preparation did not emit deferred audio. The six-interval software-rendered Sky City launch sample averaged 1,508 ms per interval under concurrent testing. It is not a device benchmark.
+- Captured 26 head-on and 26 angled views. Both fitted faces had clear rays through both sampled pupil positions. Eleven parked-aircraft probes did not have two clear horizontal samples, including propeller, high-nose and twin layouts. The ray test alone cannot grade their expressions. Review these manually on the phone, including the F-18, DH.88 and biplanes. Do not infer all faces are always visible.
+- The paired course captures passed at 640 by 360 with no browser errors. More scenery can add work, especially at Metro. No iPhone FPS, thermal or battery claim. Await owner feedback before any production release.

@@ -2,6 +2,28 @@
 
 Start with [image quality and cockpit QA](../qa/DETAIL.md). It supersedes the touch quality tradeoffs in [the previous startup experiment](../qa/SKY_START.md). Keep the two-frame startup and sound sequencing. The owner rejected the reduced detail.
 
+## Venue and face review, 15 December 2026
+
+Compare the integration branch against 064593d. Preserve the routes and original aircraft. The pass is awaiting owner and device review. Image quality settings are the same as the preceding preview.
+
+- In index.html, prepareGLB tags identified windows before making them opaque. computeExtras uses this tag for both glass targeting and filtering. Ozzie's solid window opts in. crewWindshield projects the existing animated canvas onto Otto's asymmetric crew pod or Baby Beluga's lower fuselage. It avoids the hinged upper door. It only takes over for joined windshield eyes. The face editor and stored overrides still take precedence. The parked opening view accounts for a nose-high stance without changing the manual orbit.
+- VENUE sets the palette for the finish sign, pit wall, garages and outlying structures. venuePits uses a single solid batch plus two copies of the existing animated spectator geometry sharing the atlas and uniforms. The carrier keeps its deck clear. The separate Sky City builder has its own deck platforms, reused fan geometry and course banner. No new driving input or gameplay changes.
+- venueDistricts adds farmyards, cliff settlements, alpine stations, lookout huts, temples and waterfronts. Metro aligns the towers with the roads. The terrain shade texture now stores shade, paving and verge in RGB and has flipY disabled to match world Z. Keep the existing red channel when adding anything to the map. The tower grid uses the fourth component of uExt. No additional terrain texture sampling. Objects belong to lifeFree or crFree. Keep dynamic boats' reservations and the flight corridor clear.
+- Run tools/test/faces.cjs, courses.cjs and venue-views.cjs under Node using the setup below. Comparison captures accept SOURCE pointing at an exported 064593d index.html and BASELINE=1. Use a fresh profile. Inspect both angles since a mesh can exist while its pupils are hidden. The face tester requires the two named fitted surfaces to be clear and prints obstruction diagnostics for every plane. A level ray can meet blades, a cowl or a high nose before it meets the eyes. F-18 and the small twins also need visual review at phone scale. Do not render eyes through opaque surfaces.
+
+### Measured scene cost
+
+Chromium with software WebGL, 640 by 360, Enhanced, trial seed 34, no racers. The four images use the same camera coordinates across builds. Counts are whole visible scenes from renderer.info.render before image readback. Random scenery can vary when earlier course generation consumes different numbers of random values. Use these as workload examples, not as timing results.
+
+| Camera | Old calls | New calls | Old triangles | New triangles |
+| --- | ---: | ---: | ---: | ---: |
+| Farmfield finish | 181 | 186 | 458,554 | 476,874 |
+| Metro at 45% | 146 | 151 | 284,786 | 339,082 |
+| Snowcap at 45% | 86 | 81 | 247,272 | 237,762 |
+| Coast at 45% | 121 | 126 | 262,493 | 267,111 |
+
+Next check sustained race timing on an actual phone with the meter, especially Metro and the two alpine routes. Inspect camera clearance during cutaways, moving boats and parked front views with custom paint. The fixed overview does not establish phone performance. Keep production untouched pending review.
+
 ## Current phone rendering
 
 - Auto and Enhanced use antialiasing, fixed hangar and race ratios up to 2 and 1.5 respectively and 2048 shadows where enabled. This includes Sky City Sprint at 1.5 with its regular race facade shader. Keep changes to the touch GPU queue separate from resolution. Performance and the standalone showcase's Fast option are explicit opt-ins to lower resolution.
