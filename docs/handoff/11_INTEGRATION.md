@@ -4,7 +4,7 @@ Use preview/enhanced-engine-and-learning. Parent 6c97967 includes main 2a615d5. 
 
 ## Red Arrow
 
-Open ?compare&quality=enhanced for the real hangar. Tap the mode chip to switch finishes, or Learn > Grown-Up Options for a saved preference. The chip does not persist. The existing paintPatch runs after material construction. Both modes use corrected seat heights. Only the hangar builds rim geometry and a single contact quad. The race and traffic use standard materials. No whole-screen filter, extra camera or mirror in the game. The source studio prototype used a darker floor and lighting environment. Approval for other aircraft is outstanding.
+Open ?compare&quality=enhanced for the real hangar. Tap the mode chip to switch finishes, or Learn > Grown-Up Options for a saved preference. The chip does not persist. The existing paintPatch runs after material construction. Both modes use corrected seat heights. Only the hangar builds rim geometry and a single contact quad. The race and traffic use standard materials. No whole-screen filter, extra camera or mirror in the game. The source studio prototype used a darker floor and lighting environment. The subsequent fleet pass was requested separately. The full physical paint path remains specific to Red Arrow pending review.
 
 ## Performance
 
@@ -14,4 +14,40 @@ Auto responds to sustained wall-clock stalls. Performance additionally limits sh
 
 ## Carryover corrections
 
-Saved math and letter levels respect parent limits. Capitals-only skips level five in selection and restore. Letter events record strings and chosen words. Spanish is no longer silently reset by opening Learn. Progress recording and Word Pilot updates follow separately.
+Saved math and letter levels respect parent limits. Capitals-only skips level five in selection and restore. Letter events record strings and chosen words. Spanish is no longer silently reset by opening Learn. See the local journal and reading sections below.
+
+## Current review build
+
+Start at the preview root to use the regular picker. Open ?compare&quality=enhanced for Red Arrow. Tap the chip on the assembled plane to toggle the surface treatment. The query takes precedence over preferences on reload. Both sides use corrected seats, smoother glass geometry and the new hangar. Explicit Original restores a translucent Hawk canopy for this comparison. Normal preview profiles use opaque glazing. The hand-painted eye surfaces, decal hooks, livery and drawing uniforms remain in place. The profile uses the existing environment map. It does not re-render a reflection scene.
+
+Other aircraft share a low-cost finish policy in prepareGLB. Keep the original livery and geometry. Windows use part and object names, including VTN, vitre and verre. Remaining transparent nose details and a beacon should stay separate from the cabin. Mixed aircraft assets still vary in detail. Contact shadows are disabled on the paired aircraft. Review the three-quarter sheet and verify close shots before claiming parity across every mesh.
+
+The supplementary grandstand has 162 vehicle spectators per ordinary course and 180 at Sky City. These use a single texture and stepped geometry with a small shader animation, alongside existing detailed vehicles. The new block has no shadow pass. The building, track and crew are original assets. City Sprint retains its traffic AI and no longer takes flight controls from drag gestures. City showcase is separate. Race setup promotes the aircraft on screen and fills around explicit picks, including when a previous random slot becomes the new lead. An intentional deselection is still respected within the picker.
+
+## Local journal and reading
+
+- learning.js owns IndexedDB hangar-v2-local v1. V2 events carry source, sequence and schema 2. IndexedDB keys combine session ID and sequence, or original serialized legacy event plus occurrence number. An identical import is idempotent. Legacy origins can include V1. Never clear hangar-pgq. Do not assume events crossing origins are available in a separate preview.
+- progress.html reads without starting a game. The period picker filters activity and first picks. The suggestions are all-date recent windows. Export includes all dates in version 2. Versions 1 and 2 merge additively. Browser-only storage is subject to eviction. No audio recordings, remote learning uploads or real histories belong here. Protect backup files. The journal currently reads the full event store into memory. Exercise multi-year volume, concurrent tabs and quota failure before calling it durable under all conditions.
+- pilot.js uses separate Beginning, Ending, Middle, Build, Change, Read, Listen and Sentence records. The most recent 24 first tries per skill count. Require at least 10 tries, 2 sessions and 4 words. Only unassisted correct first choices with at least 3 options count toward the score. Thresholds of 95, 85, 70 and 50 percent are game tuning. Retry events are separate and correct intermediate letters are part events. Optional support is interleaved with fresh attempts to allow recovery. The scheduler mixes practice, challenges and previously missed or older examples. It does not implement a fixed percentage curriculum.
+- Read and Sentence show print before optional speech. Sentence currently tests jet colors. Help plays recorded words in sequence. Build attaches illustrated aircraft components and triggers takeoff, separate from the 3D Build Ruler. The sound target is a letter preference. Contrast cards use recorded whole words. This remains a small English prototype. It does not establish independent reading, use ASR, or model phoneme blending. No individual learning data was used. Advanced math and Letter Race caps depend on Grown-Up Options. The existing races retain their level structure.
+- Audio still uses voParse for eligible MPEG-2 Layer III frames and whole-pack fallback for other encodings. The English prompt inventory includes generated forms and question variants. Letter packs found are lt1, lt3, lt4 and lt5 plus their -q variants. No lt2 assumption. No new recordings or voice transformations. Future work should validate a small natural voice sample, including 44.1 kHz playback, before any large generation run.
+
+## Reproducible checks
+
+Use npm run test:static and npm run test:smoke. Also run node --check for learning.js and pilot.js. Serve on port 8811 with the vendor scripts described above. From the repo root run node tools/test/NAME.cjs, using each test name below.
+
+| Name | Coverage |
+| --- | --- |
+| hawk | Matched cameras, two finishes, orientation change |
+| fleet | Roster, guest preservation and model captures |
+| courses | Eleven courses, placement detail views, city pointer and hint |
+| flight and winner | Ruler, solo button, race and forced finish, active winner maneuver |
+| learning | Synthetic round, replay, assistance, missed answers, abandonment, promotion and local backup |
+| teaching | Generated prompt presence, English offset bounds and sample decoding vs whole packs |
+| repeat | Interleaved controls on a single initialized course |
+| compare | Separate previous and preview browsers, launch shot and fixed seeds. First export the previous index as directed in the file |
+| meter | Mobile layout and meter reset on quality toggle |
+
+For phone measurements open ?compare&meter in Chrome on iOS. The optional display samples intervals between observed rendered frames, up to 120, resetting when sections or modes change. Ignore the initial small sample. Record device, orientation, quality, racer count, course and phase. Use identical routes for comparison. This meter sends no data and does not measure battery, GPU execution or temperature. Timing probes run separately from screenshot capture.
+
+See [review evidence](../qa/README.md). No owner approval, real iPhone check or long-duration stability result has been recorded.

@@ -1,0 +1,10 @@
+boot 6235 [ 'dromader', 26 ]
+switch 4731
+original {"n":50,"mean":161.79,"p50":174,"p95":380,"p99":513,"max":513,"js":0.43,"submit":2.29,"long":1,"pr":1,"calls":80,"tris":37491,"geos":145,"texs":51,"progs":21,"heap":25619020}
+enhanced {"n":50,"mean":247.54,"p50":237,"p95":489,"p99":582,"max":582,"js":0.36,"submit":3.91,"long":0,"pr":1,"calls":84,"tris":39221,"geos":145,"texs":51,"progs":21,"heap":17702296}
+enhanced {"n":50,"mean":262.44,"p50":214,"p95":499,"p99":751,"max":751,"js":0.48,"submit":2.22,"long":0,"pr":1,"calls":84,"tris":39221,"geos":145,"texs":51,"progs":21,"heap":17988512}
+original {"n":50,"mean":310.08,"p50":280,"p95":669,"p99":952,"max":952,"js":0.37,"submit":2.05,"long":0,"pr":1,"calls":80,"tris":37491,"geos":145,"texs":51,"progs":21,"heap":18038300}
+launch-original {"n":50,"mean":684.02,"p50":657,"p95":1468,"p99":1706,"max":1706,"js":2.46,"submit":46.85,"long":5,"pr":1,"calls":70,"tris":191110,"geos":252,"texs":60,"progs":42,"heap":78639381}
+launch-auto {"n":50,"mean":325.89,"p50":243,"p95":865,"p99":887,"max":887,"js":25.83,"submit":3.83,"long":2,"pr":0.6,"calls":70,"tris":191110,"geos":257,"texs":60,"progs":42,"heap":78721528}
+launch-auto {"n":50,"mean":262.34,"p50":238,"p95":475,"p99":684,"max":684,"js":17.45,"submit":2.92,"long":2,"pr":0.6,"calls":81,"tris":203252,"geos":258,"texs":60,"progs":42,"heap":79383659}
+launch-original {"n":50,"mean":383.97,"p50":394,"p95":746,"p99":831,"max":831,"js":0.81,"submit":2.89,"long":1,"pr":1,"calls":76,"tris":202286,"geos":258,"texs":60,"progs":42,"heap":79042783}

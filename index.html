@@ -978,17 +978,23 @@
   <div class="hsheet lsheet" id="learnSheet" role="dialog" aria-labelledby="lsTitle" hidden>
     <div class="hs-head"><b id="lsTitle"></b><button class="iconbtn" id="lsClose"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div id="practiceLinks"><button class="btn main" id="practiceStart">Word Pilot</button> <a href="progress.html" id="familyLink">Learning Progress</a>
-      <label id="qualityLabel" hidden>Red Arrow · Hangar
+      <label id="qualityLabel" hidden>Graphics
         <select id="hawkQuality" style="font:inherit;padding:8px;border-radius:12px">
         <option value="auto">Automatic</option><option value="performance">Performance</option>
         <option value="enhanced">Enhanced</option><option value="original">Original</option></select>
       </label></div>
     <div class="ls-grid" id="lsGrid"></div>
-    <dialog id="pilot" style="border:none;border-radius:22px;color:#173544;text-align:center;width:min(82vw,390px)">
-      <button id="pilotClose" class="btn ghost">Back</button><p id="pilotTask"></p>
+    <dialog id="pilot" style="max-height:85dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;border:none;border-radius:22px;color:#173544;text-align:center;width:min(82vw,390px)">
+      <button id="pilotClose" class="btn ghost">Back</button> <button id="pilotSkip" class="btn ghost">Skip</button><p id="pilotTask"></p>
+      <div style="overflow:hidden;background:linear-gradient(#a1ddff,#eff9ff);border-radius:18px;margin-bottom:10px">
+        <svg id="pilotPlane" viewBox="0 0 200 76" width="156" height="64" aria-hidden="true">
+          <g fill="#ce302d"><path d="M20 37L137 20Q165 18 185 40Q190 53 131 54L25 47Z"/><path fill="#1b435b" d="M131 22Q156 17 171 34H131Z"/><path fill="white" d="M25 41H185L180 45H25Z"/></g>
+          <g fill="#b72527"><path d="M24 41L11 8H28L63 37Z"/><path fill="#ffc841" d="M18 23L14 14H31L40 23Z"/></g>
+          <g fill="#feaf14"><path d="M84 44L41 70H76L135 44Z"/><path d="M80 28L54 7H86L113 23Z"/></g>
+        </svg></div>
       <strong id="pilotWord" style="font: bold 46px monospace;letter-spacing:.14em"></strong>
       <div id="pilotOptions" style="display:flex;gap:8px;justify-content:center;margin:20px 0"></div>
-      <button class="btn main" id="pilotHear">Hear word</button><p aria-live="polite" id="pilotHint"></p>
+      <button class="btn main" id="pilotHear">Hear word</button><p aria-live="polite" id="pilotHint" style="font-size:22px;min-height:28px"></p>
     </dialog>
   </div>
 
@@ -1006,6 +1012,8 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/DecalGeometry.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Sky.js"></script>
+<script src="pilot.js"></script>
+<script src="learning.js"></script>
 <script>
 (function(){
 const T = THREE;
@@ -1171,7 +1179,7 @@ async function svInit(){
     const [db, user] = await Promise.all([C.use('db'), C.use('user')]);
     const uid = db && user ? await user.id() : null;
     if(!uid){ SV.st = 'off'; return; }
-    SV.db = db; SV.base = 'data/users/' + uid + '/'; setTimeout(()=>{ try{ crSend(); pgSend(); }catch(e){} }, 3000);
+    SV.db = db; SV.base = 'data/users/' + uid + '/'; setTimeout(()=>{ try{ crSend(); }catch(e){} }, 3000);
     const snap = await svTry(()=>svDoc('save').get()), body = snap && snap.exists ? snap.data() : null;
     if(body && body.v !== 1){ SV.st = 'off'; SV.db = null; return; }   // saved by a newer version of the game: leave it alone
     const ck = body && body.keys && typeof body.keys === 'object' ? body.keys : {};
@@ -3382,8 +3390,8 @@ function buildHawk(T, lod, detailedGear=false){
   // ---- the canopy: one long bubble over both seats, its frames
   const cT = K.curve([4.6, 6.2, 8.4, 11, 13.4, 15.2, 16.4], [6.2, 7.5, 8.15, 8.45, 8.45, 8.1, 7.7]), cW = K.curve([4.6, 6.5, 10, 14, 16.4], [.55, 1.05, 1.22, 1.22, .9]), cY = K.curve([4.6, 10, 16.4], [6.05, 6.35, 6.7]);
   const CS = x=>{ const y = cY(x); return [y, cW(x), Math.max(.02, cT(x) - y), .02, 2.3, 2]; };
-  put(cab, loft(CS, 4.7, 16.3, n(28, 5), -PI/2, PI/2, n(26, 6), {ease: 1}), glassM, 'glass');
-  if(L < 2){ [[6.7, 6.95], [11.0, 11.22], [16.05, 16.3]].forEach(([a, b])=>put(cab, loft(CS, a, b, 2, -PI/2, PI/2, n(26, 6), {grow: .04}), red, 'cabframe'));
+  put(cab, loft(CS, 4.7, 16.3, n(40, 5), -PI/2, PI/2, n(32, 6), {ease: 1}), glassM, 'glass');
+  if(L < 2){ [[6.7, 6.95], [11.0, 11.22], [16.05, 16.3]].forEach(([a, b])=>put(cab, loft(CS, a, b, 2, -PI/2, PI/2, n(32, 6), {grow: .04}), red, 'cabframe'));
     [1, -1].forEach(s=>put(cab, loft(CS, 4.8, 16.3, n(16, 3), s > 0 ? PI/2 - .13 : -PI/2, s > 0 ? PI/2 : -PI/2 + .13, 1, {grow: .05}), red, 'cabframe')); }
   // ---- the gear: a main leg under each wing (they fold inward), the nose leg under the front seat
   [1, -1].forEach(s=>{ const leg = s > 0 ? 'gear-l' : 'gear-r', z = 5.6*s, gx = 19.2;
@@ -3564,10 +3572,12 @@ function hawkSurface(m,on){
   m.roughness=rough;m.metalness=metal;m.envMapIntensity=env;
   if(m.isMeshPhysicalMaterial){m.clearcoat=coat;m.clearcoatRoughness=blur}
   if(k==='canopy'){
-    m.color.setHex(on?0x112c44:d.stock[5]);
+    const original=hawkMode==='original';
+    m.color.setHex(original?0xffffff:0x112c44);
     const fade=m.opacity/d.baseOpacity;
-    d.baseOpacity=on ? 1 : d.stock[6];m.opacity=d.baseOpacity*fade;
-    m.depthWrite=on;m.side=on?T.FrontSide:T.DoubleSide;
+    d.baseOpacity=original?GLASS.opacity:1;m.opacity=d.baseOpacity*fade;
+    d.baseTransparent=original;m.transparent=original||fade<1;
+    m.depthWrite=!original;if(original){m.roughness=GLASS.roughness;m.metalness=GLASS.metalness}m.side=T.DoubleSide;
   }
   m.needsUpdate=true;
 }
@@ -3594,11 +3604,13 @@ compareHawk.style.cssText='position:fixed;top:calc(env(safe-area-inset-top) + 62
 compareHawk.onclick=()=>hawkSet(hawkEnhanced()?'original':'enhanced',false);
 document.body.append(compareHawk);
 // One transparent quad in aircraft feet. The three tire shadows share the fuselage texture.
-let hawkPad;
+let hawkPad,fleetPad;
 function hawkGround(){
-  const show=cur.def.id==='hawk'&&flight.mode==='parked'&&!SHOW.c&&!CE.on&&pivot.visible;
-  compareHawk.hidden=!(show&&hawkQuery.has('compare')&&!studioTab&&$('learnSheet').hidden);
-  if(!show||!hawkEnhanced()||!cur.steps[step].flight||gearNow>.01){
+  const isHawk=cur.def.id==='hawk';
+  const show=flight.mode==='parked'&&!SHOW.c&&!CE.on&&pivot.visible;
+  compareHawk.hidden=!(show&&isHawk&&cur.steps[step].flight&&hawkQuery.has('compare')&&!studioTab&&$('learnSheet').hidden);
+  if(fleetPad)fleetPad.visible=false;
+  if(!show||!hawkEnhanced()||!cur.steps[step].flight||gearNow>.01||cur.pair){
     if(hawkPad)hawkPad.visible=false;
     return;
   }
@@ -3612,13 +3624,20 @@ function hawkGround(){
       g.fillStyle=f;g.fillRect(-1,-1,2,2);g.restore();
     }
     spot(0,0,21,5.6,.47);spot(0,0,6,11,.18);
+
+    const copy=document.createElement('canvas');copy.width=384;copy.height=192;
+    copy.getContext('2d').drawImage(c,0,0,384,192);const soft=new T.CanvasTexture(copy);
+    fleetPad=new T.Mesh(new T.PlaneGeometry(1,.55),new T.MeshBasicMaterial({map:soft,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,toneMapped:false}));
+    fleetPad.rotation.x=-Math.PI/2;plane.add(fleetPad);
     for(const [x,z] of [[11.9,0],[-.2,5.08],[-.2,-5.08]]){
       spot(x,z,2.3,1.25,.35);spot(x,z,.98,.45,.8);
     }
     hawkPad=new T.Mesh(new T.PlaneGeometry(48,24),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,toneMapped:false}));
     hawkPad.rotation.x=-Math.PI/2;plane.add(hawkPad);
   }
-  hawkPad.position.y=cur.main[1]+.025;hawkPad.visible=true;
+  hawkPad.position.y=cur.main[1]+.055;hawkPad.visible=isHawk;
+  fleetPad.visible=!isHawk;
+  if(!isHawk){fleetPad.scale.setScalar(cur.size);fleetPad.position.set(cur.ctr.x,cur.main[1]+.055,0)}
 }
 function prepareGLB(def, gltf,hangarCopy=false){
   const wrap = new T.Group(); wrap.scale.setScalar(FT);
@@ -3646,13 +3665,25 @@ function prepareGLB(def, gltf,hangarCopy=false){
       c.userData.srcId = mt.uuid;
       if(c.map) c.map.anisotropy = renderer.capabilities.getMaxAnisotropy();
       const glassy = c.transparent && c.opacity < .95;
+      // Limit the opaque treatment to actual windows. Keep alpha for blades, lamps and decals.
+      const canopy=glassy&&(id==='cab'||names.some(n=>/glass|canop|windshield|window|cockpit|verre|verriere|vitre|VTN/i.test(n)));
       if(def.metal && !glassy){ c.metalness = .72; c.roughness = .32; }
       else if(!glassy){ c.metalness = Math.min(c.metalness, .15); c.roughness = Math.max(.35, Math.min(c.roughness, .75)); }
       c.envMapIntensity = def.metal ? 1.1 : .7;
       if(glassy){ c.color.set(GLASS.color); c.opacity = GLASS.opacity; c.roughness = GLASS.roughness; c.metalness = GLASS.metalness; c.envMapIntensity = GLASS.env; c.map = null; c.side = T.DoubleSide; }
+      if(canopy){
+        c.color.setHex(0x112c44);c.roughness=.16;c.metalness=.32;c.envMapIntensity=.7;
+        c.opacity=1;c.transparent=false;c.depthWrite=true;
+      }
       c.userData.baseOpacity = c.opacity; c.userData.baseTransparent = c.transparent;
       makePaintable(c); if(glassy) c.userData.glass = true;   // windows take paint only when "paint the windows" is on (glassOn)
       if(role)hawkSurface(c,hawkEnhanced());
+      else if(!glassy&&!c.userData.keep&&!c.userData.decal&&['body','tail','wing','wings','intake','cowl','cab','engine'].includes(id)){
+        // A satin finish for older airframes, tighter reflections on modern aircraft.
+        const vintage=['stearman','f4u','geebee','bv141','jung'].includes(def.id);
+        c.roughness=def.metal?.32:vintage?.51:def.jet?.32:.38;
+        c.envMapIntensity=def.metal?1.05:vintage?.57:.68;
+      }
       g.userData.mats.push(c); return c; });
     m.material = Array.isArray(m.material) ? cloned : cloned[0];
     m.castShadow = !(cloned[0].transparent && cloned[0].opacity < .95); m.receiveShadow = true;
@@ -4150,7 +4181,7 @@ function applyPaint(c){
   const bodySrc = new Set(); PAINT_REG[0].forEach(id=>{ const g = c.groups[id]; if(g) g.userData.mats.forEach(m=>{ if(m.userData.srcId) bodySrc.add(m.userData.srcId); }); });
   if(c.groups.cab) c.groups.cab.userData.mats.forEach(m=>{ const U = m.userData.paintUni; if(!U || m.userData.decal || m.userData.glass || !bodySrc.has(m.userData.srcId)) return;
     U.paintMix.value = p ? 1 : 0; if(!p) return; setU(U, 0); });
-  const gOn = glassOn(c);   // windows: painted with the fuselage scheme when the option is on, see-through otherwise
+  const gOn = glassOn(c);   // windows: painted with the fuselage scheme when the option is on, glass otherwise
   Object.values(c.groups).forEach(g=>g.userData.mats.forEach(m=>{ const U = m.userData.paintUni; if(!U || !m.userData.glass) return;
     U.pGlass.value = gOn ? 1 : 0; U.paintMix.value = p && gOn ? 1 : 0; if(!p || !gOn) return; setU(U, 0); }));
   if(c.def.id === 'p51d' && c.model){
@@ -4738,7 +4769,7 @@ window.addEventListener('popstate', ()=>{ if(NAV.ignore){ NAV.ignore--; return; 
 function openHangar(){ if(flight.mode === 'tour' || RACE.on) return; $('scrim').hidden = false; $('hangarSheet').hidden = false; syncUI(); say(UI[lang].pickPlane);
   const b = hangar.children[mi]; if(b && b.scrollIntoView) b.scrollIntoView({block:'nearest'}); }
 function closeHangar(){ if($('hangarSheet').hidden) return; $('scrim').hidden = true; $('hangarSheet').hidden = true; syncUI(); }
-function openRaceSetup(){ audio(); closeHangar(); closeStudio(); if(flight.mode !== 'parked') return; RACE.type = raceTypeSaved(); if(!RACE.sel){ RACE.sel = new Set(cur ? [cur.def.id] : []); RACE.fill = new Set(); } rsSurpriseRoll(); renderRaceSetup(); $('rsetup').hidden = false; syncUI(); }
+function openRaceSetup(){ audio(); closeHangar(); closeStudio(); if(flight.mode !== 'parked') return; RACE.type = raceTypeSaved(); rsLead(cur?.def.id); rsSurpriseRoll(); renderRaceSetup(); $('rsetup').hidden = false; syncUI(); }
 function closeRaceSetup(){ $('rsetup').hidden = true; syncUI(); }
 /* the start screen's Race now! (owner, 2026-10-28: "instead of Sky City, that button should just take you to the race where you pick a race"): home with the plane he has, then the picker, as the Learn sheet's races go (lsGo) */
 function fieldRaceNow(){ audio(); if(!FIELD.on || !cur || RACE.on || RACE.loading) return; NAV.hold = true;
@@ -4771,7 +4802,7 @@ document.addEventListener('keydown', e=>{ if(e.target && e.target.tagName === 'I
 
 const pointers = new Map(); let pinch0 = 0, zoom0 = 1;
 canvas.addEventListener('pointerdown', e=>{ tapStart = {x:e.clientX, y:e.clientY, t:performance.now()}; canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(crTouch(e, 'down')) return;   // Sky City Sprint: he steers his plane round the traffic
+  if(crTouch(e, 'down')) return;
   if(SC.on) return;   // Sky City: a tap only picks the next plane (on pointerup)
   if(FIELD.on){ if(pointers.size === 2){ const [a,b]=[...pointers.values()]; pinch0 = Math.hypot(a.x-b.x,a.y-b.y); zoom0 = FIELD.zoom; } return; }
   if(CE.on){ ceDown(e); return; }
@@ -4830,7 +4861,7 @@ function fitDist(az, el){
   let d = 0; const rx = _fr.x, ry = _fr.y, rz = _fr.z, ux = _fu.x, uy = _fu.y, uz = _fu.z, fx = _ff.x, fy = _ff.y, fz = _ff.z, cx = c.ctr.x, cy = c.ctr.y, kx = 1/(th*fw), ky = 1/(tv*fh);
   for(let i=0;i<P.length;i+=3){ const x = P[i] - cx, y = P[i+1] - cy, z = P[i+2], q = x*fx + y*fy + z*fz;
     const a = Math.abs(x*rx + y*ry + z*rz)*kx - q, b = Math.abs(x*ux + y*uy + z*uz)*ky - q; if(a > d) d = a; if(b > d) d = b; }
-  return Math.max(c.size*.45, d*1.07);
+  return Math.max(c.size*.45, d*(c.def.id==='hawk'&&F.W<F.H?1.28:1.07));
 }
 /* how far the camera can back away from the plane (along az, el) before a hangar wall or the roof gets in the way.
    The open door (the +x end) lets it continue outside. */
@@ -4880,32 +4911,27 @@ function frameGap(now){                         // milliseconds to wait between 
   if(window.__nopace) return 0;
   if(SC.on) return 1000/PACE.race;   // Sky City is filmed at the race's rate
   // the hangar runs at full speed while it is being used, and at race speed once nobody has touched it for a while
-  if(!RACE.on) return now - lastTouch > PACE.hangarIdle*1000 && flight.mode === 'parked' && !CE.on && !DR.stroke ? 1000/PACE.race : 0;
+  if(FIELD.on&&!FIELD.busy&&!FIELD.swoop&&FIELD.flyP==null&&now-lastTouch>3000&&FIELD.cam.fit&&camera.position.distanceToSquared(_fc)<.01)return 500;
+  if(!RACE.on) return now - lastTouch > PACE.hangarIdle*1000 && flight.mode === 'parked' && !CE.on && !DR.stroke && !SHOW.c ? 1000/PACE.calm : 0;
   if(RACE.phase !== 'results') return 1000/PACE.race;
   const idle = Math.min(RACE.clock - RACE.phaseT, (now - lastTouch)/1000);
   return idle < PACE.calmAfter ? 1000/PACE.race : idle < PACE.stopAfter ? 1000/PACE.calm : Infinity;
 }
+for(const ev of ['pointermove','resize','pageshow','visibilitychange'])window.addEventListener(ev,()=>{lastTouch=performance.now()},{passive:true});
 const ERR = {n:0, lost:0, last:''};
 function errNote(msg){ ERR.n++; ERR.last = String(msg).slice(0, 160); const el = $('errNote'); if(!el) return; el.hidden = false; el.textContent = ERR.last + (ERR.n > 1 ? ' (' + ERR.n + ')' : ''); }
 window.addEventListener('error', e=>errNote((e.message || 'error') + (e.lineno ? ' @' + e.lineno : '')));
 window.addEventListener('unhandledrejection', e=>{ const r = e.reason; if(r === 0 || r == null) return; errNote('async: ' + (r.message || r) + ' ' + ((r.stack || '').split('\n')[1] || '').trim().slice(-40)); });
 /* iPhones drop the WebGL context when graphics memory runs out; three.js keeps the scene and draws it again on restore */
 canvas.addEventListener('webglcontextlost', e=>{ e.preventDefault(); ERR.lost++; errNote('graphics reset ' + ERR.lost); try{ crCrumb('graphics lost'); crReport('gfxlost', 'graphics reset ' + ERR.lost); }catch(e2){} ctxCheck(); }, false);
-/* ---- play progress (owner, 2026-11-01: "track his progress, what he plays, what he gets right, what he gets wrong"). Each answer in the learning
-   games (number race, Letter Race, Say it!, Word Launch) is a line: the game, the level, the question (its plain fields), what he picked, right or
-   not, which try, and how long he took; each race is a line when it starts and when it ends. One db doc per session in the shared collection
-   'progress' (Claude reads it), written at most every 20 s and when the page hides; without a db (GitHub Pages) the sessions wait in localStorage. */
-const PG = {sid: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t0: Date.now(), ev: [], dirty: false, at: 0}, PG_Q = 'hangar-pgq';
+// Each event gets a stable per-session sequence. The shared legacy queue is read-only.
+const PG={sid:Date.now().toString(36)+Math.random().toString(36).slice(2,9),t0:Date.now(),ev:[],seq:0};
 function pgQ(q){ const o = {}; if(!q) return o; for(const k in q){ const v = q[k]; if((typeof v === 'number' && isFinite(v)) || (typeof v === 'string' && v.length < 60)) o[k] = typeof v === 'number' ? Math.round(v*100)/100 : v; if(Object.keys(o).length >= 14) break; } return o; }
-function pgLog(g, o){ try{ PG.ev.push(Object.assign({g, s: Math.round((Date.now() - PG.t0)/1000), lang}, o)); if(PG.ev.length > 600) PG.ev.shift(); PG.dirty = true; pgSave(); }catch(e){} }
-function pgSave(force){ if(!PG.dirty) return; const now = Date.now(); if(!force && now - PG.at < 20000) return; PG.at = now; PG.dirty = false;
-  const doc = {sid: PG.sid, start: new Date(PG.t0).toISOString(), last: new Date(now).toISOString(), ev: PG.ev};
-  let q = []; try{ q = JSON.parse(localStorage.getItem(PG_Q) || '[]'); }catch(e){} q = q.filter(d=>d.sid !== PG.sid); q.push(doc); while(q.length > 30) q.shift();
-  try{ localStorage.setItem(PG_Q, JSON.stringify(q)); }catch(e){} pgSend(); }
-async function pgSend(){ if(!SV.db || PG.busy) return; let q = []; try{ q = JSON.parse(localStorage.getItem(PG_Q) || '[]'); }catch(e){} if(!q.length) return; PG.busy = true;
-  try{ for(const d of q.slice()){ await SV.db.doc('progress/' + d.start.replace(/[^0-9]/g, '').slice(0, 14) + '-' + d.sid).set(d); if(d.sid !== PG.sid){ q = q.filter(x=>x.sid !== d.sid); localStorage.setItem(PG_Q, JSON.stringify(q)); } } }catch(e){}
-  PG.busy = false; }
-setInterval(()=>pgSave(), 20000); addEventListener('pagehide', ()=>pgSave(true)); document.addEventListener('visibilitychange', ()=>{ if(document.hidden) pgSave(true); });
+function pgLog(g,o){
+  const e=Object.assign({g,s:Math.round((Date.now()-PG.t0)/1000),lang},o,{v:2,source:'v2',seq:++PG.seq});
+  PG.ev.push(e);if(PG.ev.length>600)PG.ev.shift();
+  FlightLog.log(PG,e)
+}
 /* ---- crash reports (owner, 2026-11-01: "so the crash reports go to you automatically"). A trail of what the game was doing (CRP.crumbs: a line each time
    the screen, race, game or plane count changes, plus every error) and a snapshot of memory are kept in localStorage every 4 s. An iPhone that kills the
    tab for memory gives no event, so the next load looks: the last session never closed cleanly (pagehide) and was in front when it stopped -> a 'crash'
@@ -4969,6 +4995,7 @@ function frame(now){
 let shadowWorld = -1;
 function shadowFree(L){ if(L && L.shadow && L.shadow.map){ L.shadow.map.dispose(); L.shadow.map = null; } }
 function frameStep(now){
+  if((document.hidden||$('pilot').open)&&!window.__nopace)return;
   const gap = frameGap(now);
   if(gap && now - lastDraw < gap - 4) return;
   lastDraw = now;
@@ -4976,7 +5003,7 @@ function frameStep(now){
   const dt = Math.min(window.__dtmax || .05, (now-last)/1000); last = now;
   if(SHOW.c && SHOW.ctx === 'hangar') showGuard();   // (Sky City, a race, the start screen: the hangar's win show shuts at once)
   else if(AP.roofOff && !SHOW.c && (RACE.on || FIELD.on || SC.on || CE.on || studioTab || flight.mode !== 'parked' || app.dataset.mode !== 'home')) apRoofOff(false);   // (just after it ended, before the camera came back under the roof)
-  if(SC.on||FIELD.on||RACE.on){if(hawkPad)hawkPad.visible=false;compareHawk.hidden=true}
+  if(SC.on||FIELD.on||RACE.on){if(hawkPad)hawkPad.visible=false;if(fleetPad)fleetPad.visible=false;compareHawk.hidden=true}
   if(SC.on){ scFrame(dt); return; }
   if(ST.on || HD.on) return;   // a full-screen 2D mode covers the stage: do not draw the 3D scene behind it (battery, and the phone stays cool)
   if(RACE.on){ raceFrame(dt); return; }
@@ -5027,7 +5054,7 @@ function frameStep(now){
   const W2 = stage.clientWidth, H2 = stage.clientHeight;
   Object.entries(tagEls).forEach(([id,el])=>{ const g = G[id];
     const on = flight.mode==='parked' && cur.stepOf[id]===step && g.userData.enter && now-g.userData.enter.t0 > 700;
-    if(!on){ el.style.opacity = 0; return; }
+    if(!on){ if(el.style.opacity!=='0')el.style.opacity = 0; return; }
     av.copy(cur.anchors[id]); model.localToWorld(av); av.project(camera);
     if(av.z>1){ el.style.opacity = 0; return; }
     el.style.left = ((av.x+1)/2*W2)+'px'; el.style.top = ((1-av.y)/2*H2)+'px'; el.style.opacity = 1; });
@@ -10189,7 +10216,7 @@ function gcLivery(c, th, R){ const rg = k=>GC_REG[k];
 /* the kit: GC.T[type] = {body, arms:[geo], len, h}; front +x, ground y 0, centred in x */
 function gcKit(){ if(LF.gc) return LF.gc;
   const tex = new T.CanvasTexture(gcAtlas(LF.theme)); tex.encoding = T.sRGBEncoding; tex.anisotropy = 4; LF.texs.push(tex);
-  const mat = new T.MeshStandardMaterial({map:tex, vertexColors:true, roughness:.55, metalness:.08}); LF.mats.push(mat);
+  const mat = new T.MeshStandardMaterial({map:tex, vertexColors:true, roughness:.37, metalness:.13, envMapIntensity:.65}); LF.mats.push(mat);
   if(LF.theme){ const P = GC_PAL[LF.theme], v3 = h=>{ const c = new T.Color(h).convertSRGBToLinear(); return `vec3(${c.r.toFixed(3)},${c.g.toFixed(3)},${c.b.toFixed(3)})`; };   // (the paint's bright colours become the livery's: only on the paint part of the atlas, so glass, lamps, tyres and decals stay)
     mat.onBeforeCompile = sh=>{ sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `
       { float mx = max(vColor.r, max(vColor.g, vColor.b)), mn = min(vColor.r, min(vColor.g, vColor.b)), sat = (mx - mn)/max(mx, .001), lum = dot(vColor, vec3(.3, .59, .11));
@@ -10229,14 +10256,18 @@ function gcKit(){ if(LF.gc) return LF.gc;
   const dk = '#2c3036', mg = '#5a626c', blk = '#1d1f23', wh = '#f4f4f0', chrome = '#c9d0d6';
 
   /* 1. the forklift: sunny yellow, a dark counterweight with hazard stripes, the overhead guard, the mast; the forks lift (arm) */
-  { const Y = '#f2b81c';
+  { const Y = '#ffb525';
     B('paint', Y, 6.6, 2.6, 4.6, 0, 2.3, 0, {e:6, pe:7, top:xa=>xa > .3 ? 1 - (xa - .3)*.25 : 1});
     B('paint', mg, 2.4, 3.4, 4.9, -3.2, 2.7, 0, {e:4, pe:5}); quad('haz', 3.6, .8, -4.45, 2.0, 0, -Math.PI/2, .5);
     B('paint', blk, 1.4, 1.6, 2.2, -1.2, 4.3, 0, {e:4, pe:4}); B('paint', blk, .5, 1.8, 2.2, -1.9, 5.1, 0, {e:4, pe:4});   // the seat
     [[1.6, 1.95], [1.6, -1.95], [-2.2, 1.95], [-2.2, -1.95]].forEach(([x, z])=>rod(dk, [x, 3.4, z], [x*.96, 7.6, z*.96], .16));
     B('grille', '#ffffff', 4.4, .4, 4.4, -.3, 7.7, 0, {e:8, pe:8}); B('paint', Y, 4.6, .3, 4.6, -.3, 7.95, 0, {e:6, pe:6});
     lamp('#fff2b0', .35, 2.0, 7.5, 1.6); lamp('#fff2b0', .35, 2.0, 7.5, -1.6); lamp('#ff9a2a', .4, -2.0, 8.3, 0);
-    face('fork', 1.88, 5.5, 3.4, 1.7, 3.37, 2.55, 1.7, .25); B('paint', dk, .3, 2.0, 3.6, 1.65, 5.5, 0, {e:6, pe:6});
+    // Enclosed blue cab, eyebrow sun visor and twin white running lights.
+    B('paint', '#24425b', 3.55, 3.15, 3.64, -.26, 5.52, 0, {e:5,pe:6});
+    B('paint', Y, .78, .24, 4.05, 1.71, 6.97, 0, {e:5,pe:6});
+    for(const sign of [-1,1])lamp('#fff4c2',.26,3.24,2.63,sign*1.51);
+    face('fork', 1.91, 5.52, 3.64, 2.18, 3.37, 2.55, 1.7, .25); B('paint', dk, .3, 2.0, 3.6, 1.65, 5.5, 0, {e:6, pe:6});
     [-1, 1].forEach(sg=>{ cyl('paint', dk, .2, .2, 8.2, 3.7, 4.4, sg*1.25); }); cyl('paint', dk, .14, .14, 2.7, 3.7, 8.4, 0, Math.PI/2); B('paint', dk, .6, .5, 3.2, 3.7, 1.1, 0, {e:6, pe:6});
     rod(blk, [3.5, 6.5, .9], [3.9, 1.5, .9], .07);   // the lift chain
     wheel(1.0, 1.0, 2.2, undefined, 2.25); wheel(1.0, 1.0, 2.2, undefined, -2.25); wheel(.7, .8, -2.6, undefined, 2.05); wheel(.7, .8, -2.6, undefined, -2.05);
@@ -10340,7 +10371,11 @@ function gcCrowd(list, region, o){ o = o || {}; if(!list.length) return null; co
           else if(D.kind === 'cat'){ const h = 1.2 + (.5 + .5*w)*wave*2.4; if(j === 0) lfPut(mL, a.at.x, a.at.y + h, a.at.z, 0, 0, 0); else lfPut(mL, a.at.x, a.at.y, a.at.z, 0, 0, 0, 1, h + .05, 1); }
           mA.multiplyMatrices(mB, mL); arms[j].setMatrixAt(i, mA); }); }
       body.instanceMatrix.needsUpdate = true; arms.forEach(a=>{ a.instanceMatrix.needsUpdate = true; }); }); });
-  const run = t=>{ const cheer = RACE.on && RACE.finishers && RACE.finishers.length > 0, me = RACE.on && RACE.racers[0], pp = me && me.P; ups.forEach(u=>u(t, cheer, pp)); };
+  let lastPose=-1;
+  const run = t=>{ const cheer = RACE.on && RACE.finishers && RACE.finishers.length > 0, me = RACE.on && RACE.racers[0], pp = me && me.P;
+    if(t>0&&t>=lastPose&&t-lastPose<(cheer?1/24:1/12))return;
+    if(t>0&&rCam&&Math.hypot(rCam.position.x-region[0],rCam.position.z-region[2])>region[3]+1200)return;
+    lastPose=t;ups.forEach(u=>u(t, cheer, pp)); };
   run(0); LF.anim.push(run); return list.length; }
 /* the size that sits one in a grandstand seat (about a fan car's length, not too tall) */
 function gcSeatS(k){ const D = gcKit().T[k]; return Math.min(10/D.len, 5.6/D.h); }
@@ -10472,10 +10507,82 @@ function lfPlaceStand(X, th, len, x, sd, zAbs, isHero){
   if(isHero) LF.sites.push(['hero-grandstand', x, gy + 20, zz, Math.cos(yaw), -Math.sin(yaw), 230, 26]);
   return {x, z:zz, side:sd};
 }
+// Rear rows use opaque, depth-tested cutouts stepped back in 3D. One atlas,
+// one mesh, no per-spectator matrix uploads or shadows. Local front faces +Z.
+function finishTerrace(width,primary,accent,raised=false){
+  const cv=document.createElement('canvas');cv.width=1024;cv.height=256;
+  const ctx=cv.getContext('2d');
+  const rect=(x,y,w,h,color,r=0)=>{ctx.fillStyle=color;ctx.beginPath();if(r&&ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);ctx.fill()};
+  const circle=(x,y,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()};
+  const colors=[primary,'#07a5ac','#fcaf14','#4279d0','#e94331',accent,'#6d5096','#ff9652'];
+  colors.forEach((color,i)=>{
+    ctx.save();ctx.translate(128*i,0);
+    const cab=i%3===1;
+    rect(13,89,24,35,'#162334',7);rect(91,89,24,35,'#162334',7);
+    rect(21,37,86,60,'#142435',19);rect(25,38,78,52,color,15);
+    const grad=ctx.createLinearGradient(0,66,0,110);grad.addColorStop(0,'#ffffff');grad.addColorStop(.24,color);grad.addColorStop(1,'#273044');
+    rect(9,67,110,46,grad,18);rect(29,44,70,31,'#eefbff',13);
+    for(const x of [48,80]){
+      circle(x,58,12,'#18759c');circle(x,58,9,'#082338');circle(x-3,53,3.6,'white');
+      rect(x<64?16:91,83,21,9,'#fff6bd',4);
+    }
+    ctx.strokeStyle='#122034';ctx.lineWidth=4;ctx.beginPath();ctx.arc(64,80,18,.45,2.68);ctx.stroke();
+    if(cab){
+      rect(19,28,90,12,color,5);rect(50,18,28,10,'#ffd836',4);
+      for(const x of [12,109]){rect(x,33,7,75,'#243343');rect(x-5,105,16,7,'#98a6ac')}
+    }else{
+      rect(99,7,3,49,'#213643');rect(101,7,24,16,color);rect(101,12,24,4,'white');
+    }
+    ctx.restore()
+  });
+  rect(0,128,1024,128,'#21394e');rect(0,129,1024,24,primary);rect(0,209,1024,46,accent);
+  for(let i=0;i<40;i++)for(let j=0;j<2;j++)rect(i*26,154+j*26,26,26,(i+j)%2?'#fff':'#172639');
+  const tex=new T.CanvasTexture(cv);tex.encoding=T.sRGBEncoding;
+  const pos=[],uv=[],wave=[],indices=[];
+  function quad(a,b,c,d,u,v,w,h,phase=-1){
+    const i=pos.length/3;pos.push(...a,...b,...c,...d);uv.push(u,v,u+w,v,u+w,v+h,u,v+h);wave.push(phase,phase,phase,phase);
+    indices.push(i,i+1,i+2,i,i+2,i+3)
+  }
+  const half=width/2,n=Math.floor(width/8),slot=width/n;
+  for(let j=0;j<6;j++){
+    const z=-j*6,y=j*5;
+    quad([-half,y,z],[half,y,z],[half,y+6,z],[-half,y+6,z],0,.01,1,j===0?.47:.14);
+    quad([-half,y+6,z],[half,y+6,z],[half,y+6,z-6],[-half,y+6,z-6],0,.3,1,.02);
+    for(let i=0;i<n;i++){
+      const x=-half+(i+.05)*slot,h=7.5+.8*Math.sin(i*47+j*31),k=(i*5+j*3+Math.floor(i/3)+Math.floor(11*Math.abs(Math.sin(i*3.2+j*9.3))))%8;
+      quad([x,y+6,z-1],[x+slot*.91,y+6,z-1],[x+slot*.91,y+6+h,z-1],[x,y+6+h,z-1],k/8+.002,.504,.121,.49,i*.61+j*1.9);
+    }
+  }
+  for(const side of [-half,half])quad([side,0,0],[side,0,-36],[side,36,-36],[side,6,0],0,.01,1,.13);
+  quad([-half,0,-36],[half,0,-36],[half,36,-36],[-half,36,-36],0,.01,1,.45);
+  // Foundations below the top slab carry the stand over uneven terrain or water.
+  if(!raised)for(const z of [0,-36])quad([-half,-14,z],[half,-14,z],[half,0,z],[-half,0,z],0,.28,1,.018);
+  if(!raised)for(const x of [-half,half])quad([x,-14,0],[x,-14,-36],[x,0,-36],[x,0,0],0,.28,1,.018);
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  geo.setAttribute('wave',new T.Float32BufferAttribute(wave,1));geo.setIndex(indices);
+  const mat=new T.MeshBasicMaterial({map:tex,alphaTest:.45,side:T.DoubleSide,toneMapped:false});
+  const clock={value:0},amp={value:0};
+  mat.onBeforeCompile=shader=>{
+    Object.assign(shader.uniforms,{fanTime:clock,fanAmp:amp});
+    shader.vertexShader='attribute float wave;uniform float fanTime,fanAmp;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n if(wave>=0.)transformed.y+=fanAmp*abs(sin(fanTime*5.2+wave));');
+  };
+  mat.customProgramCacheKey=()=>'finish-fans-1';
+  const m=new T.Mesh(geo,mat);m.name='fan-terrace';m.userData.seats=n*6;
+  m.userData.pulse=t=>{clock.value=t;amp.value=reduce?0:RACE.finishers?.length?2.1:.28};
+  return m;
+}
+
 function lfGrandstand(X, th, len){ len = len || 130; const H = X.H, wl = X.wl; let sd = 0, zAbs = 170;
   for(const [s, z] of [[-1, 170], [1, 170], [-1, 200], [1, 200]]){ const x = 40, g = H(x, s*z); if(g > wl + 2 && X.slope(x, s*z) < .3 && Math.abs(H(x, s*(z + 30)) - g) < 14){ sd = s; zAbs = z; break; } }
   if(!sd){ sd = -1; zAbs = 190; }
-  return lfPlaceStand(X, th, len, 40, sd, zAbs, true); }
+  const anchor=lfPlaceStand(X, th, len, 40, sd, zAbs, true);
+  const side=-sd, z=side*184, y=Math.max(wl,H(0,z),H(-95,z),H(95,z));
+  const block=finishTerrace(220,th.roof,th.roof2);
+  block.position.set(0,y-1,z);block.rotation.y=side>0?Math.PI:0;
+  LF.geos.push(block.geometry);LF.mats.push(block.material);LF.texs.push(block.material.map);
+  lfReg(block,block.position,165,2400);LF.keep.push(0,z,125);
+  LF.anim.push(t=>block.userData.pulse(t));return anchor; }
 
 /* ===== third pass, shared hero pieces: houses and cabins, pines, crags, sailboats, palms ===== */
 /* a two-storey gabled house, front +z: o = {W, D, H, wall(y) colour fn or colour, base, roof, snow, shutter, trim, balcony, chimney, dormer, porch, flower} */
@@ -12292,10 +12399,18 @@ function rsFill(picks, prev){   // other planes up to RS_MAX, from the shuffle b
   const ok = x=>!picks.includes(x) && !out.includes(x), okNew = x=>ok(x) && !old.has(x), pick = pool=>bagPick('rnd:plane', pool, null, pool.some(okNew) ? okNew : ok);
   for(let i = 0; out.length < n && i < 60; i++){ const x = pick(all); if(x && ok(x)) out.push(x); }
   return out; }
+// Re-entering from another aircraft promotes that aircraft to the first slot.
+function rsLead(id){
+  const fill=rsFillSet(), previous=[...(RACE.sel||[])].filter(k=>k!==id);
+  const keep=previous.filter(k=>!fill.has(k)), guests=previous.filter(k=>fill.has(k));
+  const next=[...(id?[id]:[]),...keep,...guests].slice(0,RS_MAX);
+  RACE.sel=new Set(next);RACE.fill=new Set(guests.filter(k=>RACE.sel.has(k)));
+  if(id)RACE.roPick=id;
+}
 function rsRandom(){ const picks = rsPicks(), fills = rsFill(picks, [...rsFillSet()]); if(!fills.length) return false;   // the Random button
   RACE.sel = new Set(picks.concat(fills)); RACE.fill = new Set(fills); RACE.rolled = true; return true; }
 function rcRoll(){ const ids = COURSES.map(C=>C.id), now = COURSES[RACE.course] && COURSES[RACE.course].id; let id = bagPick('rnd:course', ids); if(id === now) id = bagPick('rnd:course', ids); return Math.max(0, ids.indexOf(id)); }
-function rsSurpriseRoll(){ if(!rsSurprise()) return; RACE.sel = new Set(rsRoll(RACE.sel ? [...RACE.sel] : null)); RACE.fill = new Set(RACE.sel); RACE.rolled = true; }   // a whole new field, all of it random
+function rsSurpriseRoll(){if(rsSurprise())rsRandom()}
 function rsSpin(id){ const b = $(id); if(!b || matchMedia('(prefers-reduced-motion: reduce)').matches) return; b.classList.remove('roll'); void b.offsetWidth; b.classList.add('roll'); }
 /* Race again and Next (the results card). New planes (Surprise me, a rolled field) load like a race from the setup, keeping the copies
    of the planes that race again; a new course alone is built as Next always did; otherwise Race again restarts at once, as before. */
@@ -12353,7 +12468,7 @@ function renderRaceSetup(){
     b.addEventListener('click', ()=>{ saveSet('hangar-coursernd', null); RACE.course = k; renderRaceSetup(); say(C[lang]); }); cg.appendChild(b); });
   const rr = $('rsRnd'), on = rsSurprise(); rr.innerHTML = `<button class="rsbtn rs-dice rs-go" id="rsRndPlanes">${RS_DICE}<span class="rs-l"><span class="h-model">${u.rnd}</span><small>${u.rndPick}</small></span></button>` +
     `<button class="rsbtn rs-dice" id="rsSurprise" aria-pressed="${on}">${RS_STAR}<span class="rs-l"><span class="h-model">${u.surprise}</span><small>${on ? '\u2713 ' : ''}${u.rndEvery}</small></span></button>`;
-  const roll = ()=>{ RACE.sel = new Set(rsRoll([...sel])); RACE.fill = new Set(RACE.sel); RACE.rolled = true; };   // Surprise me: a whole new field
+  const roll = rsRandom;
   $('rsRndPlanes').addEventListener('click', ()=>{ rsRandom(); sfx.pop(); say([u.rnd, ...[...RACE.sel].map(id=>sayName(MODELS.find(m=>m.id === id)))]); renderRaceSetup(); rsSpin('rsRndPlanes'); });   // his picks stay, the rest of RS_MAX are random; says the racers' names: he cannot read them yet
   $('rsSurprise').addEventListener('click', ()=>{ const v = !rsSurprise(); saveSet('hangar-racernd', v ? '1' : null); if(v) roll(); sfx.pop(); say([u.surprise, v ? u.annOn : u.annOff]); renderRaceSetup(); if(v) rsSpin('rsSurprise'); });
   const grid = $('rsGrid'); grid.innerHTML = '';
@@ -15196,7 +15311,7 @@ function lnThanks(r, pre){ say([pre || [], talkLine(r, 'thanks')], lnVoice()); n
 function lnAnswer(v, bt){
   const q = LEARN.q; if(!q || q.done || bt.disabled) return;
   if(!q.live) return lnNotYet(bt);   // still listening: the answers are not awake yet
-  q.pgN = (q.pgN || 0) + 1; pgLog('num', {lvl: LEARN.lvl, q: pgQ(q), assisted:!!(q.tries||q.touch||q.replayed), pick: v, ok: v === q.n, try: q.pgN, ms: q.pgT ? Math.round(performance.now() - q.pgT) : null});
+  q.pgN = (q.pgN || 0) + 1; pgLog('num', {lvl: LEARN.lvl, q: pgQ(q), assisted:!!(q.tries||q.touch?.seen?.size||q.replayed), pick: v, ok: v === q.n, try: q.pgN, ms: q.pgT ? Math.round(performance.now() - q.pgT) : null});
   audio(); const u = UI[lang];
   if(v === q.n){
     q.done = true; bt.classList.add('yes'); sfx.chime(); const z = $('rZoom'); LEARN.help.forEach(clearTimeout); kfShow(q); lnTouchOff();
@@ -15211,7 +15326,7 @@ function lnAnswer(v, bt){
     return;
   }
   if(!q.tries++){ LEARN.streak = 0; if(++LEARN.miss >= 2 && LEARN.lvl > 1){ LEARN.lvl--; LEARN.miss = 0; saveSet('hangar-mathlvl', String(LEARN.lvl)); } }   // (the level counts the first try only)
-  lnNo(bt); tone(240, .22, 'sine', .14, 190); q.pT = 0; kfShow(q);
+  lnNo(bt); q.pT = 0; kfShow(q);
   q.live = false; $('rqAns').classList.add('wait'); lnTouchStart(q, say(u.lnTry, herV(null, {qpref: /-nums-q$/})));   // her "Try again!", then he counts it himself (touch each one), then the answers wake
 }
 /* One miss flow for every question game (2026-11-01, the outside review the owner agreed with): a wrong pick shakes for a moment, nothing
@@ -15288,7 +15403,7 @@ function learnFrame(dt){
   const goal = LEARN.q && (!LEARN.q.done || LEARN.q.miss !== undefined) ? 0 : 1; LEARN.scale += (goal - LEARN.scale)*Math.min(1, dt*3);   // the race stops until the right answer (and while a missed one is shown: q.miss)
   return LEARN.scale;
 }
-$('rqSay').addEventListener('click', ()=>{ audio(); const q = LEARN.q; if(q && q.type === 'letter'){q.replayed=true;ltSpeak(q, false);} else if(q && q.type === 'pair') lrnSpeak(q, false); else if(q && !q.w) say(lnSpeech(q), herV(null, {qpref: /-nums-q$/})); });   // (hers: she asks)   // (a Letter Race card: the letter, its sound, the question and the pictures again)
+$('rqSay').addEventListener('click', ()=>{ audio(); const q = LEARN.q; if(q)q.replayed=true; if(q && q.type === 'letter'){ltSpeak(q, false);} else if(q && q.type === 'pair') lrnSpeak(q, false); else if(q && !q.w) say(lnSpeech(q), herV(null, {qpref: /-nums-q$/})); });   // (hers: she asks)   // (a Letter Race card: the letter, its sound, the question and the pictures again)
 
 /* ================= learning content: F-sound words, plane prompts, things to count, the announcer, new courses =================
    Written for the owner by his writing agent (2026-10-05), curated and inserted by tools/content/build_learn.py: do not edit
@@ -15795,6 +15910,17 @@ function ltStart(){ LT.lvl = ltLevel(); LT.n = 0; LT.wordStreak = 0; LT.next = n
 /* which kind of card a level makes: its own most of the time, an easier kind now and then (first: the first sound, dig: two letters
    with one sound, end: the ending sound, mid: the middle vowel) */
 function ltKind(lv){ const r = Math.random();
+  // Stay inside the chosen level. Reserve some cards for positions needing practice.
+  if(lv>=6&&r<.3){
+    const allowed=['first','dig',...(lv>=7?['end']:[]),...(lv>=8?['mid']:[])];
+    const rows=FlightLog.rows().filter(r=>r.e.v===2&&r.e.g==='letter'&&FlightLog.first(r.e));
+    const weak=allowed.map(kind=>{
+      const tries=rows.filter(x=>x.e.kind===kind).slice(-20);
+      return {kind,rate:tries.length>=10&&new Set(tries.map(x=>x.sid)).size>=2?
+        tries.filter(x=>x.e.ok&&!x.e.assisted).length/tries.length:1}
+    }).sort((a,b)=>a.rate-b.rate)[0];
+    if(weak.rate<.85)return weak.kind;
+  }
   if(lv === 6) return r < .6 ? 'dig' : 'first';
   if(lv === 7) return r < .6 ? 'end' : r < .8 ? 'dig' : 'first';
   if(lv === 8) return r < .55 ? 'mid' : r < .8 ? 'end' : r < .9 ? 'dig' : 'first';
@@ -15808,7 +15934,12 @@ function ltAgainDue(){ const i = LT.again.findIndex(a=>a.due <= LT.n + 1); retur
    has one, at level 5 and up the look-alike letter's when it has one; never a picture he may call otherwise */
 function ltMake(prev){
   const lv = LT.lvl, ag = ltAgainDue(); if(ag) return ltCard(ag.kind, ag.d, ag.w, lv, true);
-  const kind = ltKind(lv);
+  const kind=ltKind(lv),target=FlightLog.setting('sound').toUpperCase();
+  if(target&&Math.random()<.5){
+    const d=ltSet(kind).find(x=>x[0].toUpperCase()===target&&(kind!=='first'||x[3]<=Math.min(lv,4))&&x[2]!==prev?.sid);
+    const eligible=d?.[5].filter(w=>kind!=='first'||lv>=3||!w[2]);
+    if(eligible?.length)return ltCard(kind,d,lnShuffle(eligible)[0],lv)
+  }
   if(kind !== 'first'){ const set = ltSet(kind), d = bagPick('lt:' + kind, set, x=>x[0], x=>!prev || x[2] !== prev.sid);
     return ltCard(kind, d, bagPick('lt:' + kind + ':w:' + d[0], d[5], w=>w[0]), lv); }
   const fl = Math.min(lv, 4), d = bagPick('lt:letter', LT_DATA, x=>x[0], x=>x[3] <= fl && (!prev || x[2] !== prev.sid));
@@ -15959,7 +16090,7 @@ function ltTap(q, i, bt){
      right pick counts (ltScore, the star, the boost); "Keep flying" skips the card and it comes back later (lnSkip). */
   if(!q.tries++){ ltScore(false); } LEARN.firstRow = 0; LT.wordStreak = 0; q.pT = 0;
   $('rqAns').classList.remove('hidew');   // immediately reveal full spelled word on a miss
-  lnNo(bt); tone(240, .22, 'sine', .14, 190); kfShow(q);
+  lnNo(bt); kfShow(q);
   q.live = false; $('rqAns').classList.add('wait'); const m = L.model(R.w[0]);
   lnLiveAfter(q, say([u.lnTry, m], ltVoice()));
 }
@@ -17522,8 +17653,8 @@ async function initAirport(){
   const g = new T.Group(); AP.group = g; scene.add(g);
   const {x0, x1, hw, wall, arch, door, doorH, rz} = HG, D = x1 - x0;
   // floor: sealed concrete with joints and a painted lead-in line
-  const floorT = concreteTex('#7f7e79', true, [D/20, hw*2/20]);
-  const floor = new T.Mesh(new T.PlaneGeometry(D, hw*2), stdMat({map:floorT, roughness:.5, metalness:.05, envMapIntensity:.55}));
+  const floorT = concreteTex('#44515b', true, [D/20, hw*2/20]);
+  const floor = new T.Mesh(new T.PlaneGeometry(D, hw*2), stdMat({map:floorT, roughness:.67, metalness:.04, envMapIntensity:.22}));
   floor.rotation.x = -Math.PI/2; floor.position.set((x0+x1)/2, .02, 0); floor.receiveShadow = true; g.add(floor);
   const paint = (w, d, col, x, z, rot)=>{ const m = new T.Mesh(new T.PlaneGeometry(w, d), stdMat({color:col, roughness:.55, polygonOffset:true, polygonOffsetFactor:-2})); m.rotation.x = -Math.PI/2; m.rotation.z = rot||0; m.position.set(x, .06, z); m.receiveShadow = true; g.add(m); return m; };
   paint(x1 + 150 - (-20), 1.2, '#f2c230', (x1 + 150 - 20)/2, 0);                         // lead-in line out to the apron
@@ -17532,7 +17663,7 @@ async function initAirport(){
   const hazard = new T.Mesh(new T.PlaneGeometry(door*2, 4), stdMat({map:hz, roughness:.6, polygonOffset:true, polygonOffsetFactor:-2})); hazard.rotation.x = -Math.PI/2; hazard.rotation.z = Math.PI/2; hazard.position.set(x1 - 3, .06, 0); g.add(hazard);
   const nB = g.children.length;   // from here to the doors: the building (AP.bld, hidden for a plane too big for it: apBuilding)
   // walls and roof: corrugated steel, faces point inward so the camera can always see in
-  const wallT = corrugatedTex('#c9ced3', 18, [D/12, 3]), wallM = stdMat({map:wallT, roughness:.55, metalness:.45, envMapIntensity:.9});
+  const wallT = corrugatedTex('#708494', 18, [D/12, 3]), wallM = stdMat({map:wallT, roughness:.55, metalness:.45, envMapIntensity:.9});
   const sideT = wallT.clone(); sideT.needsUpdate = true; sideT.repeat.set(hw*2/12, 3); const sideM = stdMat({map:sideT, roughness:.55, metalness:.45, envMapIntensity:.9});
   const lowT = apTex(512, 128, (c,w,h)=>{ c.fillStyle = '#2f5d7c'; c.fillRect(0,0,w,h); apNoise(c, w, h, 120, .02, .06, 3, 20); c.fillStyle = '#f2c230'; c.fillRect(0, 0, w, 6); }, [8, 1]);
   const lowM = stdMat({map:lowT, roughness:.7});
@@ -17543,13 +17674,13 @@ async function initAirport(){
   [-1, 1].forEach(s=>g.add(wallPiece(door - HG.slotW, wall - doorH, sideM, [x1, doorH + (wall-doorH)/2, s*(HG.slotW + (door - HG.slotW)/2)], -Math.PI/2)));   // above the door, beside the tail door
   [[x0, Math.PI/2], [x1, -Math.PI/2]].forEach(([x, r])=>{ const m = new T.Mesh(x === x1 ? gableGeo(hw, arch, 32, HG.slotW, HG.slotH - wall) : gableGeo(hw, arch, 32), sideM); m.position.set(x, wall, 0); m.rotation.y = r; g.add(m); });
   [[x0 + .3, Math.PI/2], [(x0+x1)/2, 0, -hw + .3], [(x0+x1)/2, Math.PI, hw - .3]].forEach(([x, r, z])=>{ const m = new T.Mesh(new T.PlaneGeometry(z === undefined ? hw*2 : D, 7), lowM); m.position.set(x, 3.5, z || 0); m.rotation.y = r; g.add(m); });
-  const roofT = corrugatedTex('#b7bcc2', 22, [D/14, 4]), roof = new T.Mesh(archGeo(x0, x1, hw, wall, arch, 40), stdMat({map:roofT, roughness:.6, metalness:.4, side:T.BackSide}));
+  const roofT = corrugatedTex('#5b7180', 22, [D/14, 4]), roof = new T.Mesh(archGeo(x0, x1, hw, wall, arch, 40), stdMat({map:roofT, roughness:.6, metalness:.4, side:T.BackSide}));
   g.add(roof);
   // skylights along the ridge
   const sky1 = stdMat({color:'#dfefff', emissive:'#dfefff', emissiveIntensity:.9, roughness:.2});
   for(let i=0;i<4;i++){ const m = new T.Mesh(new T.PlaneGeometry(26, 10), sky1); m.position.set(x0 + 30 + i*50, wall + arch - .8, 0); m.rotation.x = Math.PI/2; g.add(m); }
   // steel arches and columns
-  const steel = stdMat({color:'#3d4a55', roughness:.45, metalness:.7});
+  const steel = stdMat({color:'#2c3d50', roughness:.33, metalness:.66});
   const archPts = []; for(let i=0;i<=24;i++){ const a = Math.PI*i/24; archPts.push(V(0, wall + Math.sin(a)*(arch-1.5), -Math.cos(a)*(hw-1.5))); }
   const archGeoT = new T.TubeGeometry(new T.CatmullRomCurve3(archPts), 48, .9, 8, false);
   for(let x = x0 + 22; x < x1 - 5; x += 36){ const a = new T.Mesh(archGeoT, steel); a.position.x = x; g.add(a);
@@ -18300,45 +18431,7 @@ function lsRender(){
   $('lsGrid').innerHTML = cards.map(c=>`<button class="ls-card c-${c[0]}" data-id="${c[0]}"><span class="ls-ic" aria-hidden="true">${c[3]}</span><b>${escHTML(c[1](u))}</b><small>${escHTML(c[2](u))}</small></button>`).join('') +
     `<button class="ls-card" data-id="grownup" style="grid-column:1/-1;background:#eef1f6;opacity:.85"><b>${gu ? 'Grown-Up Options: ON' : 'Grown-Up Options'}</b><small>${gu ? 'Showing Control Tower, Radio Out, Sky City, Spanish & advanced levels' : 'Unlock Control Tower, Radio Out, Sky City, Spanish & Levels 9-12'}</small></button>`;
 }
-// Short independent practice; no timers, microphone or speech scoring.
-const pilotDeck=['cat','hat','bat','cap','map','cup','pin','pig','pen','pan','pot','hot','top'];
-let pilotRound=0, pilotLast='', pilotToken=0;
-$('pilotClose').onclick=()=>$('pilot').close();
-$('pilot').onclose=()=>{pilotToken++;voStop()};
-$('practiceStart').onclick=()=>{audio();voStop();pilotRound=0;$('pilot').showModal();pilotCard()};
-function pilotCard(){
-  const token=++pilotToken, box=$('pilotOptions');
-  box.replaceChildren();$('pilotHint').textContent='';$('pilotHear').hidden=false;
-  if(pilotRound===5){
-    $('pilotTask').textContent='Five words flown';$('pilotWord').textContent='Great job';
-    $('pilotHear').hidden=true;return;
-  }
-  const level=Math.max(0,Math.min(3,Number(saveGet('hangar-pilot-level'))||0));
-  const word=lnShuffle(pilotDeck.filter(w=>w!==pilotLast))[0];pilotLast=word;
-  const build=level===3, slot=[2,1,0,0][level];
-  let pos=0,tries=0,help=false;
-  const hear=()=>say([word],{force:true,L:'en',plain:[word]});
-  $('pilotHear').onclick=()=>{help=true;hear()};
-  $('pilotTask').textContent=(pilotRound+1)+' / 5 · '+(build?'Build the word':'Find the missing letter');
-  const show=()=>{$('pilotWord').textContent=[...word].map((c,i)=>(build?i>=pos:i===slot)?'_':c.toUpperCase()).join('')};
-  show();hear();
-  const correct=word[slot], options=build?[...word]:[correct,...lnShuffle([...(slot===1?'aeiou':'ptgnmsbc')].filter(c=>c!==correct)).slice(0,2)];
-  for(const c of lnShuffle(options)){
-    const b=document.createElement('button');b.className='btn main';b.style.cssText='font-size:28px;min-width:64px;min-height:64px';b.textContent=c.toUpperCase();box.append(b);
-    b.onclick=()=>{
-      const ok=c===word[build?pos:slot];
-      if(!ok){tries++;$('pilotHint').textContent='Listen once more';hear();return}
-      if(build){pos++;b.disabled=true;show();if(pos<3)return}
-      for(const choice of box.children)choice.disabled=true;
-      $('pilotWord').textContent=word.toUpperCase();$('pilotHint').textContent='Ready for takeoff';sfx.chime();hear();
-      pgLog('reading',{kind:['Last letter','Middle vowel','First letter','Build a word'][level],word,try:1,ok:tries===0,errors:tries,replay:help});
-      const streak=tries||help?0:(+saveGet('hangar-pilot-run')||0)+1;
-      saveSet('hangar-pilot-run',String(streak%3));
-      if(streak>=3)saveSet('hangar-pilot-level',String(Math.min(3,level+1)));
-      pilotRound++;setTimeout(()=>{if(token===pilotToken&&$('pilot').open)pilotCard()},1800);
-    };
-  }
-}
+installPilot({$,audio,stop:voStop,say,chime:()=>sfx.chime(),log:pgLog,shuffle:lnShuffle,reduce});
 function lsShow(){ closeHangar(); $('scrim').hidden = false; $('learnSheet').hidden = false; lsRender(); }
 function lsOpen(){ audio(); sfx.pop(); lsShow(); syncUI(); say([UI[lang].lrnTitle]); }
 function lsClose(noSync){ if($('learnSheet').hidden) return; $('learnSheet').hidden = true; $('scrim').hidden = true; if(!noSync) syncUI(); }
@@ -20378,7 +20471,10 @@ function crGate(group, curve){
   const bm = new T.MeshStandardMaterial({map: ban, roughness: .6, emissive: '#ffffff', emissiveMap: ban, emissiveIntensity: .35}), steel = new T.MeshStandardMaterial({color: '#2c313b', roughness: .5, metalness: .6}), lamp = new T.MeshBasicMaterial({color: '#ffe9a8', fog: false});
   const beam = new T.Mesh(new T.BoxGeometry(14, 30, w), [bm, bm, steel, steel, steel, steel]); beam.position.set(p.x, ym*FT + 15, zc); beam.rotation.y = 0; group.add(beam);   // (the banner on the two long faces the racers fly at, +x and -x; red team, 2026-10-23: it was on the 14 ft ends against the walls, the gantry plain steel from the lap)
   const strip = new T.Mesh(new T.BoxGeometry(16, 1.4, w), lamp); strip.position.set(p.x, ym*FT - .5, zc); group.add(strip);
-  CR.mats = (CR.mats || []).concat([bm, steel, lamp]); CR.gateW = [a, b];
+  const gallery=finishTerrace(Math.min(w*.95,240),'#0c637d','#f6be2e',true);
+  gallery.position.set(p.x-7,ym*FT+30,zc);gallery.rotation.y=-Math.PI/2;
+  group.add(gallery);CR.gallery=gallery;
+  CR.mats = (CR.mats || []).concat([bm, steel, lamp,gallery.material]); CR.gateW = [a, b];
   (CR.solid = CR.solid || []).push({x: xm, z: (b - a)/2, y0: ym - .5, sx: 4.5, sz: a + b + 2, sy: 10});   // for the camera (crInBr) and the dodge (CR.brK, crBridges)
 }
 function crHoops(group, curve, L){
@@ -20425,7 +20521,7 @@ function crFree(){
   scaStop(); Object.values(RCACHE).forEach(crUndress); $('crHint').hidden = true; CR.ctl = null; crBlimpUndress();
   const K = rCourses[CR.idx]; if(K){ if(K.group.parent) K.group.parent.remove(K.group); K.group.traverse(o=>{ if(o.geometry) o.geometry.dispose(); }); delete rCourses[CR.idx]; if(rCourse === K) rCourse = null; }
   (CR.mats || []).forEach(m=>{ ['map', 'emissiveMap'].forEach(k=>{ if(m[k]) m[k].dispose(); }); m.dispose(); }); CR.mats = [];
-  scFree(); SC.race = false; CR.idx = -1; CR.lap = null; CR.lapT = null; CR.br = CR.brK = null; CR.hoops = null; CR.solid = null;
+  scFree(); SC.race = false; CR.idx = -1; CR.lap = null; CR.lapT = null; CR.br = CR.brK = null; CR.hoops = null; CR.gallery=null; CR.solid = null;
   if(rScene){ rScene.environment = null; rScene.fog = null; } if(rCam){ rCam.near = 1; rCam.far = 15000; rCam.updateProjectionMatrix(); } if(rSun) rSun.castShadow = true; if(rHemi) rHemi.groundColor.set('#6d6a5a');   // (as ensureRaceScene made them; useCourse sets the rest)
   RQ.next = null; if(!RQ.pinned) RQ.max = Math.min(window.devicePixelRatio || 1, 1.5);   // the city's pixel-ratio cap (crUse) goes with it: Next to another course climbs back to its usual sharpness
   if(SMOKE.mesh) SMOKE.mesh.material.dispose();   // the race's smoke compiled a variant without fog in the city (three r128 keeps it until the material is disposed; it compiles again when next drawn)
@@ -20458,6 +20554,7 @@ function crPre(dt){ if(!SC.U) return; SC.t += RACE.phase === 'race' ? RACE.dtR :
 /* each race frame after the camera (raceEnvFrame): the city's camera is the race's in metres, then what scFrame does for the city
    (tiles, lot heights, statics, its uniforms, the traffic, the light, its sound), without the demo's tour and heroes */
 function crFrame(dt){
+  CR.gallery?.userData.pulse(RACE.clock);
   const c = SC.cam, U = SC.U; if(!U) return; const t0 = performance.now(); SC.frames++;
   scLookFrame(dt); U.uTime.value = SC.t; SC.shot = RACE.shot;
   rCam.updateMatrixWorld(); c.position.copy(rCam.position).multiplyScalar(1/FT); c.quaternion.copy(rCam.quaternion);
@@ -20721,19 +20818,9 @@ function crContact(r, o, s, R0, dl, dy){
    whatever the camera's side; CR.kx and CR.ky metres a pixel: a thumb's sweep crosses the avenue), a quick tap on the left or right
    side slides it over by CR.slide metres. Taps go nowhere else while he races here (the race has no other canvas taps). */
 const _crR = V(0, 0, 0);
-function crSide(me){   // +1 when the screen's right is the plane's right (a chase), -1 when it is its left (a shot from in front)
-  const q = me.cr, u = ((((me.d - me.take)/rL) % 1) + 1) % 1; rCurve.getTangentAt(u, _crT); _crR.set(1, 0, 0).applyQuaternion(rCam.quaternion); return (-_crT.z*_crR.x + _crT.x*_crR.z) >= 0 ? 1 : -1; }
-function crTouch(e, kind){
-  if(!(RACE.on && rCourse && rCourse.city)) return false;
-  const me = RACE.racers[0], ok = RACE.phase === 'race' && me && me.cr && me.d >= me.take && !LEARN.q && !WL.m && !TW.on, C = CR.ctl || (CR.ctl = {on: false, t: -1e9, id: null, tx: 0, ty: 0, n: 0});
-  if(kind === 'down'){ if(!ok || C.on) return true; Object.assign(C, {on: true, id: e.pointerId, x0: e.clientX, y0: e.clientY, px: e.clientX, py: e.clientY, ms0: performance.now(), t: RACE.clock, tx: me.cr.dx, ty: me.cr.dy, drag: false, sx: crSide(me)}); C.n++; return true; }
-  if(kind === 'move'){ if(!C.on || e.pointerId !== C.id) return true; C.drag = C.drag || Math.hypot(e.clientX - C.x0, e.clientY - C.y0) > 12;
-    if(C.drag && ok){ C.sx = crSide(me); C.tx += (e.clientX - C.px)*CR.kx*C.sx; C.ty -= (e.clientY - C.py)*CR.ky; }   // step by step, with the camera's side now (the camera cuts to behind him as he starts)
-    C.px = e.clientX; C.py = e.clientY; C.t = RACE.clock; return true; }
-  if(!C.on || e.pointerId !== C.id) return true; C.on = false; C.t = RACE.clock;
-  if(ok && !C.drag && performance.now() - C.ms0 < 400){ const W = stage.clientWidth, s = e.clientX < W*.42 ? -1 : e.clientX > W*.58 ? 1 : 0; if(s) C.tx = me.cr.dx + s*CR.slide*crSide(me); C.ty = me.cr.dy; }
-  return true;
-}
+// Sky City Sprint uses the same hands-off flight as other courses. Consume
+// stage pointers so they cannot orbit the hidden hangar camera behind the race.
+function crTouch(){return !!(RACE.on && rCourse?.city)}
 /* ---- traffic on the lap itself. The city's own lanes run 10 to 19 m either side of the avenues' centre lines at fixed heights, and the
    lap only crosses them on its climbs and dives (a 2-lap race measured about one close pass per racer: not a race through traffic). So
    the lap has local traffic of its own, part of the city's traffic in every way (kind 3 slots that scPose places and scEachPlane visits:
@@ -20759,11 +20846,7 @@ function crLapPose(p, t, out){
 }
 /* the start's hint for the grown-up and the child: a hand swiping over arrows and "Drag to dodge!" from 3 to 7.5 s into the race until
    he touches; the narrator says it in the first races until he has steered in two (hangar-crdrag, per device) */
-function crHintFrame(){
-  const el = $('crHint'), C = CR.ctl, show = RACE.phase === 'race' && RACE.t > 3 && RACE.t < 7.5 && !(C && C.n) && !LEARN.q && !WL.m && !TW.on;
-  if(el.hidden !== !show){ el.hidden = !show; if(show){ $('crHintT').textContent = UI[lang].crHint; if(!CR.hintSaid && (+saveGet('hangar-crdrag') || 0) < 2){ CR.hintSaid = true; say(UI[lang].crHint); } } }
-  if(C && C.n && !CR.dragged && RACE.phase === 'race'){ CR.dragged = true; saveSet('hangar-crdrag', String((+saveGet('hangar-crdrag') || 0) + 1)); }
-}
+function crHintFrame(){if(!$('crHint').hidden)$('crHint').hidden=true}
 /* ---- skybridges across the lap (owner's notes: "threads skybridges"). The city's own skybridges cross only the narrow streets (never an
    avenue, where its lanes run), so the lap gets three of its own on side A, low over the glowing haze and under every lane (the lowest
    is 254 m): one 14 m over the racing line, one 14 m under it, one 15 m over it again, a few hundred metres apart. They are city segments
@@ -21503,6 +21586,34 @@ if(window.__hangar) Object.assign(window.__hangar, {
   rtEval: f=>f({T, RACE, BL, VO, LEARN, WL, TW, RO, CR, CY, SC, SMOKE, FAR, FT, CARRIER, PACK_SHOTS, renderer, canvas, faceMid, talkBand, resBand, standings, crSolid, crRender, racerPos, saveSet,
     get rScene(){ return rScene; }, get rCam(){ return rCam; }, get rCourse(){ return rCourse; }, get rCurve(){ return rCurve; }, get rL(){ return rL; }, get rPylons(){ return rPylons; }, get rGate(){ return rGate; }, get actx(){ return actx; }}),
 });
+// Optional on-device sampling. Count at most one render per display callback,
+// even when a course submits the city and aircraft in separate passes.
+if(hawkQuery.has('meter')){
+  const el=document.createElement('output');
+  el.id='frameMeter';el.setAttribute('aria-live','off');
+  el.style.cssText='position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 2px);transform:translateX(-50%);font:600 11px system-ui;font-variant-numeric:tabular-nums;pointer-events:none;z-index:8000;background:#0a2234eb;color:white;white-space:nowrap;border-radius:9px;padding:3px 8px';
+  document.body.append(el);
+  let lastFrame=-1,at=0,section='',next=0;
+  const samples=[];
+  function meter(now){
+    requestAnimationFrame(meter);
+    const hidden=document.hidden||ST.on||HD.on||$('pilot').open||!$('loading').hidden;
+    const stage=hidden?'':RACE.on?RACE.phase:SC.on?'city':FIELD.on?'field':flight.mode;
+    const key=stage+hawkMode;
+    if(key!==section){samples.length=0;at=next=0;section=key;el.hidden=hidden;el.textContent=''}
+    if(hidden||renderer.info.render.frame===lastFrame)return;
+    lastFrame=renderer.info.render.frame;
+    if(at>0){samples.push(now-at);if(samples.length>120)samples.shift()}
+    at=now;
+    if(now<next||samples.length<3)return;
+    next=now+1000;
+    const n=samples.length,ms=samples.reduce((a,b)=>a+b,0)/n;
+    const p95=samples.slice().sort((a,b)=>a-b)[Math.ceil(.95*n)-1];
+    el.textContent=hawkMode+' · '+(1000/ms).toFixed(1)+' fps · p95 '+Math.round(p95)+' ms · '+renderer.getPixelRatio().toFixed(2)+'× · '+n+' frames';
+  }
+  document.addEventListener('visibilitychange',()=>{section='';at=0});
+  requestAnimationFrame(meter)
+}
 hawkSet(hawkMode,false);
 if(hawkQuery.has('compare'))mi=MODELS.findIndex(m=>m.id==='hawk');
 loadModel(mi); if(!hawkQuery.has('compare'))openField(true);

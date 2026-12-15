@@ -6,42 +6,94 @@ header{font-weight:800;letter-spacing:2px;color:#096861;font-size:12px}h1{line-h
 section{background:white;padding:18px;border-radius:18px;margin:16px 0}
 button,a{display:inline-block;background:#08665f;color:white;border:none;padding:14px;border-radius:14px;font:bold 16px system-ui;margin:4px;text-decoration:none}
 button:disabled{opacity:.5}meter{width:100%;height:18px}p{margin:10px 0}small{color:#476274}
+h2{font-size:21px;margin:0 0 10px}label{display:block;margin-top:15px}select,input{max-width:100%;font:inherit;padding:9px;border-radius:10px;border:1px solid #9fbdc0;background:white;color:#173544}p{overflow-wrap:anywhere}[hidden]{display:none!important}
 </style>
 <header>PLANES HANGAR / GROWN-UPS</header><h1>Learning progress</h1>
 <p id="status"></p><button id="download" disabled>Export Progress</button><button hidden id="share">Share file</button>
 <p><small>Only records from this browser. V1 and V2 can share storage on this site. Export includes learning events and timestamps. Keep the file private.</small></p>
-<section><b>First answers</b><p>Retries, skips and counting taps are excluded. Correct answers may have included hints.</p><div id="scores"></div></section>
-<section><b>Practice history</b><div id="counts"></div></section>
+<label>Show <select id="period"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="0">All activity</option></select></label>
+<section><h2>Recent flights</h2><div id="recent"></div></section>
+<section><h2>First answers</h2><p>First picks include answers with help. Retries, counting taps and skipped cards are separate. Older sessions may have no help information.</p><div id="scores"></div></section>
+<section><h2>Letters and sounds</h2><div id="letters"></div></section>
+<section><h2>Reading practice</h2><div id="reading"></div><p><small>These are results in the game. Matching print to a picture does not prove that a child can read a word aloud.</small></p></section>
+<section><h2>Next flights</h2><div id="next"></div>
+<p><small>Suggestions use up to 24 recent first answers per skill across all dates. They need 10 tries, two sessions and four different words before changing difficulty. Help and retries never count as independent wins.</small></p>
+<label>Word Pilot <select id="focus"><option value="">Automatic</option></select></label>
+<label>Target letter <select id="sound"><option value="">Mix letters</option></select></label>
+<label>Word Pilot voice <select id="pilotAudio"><option value="on">On</option><option value="off">Quiet practice</option></select></label>
+<p><small>Target letters are favored when a suitable word or Letter Race question is available. Quiet listening cards use picture help.</small></p></section>
+<section><h2>Local backup</h2>
+<p>Import adds sessions and keeps existing answers. Export always includes every date.</p>
+<label>Choose a progress file <input id="backup" type="file" accept=".json,application/json"></label>
+<button id="restore" disabled>Merge backup</button><p role="status" id="message"></p>
+</section>
 <a href="./">Back to hangar</a>
+<script src="learning.js"></script>
 <script>
-const el=id=>document.getElementById(id);
-function line(id,text){const p=document.createElement('p');p.textContent=text;el(id).append(p);return p}
-try{
- const sessions=JSON.parse(localStorage.getItem('hangar-pgq')??'[]');
- if(!Array.isArray(sessions)||sessions.some(s=>!Array.isArray(s?.ev)))throw Error();
- const groups=new Map(),counts=new Map();
- for(const s of sessions)for(const e of s.ev){
-   if(!e?.g)continue;
-   counts.set(e.g,(counts.get(e.g)||0)+1);
-   if(e.try!==1||typeof e.ok!=='boolean'||e.skip||!['letter','num','pair','reading'].includes(e.g))continue;
-   const key=e.g==='letter'?({first:'Beginning sounds',end:'Ending sounds',mid:'Middle sounds',dig:'Letter pairs'}[e.kind]||'Letters'):e.g==='num'?'Numbers / '+e.lvl:e.kind||e.g;
-   if(!groups.has(key))groups.set(key,[]);
-   groups.get(key).push(e);
+const el=id=>document.getElementById(id),L=FlightLog;
+function line(id,text){const p=document.createElement('p');p.textContent=text;el(id).append(p)}
+function groups(arr,fn){
+ const map=new Map();for(const item of arr){const k=fn(item);if(!k)continue;
+ if(!map.has(k))map.set(k,[]);map.get(k).push(item)}return [...map]
+}
+function fraction(arr){return arr.filter(e=>e.ok).length+'/'+arr.length}
+const states={explore:'Try more examples',practice:'Keep practicing',advance:'Try a new skill',support:'Add picture help',simplify:'Try easier examples',closer:'Try closer choices'};
+const labels={first:'Beginning sounds',end:'Ending sounds',mid:'Middle sounds',dig:'Letter pairs'};
+function render(){
+ for(const id of ['recent','scores','letters','reading','next'])el(id).replaceChildren();
+ const sessions=L.sessions(),days=Number(el('period').value),all=L.rows();
+ const from=new Date();from.setHours(0,0,0,0);from.setDate(from.getDate()-days+1);
+ const selected=all.filter(r=>!days||r.time>=from);
+ const events=selected.map(r=>r.e),first=events.filter(L.first);
+ el('status').textContent=sessions.length?sessions.length+' saved sessions · '+all.length+' events in this browser':'No sessions found. Use the same browser and site where you play.';
+ line('recent',new Set(selected.map(r=>r.sid)).size+' sessions · '+first.length+' first answers · '+events.filter(e=>e.skip).length+' skips · '+events.filter(e=>e.abandoned).length+' abandoned');
+ const retries=events.filter(e=>typeof e.ok==='boolean'&&e.try>1&&!e.skip&&(!e.action||e.action==='answer'));
+ line('recent',retries.length+' retries · '+events.filter(e=>e.action==='replay').length+' Word Pilot replays');
+ for(const [day,rr] of groups(selected,r=>new Date(r.time).toLocaleDateString()).reverse().slice(0,7)){
+  const a=rr.map(x=>x.e).filter(L.first);line('recent',day+' · '+(a.length?fraction(a)+' first picks correct':'Activity without scored picks'))
  }
- el('status').textContent=sessions.length?sessions.length+' saved sessions · '+sessions.reduce((n,s)=>n+s.ev.length,0)+' events':'No sessions found. Open this page in the same Chrome profile used to play. Do not clear site data.';
- if(!groups.size)line('scores','No scored first answers available.');
- for(const [key,rows] of groups){
-   const n=rows.filter(e=>e.ok).length;
-   line('scores',key+' · '+n+'/'+rows.length+' correct');
-   const m=document.createElement('meter');m.max=rows.length;m.value=n;m.setAttribute('aria-label',key);el('scores').append(m);
-   if(key==='Beginning sounds'&&rows.length>=20&&n/rows.length>=.9)line('scores','Try a few ending sounds and missing letters next. Check again without picture labels.');
+ if(!first.length)line('scores','No scored answers in this period.');
+ for(const [key,a] of groups(first,e=>e.g==='letter'?labels[e.kind]||'Letters':e.g==='num'?(e.lvl?'Number level '+e.lvl:'Numbers'):e.kind||e.g)){
+   const helped=a.filter(e=>e.assisted===true),alone=a.filter(e=>e.assisted===false);
+   line('scores',key+' · '+fraction(a)+' correct');
+   const m=document.createElement('meter');m.max=a.length;m.value=a.filter(e=>e.ok).length;m.setAttribute('aria-label',key);el('scores').append(m);
+   if(helped.length||alone.length)line('scores',[alone.length?fraction(alone)+' without help':'',helped.length?fraction(helped)+' with help':''].filter(Boolean).join(' · '))
  }
- for(const [k,n] of counts)line('counts',k+' · '+n+' events');
+ const letters=first.filter(e=>e.g==='letter'||e.g==='reading'&&['Beginning','Middle','Ending','Change'].includes(e.kind));
+ const value=x=>typeof x==='string'?x.toUpperCase():Array.isArray(x)&&typeof x[0]==='string'?x[0].toUpperCase():'';
+ const byLetter=groups(letters,e=>value(e.right));line('letters',byLetter.map(([key,a])=>key+' '+fraction(a)).join(' · ')||'No individual letters recorded.');
+ const conf=groups(letters.filter(e=>!e.ok&&value(e.right)&&value(e.pick)),e=>value(e.right)+' → '+value(e.pick)).sort((a,b)=>b[1].length-a[1].length);
+ if(conf.length)line('letters','Asked → picked · '+conf.slice(0,6).map(([k,a])=>k+' ('+a.length+')').join(', '));
+ const words=groups(selected.filter(({e})=>e.g==='reading'&&e.kind==='Read'&&L.first(e)),r=>r.e.word);
+ const familiar=[],review=[];
+ for(const [word,a] of words){
+   const recent=a.slice(-4);
+   if(recent.length>=3&&new Set(recent.map(r=>r.sid)).size>=2&&recent.every(r=>r.e.ok&&!r.e.assisted))familiar.push(word);
+   else if(recent.some(r=>!r.e.ok||r.e.assisted))review.push(word)
+ }
+ line('reading','Matched without help in at least two sessions and three recent tries · '+(familiar.join(', ')||'No words yet'));
+ line('reading','Try again · '+(review.join(', ')||'No recent misses or help on print matching'));
+ for(const p of L.profiles())if(p.n)line('next',p.kind+' · '+states[p.state]+' ('+p.n+' tries)');
+ if(!el('next').children.length)line('next','Start with ending sounds in Word Pilot.');
+ el('download').disabled=!sessions.length;el('share').hidden=true;
  if(sessions.length){
-   const f=new File([JSON.stringify({version:1,sessions})],'hangar-progress.json',{type:'application/json'});
+   const f=new File([JSON.stringify({version:2,sessions})],'hangar-progress.json',{type:'application/json'});
    el('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
-   el('download').disabled=false;
    if(navigator.canShare?.({files:[f]})){el('share').hidden=false;el('share').onclick=()=>navigator.share({files:[f]}).catch(()=>{})}
  }
-}catch{el('status').textContent='Could not read progress. No data was changed. Check browser storage permissions.'}
+}
+for(const v of L.kinds)el('focus').add(new Option(v,v));
+for(const v of 'abcdefghijklmnopqrstuvwxyz')el('sound').add(new Option(v.toUpperCase(),v));
+for(const id of ['focus','sound','pilotAudio']){
+ const input=el(id);input.value=L.setting(id,input.value);input.onchange=()=>L.set(id,input.value)
+}
+el('period').onchange=render;
+el('backup').onchange=()=>{el('restore').disabled=!el('backup').files.length};
+el('restore').onclick=async()=>{
+ el('restore').disabled=true;
+ try{const data=JSON.parse(await el('backup').files[0].text());await L.restore(data);render();el('message').textContent='Backup merged.'}
+ catch{el('message').textContent='Import failed. Check the file and available storage.'}
+ el('backup').value=''
+};
+L.ready.then(render).catch(L.warn)
 </script></html>
