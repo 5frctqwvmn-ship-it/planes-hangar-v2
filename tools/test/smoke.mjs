@@ -150,7 +150,7 @@ const click = (p, id) => H(p, (id) => { document.getElementById(id).click(); }, 
 
 // ================================================================ the run
 const wall0 = Date.now();
-browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
+browser = await chromium.launch({ executablePath: process.env.CHROME, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
 let page = null, ids = [], base0 = null, afterRound = [];
 
 await step('boot: index.html?debug loads, hangar ready, no errors', async () => {

@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>@media(max-width:640px){[id=hawkCompare]{top:calc(env(safe-area-inset-top) + 168px)!important;min-height:42px!important;padding:8px 13px!important}}</style></head><body>
 <title>The Planes Hangar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -977,7 +977,12 @@
 
   <div class="hsheet lsheet" id="learnSheet" role="dialog" aria-labelledby="lsTitle" hidden>
     <div class="hs-head"><b id="lsTitle"></b><button class="iconbtn" id="lsClose"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div id="practiceLinks"><button class="btn main" id="practiceStart">Word Pilot</button> <a href="progress.html" id="familyLink">Learning Progress</a></div>
+    <div id="practiceLinks"><button class="btn main" id="practiceStart">Word Pilot</button> <a href="progress.html" id="familyLink">Learning Progress</a>
+      <label id="qualityLabel" hidden>Red Arrow · Hangar
+        <select id="hawkQuality" style="font:inherit;padding:8px;border-radius:12px">
+        <option value="auto">Automatic</option><option value="performance">Performance</option>
+        <option value="enhanced">Enhanced</option><option value="original">Original</option></select>
+      </label></div>
     <div class="ls-grid" id="lsGrid"></div>
     <dialog id="pilot" style="border:none;border-radius:22px;color:#173544;text-align:center;width:min(82vw,390px)">
       <button id="pilotClose" class="btn ghost">Back</button><p id="pilotTask"></p>
@@ -1787,7 +1792,7 @@ const canvas = document.getElementById('gl');
 const stage = document.getElementById('stage');
 const renderer = new T.WebGLRenderer({canvas, antialias:true});
 const graphicsMode=new URLSearchParams(location.search).get('quality');
-const HANGAR_PR = Math.min(window.devicePixelRatio||1, graphicsMode==='fast'?1:2);
+let HANGAR_PR = Math.min(window.devicePixelRatio||1, graphicsMode==='fast'?1:2);
 renderer.setPixelRatio(HANGAR_PR);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = graphicsMode==='soft'?T.PCFSoftShadowMap:T.PCFShadowMap;
@@ -3322,12 +3327,18 @@ function buildBV141(T, lod){
    character made for this game (film:'own'), a he, named in one place (HAWK.name). Feet, x aft from the nose's tip (X turns it around:
    nose toward +x), the ground at y = 0. lod: hvKit's. */
 const HK = {C: 19, red: 0xbe0a16, white: 0xf4f4f1, blue: 0x1b2f7a};
-function buildHawk(T, lod){
+function buildHawk(T, lod, detailedGear=false){
   const C = HK.C, X = x=>C - x, root = new T.Group(); root.name = 'hawk'; const K = bkKit(T, X), H = hvKit(T, K, X, lod), n = H.n, D = H.D, L = H.L, nose = bkNose, sm = bkSm, PI = Math.PI;
   const red = H.skin(HK.red, .42), white = H.keep(H.M(HK.white, .45, .1)), blue = H.keep(H.M(HK.blue, .45, .1)), rnd = H.keep(H.M(0xc8102e, .45, .1));
   const dark = H.keep(H.M(0x1d2023, .6, .15)), metal = H.keep(H.M(0x9aa4ac, .35, .6)), chrome = H.keep(H.M(0xd9dee2, .22, .8)), tire = H.keep(H.M(0x1c1c1c, .85, 0)), cabin = H.keep(H.M(0x2a2e33, .85, 0));
   const seatM = H.keep(H.M(0x3b3f2f, .8, 0)), pipeM = H.keep(H.M(0x6b6f73, .4, .7)), grnL = H.keep(H.M(0x22b14c, .35, .1, {emissive: 0x063a14})), redL = H.keep(H.M(0xd12a22, .35, .1, {emissive: 0x4a0806})), lamp = H.keep(H.M(0xf4f4ee, .2, .1, {emissive: 0x404040}));
   const glassM = H.glass();
+  const rim = H.keep(H.M(0xbcc7ce,.24,.74));
+  for(const [role,m] of Object.entries({paint:red,canopy:glassM,tire,metal,chrome,rim})) m.userData.hawkRole=role;
+  const lip=(r,w,x,z,leg)=>{
+    if(!D||!detailedGear)return;
+    for(const side of [-1,1]) put(gear,H.at(new T.TorusGeometry(.55*r,.047*r,6,24),x,r,z+side*w*.425),rim,leg);
+  };
   const grp = nm=>{ const g = new T.Group(); g.name = nm; root.add(g); return g; }, put = H.put, loft = H.loft;
   const body = grp('body'), intake = grp('intake'), wing = grp('wing'), tail = grp('tail'), noz = grp('nozzles'), pod = grp('pod'), gear = grp('gear'), cab = grp('cab');
   // ---- the fuselage: a pointed nose 4.9 ft up, deepest under the cockpits, the spine's hump behind the canopy, tapering to the jet pipe
@@ -3338,7 +3349,7 @@ function buildHawk(T, lod){
   put(body, loft(FS, 0, XE, n(86, 10), 0, 2*PI, n(52, 10), {ease: 1}), red);   // (the ring starts at the top: no seam under the chin, where his smile is found)
   if(L < 2) put(body, loft(FS, 5.0, 16.1, n(14, 4), -.7, .7, n(12, 4), {grow: .02}), cabin);   // the cockpits' dark floor under the canopy
   if(D){   // two seats (the back one higher) and the panels
-    [[8.6, 5.75], [13.2, 6.2]].forEach(([x, y])=>{ put(body, H.at(new T.BoxGeometry(1.2, 1.0, 1.3), x, y, 0), seatM); put(body, H.at(new T.BoxGeometry(.4, 2.2, 1.2), x + .75, y + .9, 0), seatM); put(body, H.at(new T.BoxGeometry(.4, .6, .9), x + .72, y + 2.2, 0), dark); });
+    [[8.6, 5.42], [13.2, 5.60]].forEach(([x, y])=>{ put(body, H.at(new T.BoxGeometry(1.2, 1.0, 1.3), x, y, 0), seatM); put(body, H.at(new T.BoxGeometry(.4, 2.2, 1.2), x + .75, y + .9, 0), seatM); put(body, H.at(new T.BoxGeometry(.4, .6, .9), x + .72, y + 2.2, 0), dark); });
     put(body, H.at(new T.BoxGeometry(.4, .7, 1.3), 6.6, 6.5, 0), dark); put(body, H.at(new T.BoxGeometry(.4, .8, 1.4), 11.3, 6.95, 0), dark);
     [21, 27.5].forEach(x=>put(body, loft(FS, x, x + .05, 1, 0, 2*PI, 30, {grow: .012}), dark));   // panel seams
     put(body, H.at(new T.SphereGeometry(.14, 8, 6), 22, 7.5, 0), redL); }   // the beacon
@@ -3377,10 +3388,10 @@ function buildHawk(T, lod){
   // ---- the gear: a main leg under each wing (they fold inward), the nose leg under the front seat
   [1, -1].forEach(s=>{ const leg = s > 0 ? 'gear-l' : 'gear-r', z = 5.6*s, gx = 19.2;
     H.tube(gear, metal, [gx, 3.5, z], [gx, 2.0, z], .2, .18, n(12, 6), leg); H.tube(gear, chrome, [gx, 2.2, z], [gx, 1.05, z], .13, .13, n(10, 5), leg);
-    H.tube(gear, metal, [gx, .95, z + s*.1], [gx, .95, z - s*.5], .1, .1, 8, leg); H.wheel(gear, .95, .55, gx, .95, z - s*.52, tire, metal, leg);
+    H.tube(gear, metal, [gx, .95, z + s*.1], [gx, .95, z - s*.5], .1, .1, 8, leg); H.wheel(gear, .95, .55, gx, .95, z - s*.52, tire, metal, leg); lip(.95,.55,gx,z-s*.52,leg);
     if(L < 2) put(gear, H.at(new T.BoxGeometry(2.2, 1.7, .06), gx, 2.6, z + s*.3), red, leg); });
   H.tube(gear, metal, [7.4, 3.5, 0], [7.2, 1.9, 0], .16, .14, n(12, 6), 'gear-n'); H.tube(gear, chrome, [7.2, 2.0, 0], [7.1, .9, 0], .1, .1, n(10, 5), 'gear-n');
-  H.wheel(gear, .75, .45, 7.1, .75, 0, tire, metal, 'gear-n');
+  H.wheel(gear, .75, .45, 7.1, .75, 0, tire, metal, 'gear-n'); lip(.75,.45,7.1,0,'gear-n');
   K.done(); return root;
 }
 /* Gunnar Viking (owner, 2026-12-07): an aerobatic monoplane of the Extra 300 kind, built in code (no model file: the published site is at its
@@ -3498,7 +3509,7 @@ BUILDERS.concorde = ()=>bakeBuilt(buildConcorde(T), .3048);   // 2026-10-23
 BUILDERS.superhornet = ()=>bakeBuilt(buildSuperHornet(T), .3048);   // 2026-10-31: Angel
 BUILDERS.osprey = ()=>bakeBuilt(buildOsprey(T), .3048);   // 2026-11-01: Ozzie
 BUILDERS.bv141 = ()=>bakeBuilt(buildBV141(T), .3048);   // 2026-12-03: Otto
-BUILDERS.hawk = ()=>bakeBuilt(buildHawk(T), .3048);   // 2026-12-06: Red Arrow
+BUILDERS.hawk = detail=>bakeBuilt(buildHawk(T,0,detail), .3048);   // 2026-12-06: Red Arrow
 BUILDERS.extra = ()=>bakeBuilt(buildExtra(T), .3048); BUILDERS.jung = ()=>bakeBuilt(buildJung(T), .3048);   // 2026-12-07: Gunnar Viking, Sun Wing
 /* the light copies (a far racer, Sky City's traffic) of a plane built in code that has no city file (Angel, 2026-10-31: the published site is at its
    file cap): made here once from its own builder at lods 1 and 2, in the city files' own form (models/<id>-city.json: the box, the faces
@@ -3535,7 +3546,81 @@ function cityMake(id, B){
     pc.model.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m=>m.dispose()); }); }catch(e){}
   const len = b1[0] - b0[0], span = b1[2] - b0[2], r3 = x=>+x.toFixed(3);
   return {id, v: 2, src: 'cityMake (built from its builder at lods 1 and 2)', units: 'm', box: [b0.map(r3), b1.map(r3)], len: r3(len), span: r3(span), ym: r3(B.ym), lights: B.lights(), rad: r3(Math.hypot(len, span)/2), face, lods: out}; }
-function prepareGLB(def, gltf){
+// Keep paintPatch, its live uniforms, art atlas and original material identity on every switch.
+const hawkQuery=new URLSearchParams(location.search);
+const hawkModes=['auto','performance','enhanced','original'];
+let hawkMode=[graphicsMode,saveGet('hangar-v2-quality'),'auto'].find(x=>hawkModes.includes(x));
+const hawkEnhanced=()=>hawkMode==='enhanced'||(hawkMode==='auto'&&renderer.capabilities.isWebGL2&&(navigator.deviceMemory||4)>=4&&graphicsMode!=='fast');
+const hawkFinish={
+  paint:[.31,.22,.48,.6,.08],canopy:[.09,.42,.75,1,.06],
+  metal:[.32,.66,.72],chrome:[.17,.88,.9],tire:[.91,0,.16],rim:[.24,.74,.85]
+};
+function hawkSurface(m,on){
+  const d=m.userData,k=d.hawkRole;
+  if(!k)return;
+  if(k==='rim'){m.visible=on;return}
+  if(!d.stock)d.stock=[m.roughness,m.metalness,m.envMapIntensity,0,0,m.color.getHex(),m.opacity];
+  const [rough,metal,env,coat,blur]=on?hawkFinish[k]:d.stock;
+  m.roughness=rough;m.metalness=metal;m.envMapIntensity=env;
+  if(m.isMeshPhysicalMaterial){m.clearcoat=coat;m.clearcoatRoughness=blur}
+  if(k==='canopy'){
+    m.color.setHex(on?0x112c44:d.stock[5]);
+    const fade=m.opacity/d.baseOpacity;
+    d.baseOpacity=on ? 1 : d.stock[6];m.opacity=d.baseOpacity*fade;
+    m.depthWrite=on;m.side=on?T.FrontSide:T.DoubleSide;
+  }
+  m.needsUpdate=true;
+}
+function hawkSet(mode,persist){
+  if(!hawkModes.includes(mode))return;
+  hawkMode=mode;
+  const lean=mode==='performance'||graphicsMode==='fast';
+  const size=lean?1024:2048;
+  for(const light of [sun,rSun])if(light&&light.shadow.mapSize.x!==size){
+    shadowFree(light);light.shadow.mapSize.set(size,size);
+  }
+  HANGAR_PR=Math.min(window.devicePixelRatio||1,lean?1:2);
+  if(!RACE.on&&!SC.on&&renderer.getPixelRatio()!==HANGAR_PR){renderer.setPixelRatio(HANGAR_PR);resize()}
+  if(persist)saveSet('hangar-v2-quality',mode);
+  $('hawkQuality').value=mode;
+  for(const c of Object.values(cache))if(c?.def.id==='hawk')
+    for(const g of Object.values(c.groups))for(const m of g.userData.mats)hawkSurface(m,hawkEnhanced());
+  $('hawkCompare').textContent=hawkEnhanced()?'Enhanced':'Original';
+}
+document.getElementById('hawkQuality').onchange=e=>hawkSet(e.target.value,true);
+const compareHawk=document.createElement('button');
+compareHawk.id='hawkCompare';compareHawk.className='btn main';compareHawk.hidden=true;
+compareHawk.style.cssText='position:fixed;top:calc(env(safe-area-inset-top) + 62px);right:12px;z-index:5;font-size:14px';
+compareHawk.onclick=()=>hawkSet(hawkEnhanced()?'original':'enhanced',false);
+document.body.append(compareHawk);
+// One transparent quad in aircraft feet. The three tire shadows share the fuselage texture.
+let hawkPad;
+function hawkGround(){
+  const show=cur.def.id==='hawk'&&flight.mode==='parked'&&!SHOW.c&&!CE.on&&pivot.visible;
+  compareHawk.hidden=!(show&&hawkQuery.has('compare')&&!studioTab&&$('learnSheet').hidden);
+  if(!show||!hawkEnhanced()||!cur.steps[step].flight||gearNow>.01){
+    if(hawkPad)hawkPad.visible=false;
+    return;
+  }
+  if(!hawkPad){
+    const c=document.createElement('canvas');c.width=768;c.height=384;
+    const g=c.getContext('2d');
+    function spot(x,z,w,h,a){
+      g.save();g.translate(384+x*16,192+z*16);g.scale(w*16,h*16);
+      const f=g.createRadialGradient(0,0,0,0,0,1);
+      f.addColorStop(0,'rgba(10,19,30,'+a+')');f.addColorStop(.46,'rgba(10,19,30,'+a*.5+')');f.addColorStop(1,'rgba(10,19,30,0)');
+      g.fillStyle=f;g.fillRect(-1,-1,2,2);g.restore();
+    }
+    spot(0,0,21,5.6,.47);spot(0,0,6,11,.18);
+    for(const [x,z] of [[11.9,0],[-.2,5.08],[-.2,-5.08]]){
+      spot(x,z,2.3,1.25,.35);spot(x,z,.98,.45,.8);
+    }
+    hawkPad=new T.Mesh(new T.PlaneGeometry(48,24),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,toneMapped:false}));
+    hawkPad.rotation.x=-Math.PI/2;plane.add(hawkPad);
+  }
+  hawkPad.position.y=cur.main[1]+.025;hawkPad.visible=true;
+}
+function prepareGLB(def, gltf,hangarCopy=false){
   const wrap = new T.Group(); wrap.scale.setScalar(FT);
   const root = gltf.scene; wrap.add(root);
   const steps = def.steps.map(s=>Object.assign({}, s));
@@ -3554,7 +3639,11 @@ function prepareGLB(def, gltf){
     const id = def.steps[k].id, g = groups[id];
     const mats = Array.isArray(m.material) ? m.material : [m.material];
     const cloned = mats.map(mt=>{
-      const c = mt.clone(); c.userData.srcId = mt.uuid;
+      const role=hangarCopy&&def.id==='hawk'&&mt.userData.hawkRole;
+      const c = role==='paint'||role==='canopy'?T.MeshStandardMaterial.prototype.copy.call(new T.MeshPhysicalMaterial(),mt):mt.clone();
+      if(c.isMeshPhysicalMaterial)c.defines={STANDARD:'',PHYSICAL:''};
+
+      c.userData.srcId = mt.uuid;
       if(c.map) c.map.anisotropy = renderer.capabilities.getMaxAnisotropy();
       const glassy = c.transparent && c.opacity < .95;
       if(def.metal && !glassy){ c.metalness = .72; c.roughness = .32; }
@@ -3563,6 +3652,7 @@ function prepareGLB(def, gltf){
       if(glassy){ c.color.set(GLASS.color); c.opacity = GLASS.opacity; c.roughness = GLASS.roughness; c.metalness = GLASS.metalness; c.envMapIntensity = GLASS.env; c.map = null; c.side = T.DoubleSide; }
       c.userData.baseOpacity = c.opacity; c.userData.baseTransparent = c.transparent;
       makePaintable(c); if(glassy) c.userData.glass = true;   // windows take paint only when "paint the windows" is on (glassOn)
+      if(role)hawkSurface(c,hawkEnhanced());
       g.userData.mats.push(c); return c; });
     m.material = Array.isArray(m.material) ? cloned : cloned[0];
     m.castShadow = !(cloned[0].transparent && cloned[0].opacity < .95); m.receiveShadow = true;
@@ -3762,7 +3852,7 @@ function loadModel(i){
     else if(studioTab) openStudio(studioTab);
   };
   if(cache[key]) return done(cache[key]);
-  if(def.build){ cache[key] = prepareGLB(def, BUILDERS[def.build]()); return done(cache[key]); }
+  if(def.build){ cache[key] = prepareGLB(def, BUILDERS[def.build](def.id==='hawk'),true); return done(cache[key]); }
   if(!def.glb){ cache[key] = prepareKit(def); return done(cache[key]); }
   const u = UI[lang];
   if(!FIELD.on || FIELD.enterAfter) showLoading(true, u.loading(def.character), 0);   // character names on the loading screen (owner, 2026-10-06)
@@ -4572,8 +4662,8 @@ function render(){
   document.documentElement.lang = lang;
   [...hangar.children].forEach((b,i)=>b.setAttribute('aria-pressed', i===mi));
   $('eyebrow').textContent = u.eyebrow(mi+1, MODELS.length);
-  $('h1').textContent = d.name;
-  $('char').innerHTML = charLine(d, u);
+  $('h1').textContent = d.character || d.name;
+  $('char').textContent = d.character ? d.name : '';
   $('note').textContent = d.note ? d.note[lang] : '';
   $('note').hidden = !d.note;
   $('pickName').textContent = d.character; $('pickChar').textContent = d.short; $('pickBtn').setAttribute('aria-label', `${u.pickPlane}: ${d.character}`); if(typeof syncGrownUpUI === 'function') syncGrownUpUI();
@@ -4886,6 +4976,7 @@ function frameStep(now){
   const dt = Math.min(window.__dtmax || .05, (now-last)/1000); last = now;
   if(SHOW.c && SHOW.ctx === 'hangar') showGuard();   // (Sky City, a race, the start screen: the hangar's win show shuts at once)
   else if(AP.roofOff && !SHOW.c && (RACE.on || FIELD.on || SC.on || CE.on || studioTab || flight.mode !== 'parked' || app.dataset.mode !== 'home')) apRoofOff(false);   // (just after it ended, before the camera came back under the roof)
+  if(SC.on||FIELD.on||RACE.on){if(hawkPad)hawkPad.visible=false;compareHawk.hidden=true}
   if(SC.on){ scFrame(dt); return; }
   if(ST.on || HD.on) return;   // a full-screen 2D mode covers the stage: do not draw the 3D scene behind it (battery, and the phone stays cool)
   if(RACE.on){ raceFrame(dt); return; }
@@ -4941,7 +5032,7 @@ function frameStep(now){
     if(av.z>1){ el.style.opacity = 0; return; }
     el.style.left = ((av.x+1)/2*W2)+'px'; el.style.top = ((1-av.y)/2*H2)+'px'; el.style.opacity = 1; });
 
-  hangarExtras(dt);
+  hangarExtras(dt); hawkGround();
   const nearWant = CE.on ? .5 : 2; if(camera.near !== nearWant){ camera.near = nearWant; camera.updateProjectionMatrix(); }   // better depth precision away from close-ups
   applyView(dt);
   renderer.render(scene, camera);
@@ -8317,6 +8408,19 @@ RACE.course = +saveGet('hangar-course') || 0;   // kept inside the list once COU
 let rScene = null, rCam = null, rSun = null, rHemi = null, rCurve = null, rL = 0, rPylons = [], rGate = V(0,0,0), rCourse = null;
 const rCourses = {};
 const rCourseLRU = [];
+function courseTouch(i){
+  i=Number(i);const at=rCourseLRU.indexOf(i);
+  if(at>=0)rCourseLRU.splice(at,1);
+  if(rCourses[i]&&!rCourses[i].city)rCourseLRU.push(i);
+}
+// Keep iOS and devices with unknown memory at the previous one-course steady state.
+function courseTrim(keep,limit=SOLO.on||((navigator.deviceMemory||0)>=8&&hawkMode!=='performance')?2:1){
+  while(rCourseLRU.length>limit){
+    const k=rCourseLRU.find(i=>rCourses[i]!==keep&&rCourses[i]!==rCourse&&!rBuilding[i]);
+    if(k==null)break;
+    if(rCourses[k])courseFree(rCourses[k]);else courseTouch(k);
+  }
+}
 const R_FRONT = -560;
 const CARRIER = {bow: R_FRONT + 130, stern: R_FRONT - 1190};   // Carrier Launch: the flight deck runs from the stern to the bow, 130 ft ahead of the front row
 const COURSES = [
@@ -8396,7 +8500,7 @@ function ensureRaceScene(){
   rScene = new T.Scene(); rScene.background = null;
   rHemi = new T.HemisphereLight('#ffffff', '#6d6a5a', .18); rScene.add(rHemi);
   rSun = new T.DirectionalLight('#fff6e8', 2.2); rSun.castShadow = true; rSun.shadow.mapSize.set(2048,2048);
-  if(graphicsMode==='fast') rSun.shadow.mapSize.set(1024,1024);
+  if(graphicsMode==='fast'||hawkMode==='performance') rSun.shadow.mapSize.set(1024,1024);
   Object.assign(rSun.shadow.camera, {left:-260,right:260,top:260,bottom:-260,near:10,far:1800}); rSun.shadow.bias = -.0006; rSun.shadow.normalBias = .6; rScene.add(rSun); rScene.add(rSun.target);
   rCam = new T.PerspectiveCamera(52, 1, 1, 15000); rScene.add(smokeInit()); rScene.add(flInit()); rScene.add(ddInit()); rScene.add(csInit());   // (flInit: Echo & Bravo's flares, ddInit: Lil' Dipper's water, section "win moves")
 }
@@ -8421,8 +8525,8 @@ function canyonField(chm){
    what it built (soloPlace tries each, at most SOLO_MAX). */
 const rBuilding = {};
 async function buildCourse(idx){
-  if(rCourses[idx]) return rCourses[idx]; if(rBuilding[idx]) return rBuilding[idx];
-  if(!SOLO.on) courseTrim(rCourse);
+  if(rCourses[idx]){courseTouch(idx);return rCourses[idx]} if(rBuilding[idx]) return rBuilding[idx];
+  if(!SOLO.on) courseTrim(rCourse,1);
   const p = rBuilding[idx] = buildCourse0(idx); try{ return await p; } finally { delete rBuilding[idx]; }
 }
 async function buildCourse0(idx){
@@ -8652,8 +8756,7 @@ async function buildCourse0(idx){
       cull.push({o:p, c:sp.center, r:sp.radius, f:o.userData.far || 1e9, lod: p.userData.far && p.userData.far.length ? o.userData.lod : 0, fl:false}); }); });
   const K = {C, group, curve, L, pylons, gate, H, centroid, sky, water:WM, terrainU:TU, cull, envMap, envSrc:envT, sunDir, sunCol, haze, spin, wl: water, fogColor: displayColor(haze.r, haze.g, haze.b), deck: dk, bowX: CARRIER.bow, wire: ship ? ship.userData.wire : null, shadeDot, shadeT};
   rCourses[idx] = K;
-  const lruI = rCourseLRU.indexOf(idx); if(lruI >= 0) rCourseLRU.splice(lruI, 1); rCourseLRU.push(idx);
-  while(rCourseLRU.length > 2){ const ev = rCourseLRU.shift(); if(ev !== idx && rCourses[ev] && rCourses[ev] !== rCourse) courseFree(rCourses[ev]); }
+  courseTouch(idx);courseTrim(K,2);
   conf3dEnsure();
   return K;
 }
@@ -8663,20 +8766,32 @@ async function buildCourse0(idx){
    envCache when a course that uses them is drawn), the instanced meshes' matrices and its light probe. Sky City Sprint has its own (crFree). */
 function courseFree(K){
   if(!K || K.city) return;
-  Object.keys(rCourses).forEach(k=>{ if(rCourses[k] === K) delete rCourses[k]; }); if(rCourse === K) rCourse = null;
+  Object.keys(rCourses).forEach(k=>{ if(rCourses[k] === K){delete rCourses[k];courseTouch(k)} }); if(rCourse === K) rCourse = null;
   try{ courseFree0(K); }catch(e){ errNote('courseFree: ' + (e && e.message || e)); }   // (freeing never stops the next course from building)
 }
 function courseFree0(K){
   lifeFree(K); if(K.group.parent) K.group.parent.remove(K.group);
   const mats = new Set(), tex = new Set(), addT = v=>[].concat(v || []).forEach(x=>{ if(x && x.isTexture) tex.add(x); });
-  K.group.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.isInstancedMesh && o.dispose) o.dispose(); [].concat(o.material || []).forEach(m=>m && mats.add(m)); });
-  mats.forEach(m=>{ Object.keys(m).forEach(k=>addT(m[k])); if(m.uniforms) Object.keys(m.uniforms).forEach(k=>addT(m.uniforms[k] && m.uniforms[k].value)); m.dispose(); });
+  // Keep assets referenced by other courses, hangar, and live race actors.
+  const held=new Set();
+  const mark=v=>{if(v?.isTexture)held.add(v);else if(Array.isArray(v))v.forEach(t=>{if(t?.isTexture)held.add(t)})};
+  function protect(root){root?.traverse(o=>{
+    if(o.geometry)held.add(o.geometry);
+    for(const m of [].concat(o.material||[])){
+      if(!m||held.has(m))continue;
+      held.add(m);Object.values(m).forEach(mark);
+      if(m.uniforms)Object.values(m.uniforms).forEach(u=>mark(u?.value));
+    }
+  })}
+  protect(scene);protect(rScene);Object.values(rCourses).forEach(other=>protect(other.group));
+  if(_noiseTex)held.add(_noiseTex);
+  K.group.traverse(o=>{ if(o.geometry&&!held.has(o.geometry)) o.geometry.dispose(); if(o.isInstancedMesh && o.dispose) o.dispose(); [].concat(o.material || []).forEach(m=>m && mats.add(m)); });
+  mats.forEach(m=>{ if(held.has(m))return; Object.keys(m).forEach(k=>addT(m[k])); if(m.uniforms) Object.keys(m.uniforms).forEach(k=>addT(m.uniforms[k] && m.uniforms[k].value)); m.dispose(); });
   if(K.terrainU) Object.keys(K.terrainU).forEach(k=>addT(K.terrainU[k].value));
-  if(K.envMap){ tex.add(K.envMap); if(K.envMap.envRT) K.envMap.envRT.dispose(); if(rScene && rScene.environment === K.envMap) rScene.environment = null; }
-  tex.forEach(t=>t.dispose());
+  if(K.envMap){ tex.delete(K.envMap); if(K.envMap.envRT) K.envMap.envRT.dispose();else K.envMap.dispose(); if(rScene && rScene.environment === K.envMap) rScene.environment = null; }
+  tex.forEach(t=>{if(!held.has(t))t.dispose()});
 }
-/* the courses not in keep go (courseFree); Sky City Sprint's goes with crFree */
-function courseTrim(keep){ Object.values(rCourses).forEach(K=>{ if(K !== keep && !K.city) courseFree(K); }); }
+
 /* Carrier Launch: a big carrier from simple shapes. Bow toward +x (the way the race starts), the island on the starboard
    (+z) side, the angled landing deck to port. Meshes that share a material are merged, so the whole ship is about ten
    draw calls. Generic markings, no real ship's name or hull number. */
@@ -10905,7 +11020,7 @@ LIFE2.lookout = X=>{
 
 function useCourse(idx){
   ensureRaceScene();
-  const K = rCourses[idx]; if(!K) return;
+  const K = rCourses[idx]; if(!K) return; courseTouch(idx);
   if(SC.race && !K.city) crFree();   // leaving Sky City Sprint for another course (Next, a random course): the city goes first
   Object.values(rCourses).forEach(k=>{ if(k.group.parent) rScene.remove(k.group); if(k !== K) lifeFree(k); });
   rScene.add(K.group); lifeBuild(K); rCourse = K; rCurve = K.curve; rL = K.L; rPylons = K.pylons; rGate.copy(K.gate);
@@ -11610,9 +11725,20 @@ function drawConfetti(dt){
    mid-shot made the whole city's windows flicker at once (owner, 2026-10-10). Until the cut no new frames are counted, so the
    waiting change is not pushed further by frames drawn at the old ratio. */
 const RQ = {pr:1, max:1.5, acc:0, n:0, warm:0, hold:0, next:null};
-function raceQualityStart(){ RQ.max = Math.min(window.devicePixelRatio || 1, 1.5); RQ.pr = RQ.max; RQ.acc = 0; RQ.n = 0; RQ.warm = 1.5; RQ.hold = 0; RQ.next = null; renderer.setPixelRatio(RQ.pr); resize(); }
+function raceQualityStart(){ RQ.wall=0; RQ.slow=0; RQ.max = Math.min(window.devicePixelRatio || 1, hawkMode==='performance'||graphicsMode==='fast'?1:1.5); RQ.pr = RQ.max; RQ.acc = 0; RQ.n = 0; RQ.warm = 1.5; RQ.hold = 0; RQ.next = null; renderer.setPixelRatio(RQ.pr); resize(); }
 function raceQuality(dt){
-  if(RACE.phase === 'results') return;
+  if(RACE.phase === 'results'||RQ.pinned) return;
+  // Physics clips dt to 50 ms. Observe actual frame intervals separately and only
+  // lower resolution for sustained overload, never a single shader or load hitch.
+  if(!SC.on&&!SC.race&&hawkMode!=='original'){
+    const now=performance.now(), elapsed=now-RQ.wall;
+    RQ.slow=RQ.wall&&elapsed>65&&elapsed<5000&&!document.hidden?RQ.slow+1:0;
+    RQ.wall=now;
+    if(RQ.slow>=6&&RQ.pr>.6){
+      RQ.pr=Math.max(.6,RQ.pr-(elapsed>100?.35:.2));RQ.slow=RQ.acc=RQ.n=0;RQ.hold=5;
+      renderer.setPixelRatio(RQ.pr);resize();return;
+    }
+  }
   if(RQ.warm > 0){ RQ.warm -= dt; return; } if((SC.on || SC.race) && RQ.next != null) return; RQ.hold -= dt; RQ.acc += dt; RQ.n++; if(RQ.acc < 1.2) return;
   const avg = RQ.acc/RQ.n, goal = 1/PACE.race; RQ.acc = 0; RQ.n = 0; let pr = RQ.pr;
   if(avg > goal*1.25 && pr > .6){ pr = Math.max(.6, pr - (avg > goal*1.8 ? .3 : .15)); RQ.hold = 4; }
@@ -14677,9 +14803,9 @@ const LEARN = {on:false, me:null, q:null, nextT:0, stars:0, scale:1, streak:0, m
 const grownUpOn = ()=>saveGet('hangar-grownup') === '1';
 const LN_AUTO_CAP = ()=>grownUpOn() ? LN_TOP : 8;
 const LT_AUTO_CAP = ()=>grownUpOn() ? LT_TOP : 7;
-function syncGrownUpUI(){ const g = grownUpOn(); const es = $('lang-es'); if(es) es.hidden = !g; if(!g && lang === 'es'){ lang = 'en'; saveSet('hangar-lang', 'en'); } }
+function syncGrownUpUI(){ const g = grownUpOn(); const es = $('lang-es'); if(es) es.hidden = !g; if(lang==='es'&&es)es.hidden=false; }
 const LN_TOP = 12;   // levels 1 to 12 (9 to 12 gated behind Grown-Up toggle)
-const lnLevel = ()=>Math.min(LN_TOP, Math.max(1, +saveGet('hangar-mathlvl') || 1));
+const lnLevel = ()=>Math.min(LN_AUTO_CAP(), Math.max(1, Math.floor(+saveGet('hangar-mathlvl')) || 1));
 LEARN.lvl = lnLevel();
 const LN_COLS = ['#d62828','#f77f00','#fcbf49','#8ac926','#1f9aa6','#4ea8de','#7b2cbf','#ff70a6'];
 /* In learning races the questions come from a plane: each aircraft has its own recorded voice (Kokoro voice, then a
@@ -15070,7 +15196,7 @@ function lnThanks(r, pre){ say([pre || [], talkLine(r, 'thanks')], lnVoice()); n
 function lnAnswer(v, bt){
   const q = LEARN.q; if(!q || q.done || bt.disabled) return;
   if(!q.live) return lnNotYet(bt);   // still listening: the answers are not awake yet
-  q.pgN = (q.pgN || 0) + 1; pgLog('num', {lvl: LEARN.lvl, q: pgQ(q), pick: v, ok: v === q.n, try: q.pgN, ms: q.pgT ? Math.round(performance.now() - q.pgT) : null});
+  q.pgN = (q.pgN || 0) + 1; pgLog('num', {lvl: LEARN.lvl, q: pgQ(q), assisted:!!(q.tries||q.touch||q.replayed), pick: v, ok: v === q.n, try: q.pgN, ms: q.pgT ? Math.round(performance.now() - q.pgT) : null});
   audio(); const u = UI[lang];
   if(v === q.n){
     q.done = true; bt.classList.add('yes'); sfx.chime(); const z = $('rZoom'); LEARN.help.forEach(clearTimeout); kfShow(q); lnTouchOff();
@@ -15129,7 +15255,7 @@ $('rqPics').addEventListener('click', e=>{ const el = e.target.closest('svg,.rq-
 function kfShow(q){ const b = $('rqKf'); if(!b) return; const on = !!q && !q.done && q.tries > 0; b.hidden = !on; if(on) b.querySelector('span').textContent = UI[q.L || lang].kfly; }
 function lnSkip(q){ if(!q || q.done || q.heard || !q.tries) return; q.done = true; q.skip = true; audio(); sfx.pop(); voStop();
   const g = q.type === 'letter' ? 'letter' : q.type === 'pair' ? 'pair' : 'num', ms = q.pgT ? Math.round(performance.now() - q.pgT) : null;
-  if(g === 'letter'){ const R = q.opts[q.right]; pgLog('letter', {lvl: LT.lvl, kind: q.kind, right: R && R.d, word: pgQ(R).w || '', skip: true, try: q.pgN || 0, ms});
+  if(g === 'letter'){ const R = q.opts[q.right]; pgLog('letter', {lvl: LT.lvl, kind: q.kind, right: R?.d?.[0], word: R?.w?.[0], skip: true, try: q.pgN || 0, ms});
     LT.again = LT.again.filter(a=>a.w[0] !== R.w[0]); LT.again.push({kind: q.kind || 'first', d: R.d, w: R.w, due: LT.n + 2 + (Math.random() < .5 ? 1 : 0)}); }
   else if(g === 'pair') pgLog('pair', {word: q.w && q.w.w, skip: true, try: q.pgN || 0, ms});
   else { pgLog('num', {lvl: LEARN.lvl, q: pgQ(q), skip: true, try: q.pgN || 0, ms}); (LEARN.redo = LEARN.redo || []).push({due: (LEARN.qn || 0) + 2 + (Math.random() < .5 ? 1 : 0), q}); }
@@ -15162,7 +15288,7 @@ function learnFrame(dt){
   const goal = LEARN.q && (!LEARN.q.done || LEARN.q.miss !== undefined) ? 0 : 1; LEARN.scale += (goal - LEARN.scale)*Math.min(1, dt*3);   // the race stops until the right answer (and while a missed one is shown: q.miss)
   return LEARN.scale;
 }
-$('rqSay').addEventListener('click', ()=>{ audio(); const q = LEARN.q; if(q && q.type === 'letter') ltSpeak(q, false); else if(q && q.type === 'pair') lrnSpeak(q, false); else if(q && !q.w) say(lnSpeech(q), herV(null, {qpref: /-nums-q$/})); });   // (hers: she asks)   // (a Letter Race card: the letter, its sound, the question and the pictures again)
+$('rqSay').addEventListener('click', ()=>{ audio(); const q = LEARN.q; if(q && q.type === 'letter'){q.replayed=true;ltSpeak(q, false);} else if(q && q.type === 'pair') lrnSpeak(q, false); else if(q && !q.w) say(lnSpeech(q), herV(null, {qpref: /-nums-q$/})); });   // (hers: she asks)   // (a Letter Race card: the letter, its sound, the question and the pictures again)
 
 /* ================= learning content: F-sound words, plane prompts, things to count, the announcer, new courses =================
    Written for the owner by his writing agent (2026-10-05), curated and inserted by tools/content/build_learn.py: do not edit
@@ -15536,7 +15662,7 @@ function lrnPairTap(q, s, bt){
   }
   /* wrong (2026-11-01 review): a short shake, nothing greys or locks, no answer shown; "Try again!" and the question again, then he picks again
      from both (only a right pick turns it into the word card); "Keep flying" skips it after the first miss (lnSkip) */
-  q.pgN = (q.pgN || 0) + 1; q.tries++; q.pT = 0; lnNo(bt); tone(240, .22, 'sine', .14, 190); kfShow(q);
+  q.pgN = (q.pgN || 0) + 1; q.tries++; q.pT = 0; lnNo(bt); kfShow(q);
   if(q.tries === 1) wdCount({w:q.label, l:'en'}, false);
   q.live = false; ans.classList.add('wait'); LEARN.help.forEach(clearTimeout); LEARN.help = [];
   const p = lrnSayAt([s.w, [UI.en.lnTry], u.whichOne, q.w.w], v, {}, q); lnLiveAfter(q, p);
@@ -15661,7 +15787,7 @@ const LT_MID = [
   ['U','ŭ','u',8,'v',[['bus','🚌'],['sun','☀️'],['bug','🐛'],['nut','🌰'],['duck','🦆'],['drum','🥁'],['truck','🚚'],['cup','☕',0,1]],{pk:'lt5'}]];
 const LT = {lvl:1, n:0, next:null, log:[], again:[]};
 const LT_TOP = 8;   // levels 1 to 8 (5 to 8 since 2026-10-31)
-const ltLevel = ()=>Math.min(LT_TOP, Math.max(1, +saveGet('hangar-letterlvl') || 1));
+const ltLevel = ()=>{const n=Math.min(LT_AUTO_CAP(), Math.max(1, Math.floor(+saveGet('hangar-letterlvl')) || 1));return n===5&&ltCaps()?6:n};
 const ltCaps = ()=>saveGet('hangar-lettercaps') !== '0';   // 2026-10-20 (owner: "the lowercase is confusing him"): capitals only is the default; '0' brings the lowercase back
 const ltWords = ()=>{ const w = saveGet('hangar-letterwords'); return w === '1' ? true : w === '0' ? false : (ltLevel() <= 6 || (LT.wordStreak || 0) < 3); };   // levels 1-6 always show words; levels 7+ show words at start of race, fade out after 3 first-try right answers in a row, and reveal immediately on a miss
 const ltOn = ()=>LEARN.on && LEARN.mode === 'letters';
@@ -15702,7 +15828,7 @@ function ltCard(kind, d, w, lv, again){
   else for(const x of lnShuffle(ltSet(kind).filter(x=>x[2] !== d[2]))){ if(opts.length >= n) break; add(x, other(x, true)); }   // other endings, other middle vowels
   for(const x of lnShuffle(LT_DATA.filter(x=>!used.has(x[2]) && x[3] <= 4))){ if(opts.length >= n) break; add(x, other(x, true)); }   // (a set that ran short: any letter)
   lnShuffle(opts);
-  return {type:'letter', kind, L:'en', ch:d[0], name: (d[6] && d[6].say) || d[0], snd:d[1], sid:d[2], lv, small: kind === 'first' && lv >= 5, again: !!again, opts, right: opts.findIndex(o=>o.d === d), tries:0, done:false, live:false, t0:RACE.clock, nag:false};
+  return {type:'letter', kind, L:'en', ch:d[0], name: (d[6] && d[6].say) || d[0], snd:d[1], sid:d[2], lv, small: !ltCaps() && kind === 'first' && lv >= 5, again: !!again, opts, right: opts.findIndex(o=>o.d === d), tries:0, done:false, live:false, t0:RACE.clock, nag:false};
 }
 /* where the flying letter lands in a word: the first letter (two for SH, CH, TH), the last one, or the middle vowel */
 function ltMark(kind, w){ if(kind === 'dig') return [0, 2]; if(kind === 'end'){ const i = w.length - 1; return [i, i + 1]; }
@@ -15815,7 +15941,7 @@ function ltTap(q, i, bt){
   if(LEARN.q !== q || q.done || bt.disabled || q.fly) return;
   if(!q.live) return lnNotYet(bt);   // still listening: the pictures are not awake yet
   audio(); const u = UI.en, R = q.opts[q.right], O = q.opts[i], L = ltLinesOf(q);
-  q.pgN = (q.pgN || 0) + 1; pgLog('letter', {lvl: LT.lvl, kind: q.kind, right: R && (R.d || R.w), pick: O && (O.d || O.w), word: pgQ(R).w || '', ok: i === q.right, try: q.pgN, ms: q.pgT ? Math.round(performance.now() - q.pgT) : null});
+  q.pgN = (q.pgN || 0) + 1; pgLog('letter', {lvl: LT.lvl, kind: q.kind, right: R?.d?.[0], pick: O?.d?.[0], word: R?.w?.[0], selected: O?.w?.[0], options:q.opts.length, assisted:!!(q.replayed||q.tries), ok: i === q.right, try: q.pgN, ms: q.pgT ? Math.round(performance.now() - q.pgT) : null});
   ltUnlight();
   if(i === q.right){   // right: the word shows (its first letter coloured), the letter locks on with a glow, the chime; a first try also the boost, the praise naming the word and the letter, the thanks
     q.done = true; kfShow(q); $('rqAns').classList.remove('hidew'); const first = !q.tries; const lands = ltFlyOut(q, bt, true), tok = LTF.tok;
@@ -15841,7 +15967,7 @@ function ltTap(q, i, bt){
 function renderLettersSetup(){
   const box = $('rsLetters'), on = RACE.type === 'letters' && lang === 'en'; if(box.hidden === on) box.hidden = !on; if(!on) return;
   const u = UI.en, lv = ltLevel();
-  box.innerHTML = `<div class="rsw-lv lt-lv many">${Array.from({length: LT_TOP}, (x, i)=>i + 1).map(n=>`<button data-lv="${n}" aria-pressed="${n === lv}">${n}</button>`).join('')}</div><div class="rsw-row"><span class="rsw-lvname">${u.ltLevel} ${lv}: ${u.ltLevels[lv - 1]}</span></div><button class="rsw-tg" id="rsLtCaps" aria-pressed="${ltCaps()}"><b>${ltCaps() ? '&#10003;' : ''}</b><span>${u.ltCapsOnly}</span></button><button class="rsw-tg" id="rsLtWords" aria-pressed="${ltWords()}"><b>${ltWords() ? '&#10003;' : ''}</b><span>${u.ltWords}</span></button>`;
+  box.innerHTML = `<div class="rsw-lv lt-lv many">${Array.from({length: LT_AUTO_CAP()}, (x, i)=>i + 1).filter(n=>n!==5||!ltCaps()).map(n=>`<button data-lv="${n}" aria-pressed="${n === lv}">${n}</button>`).join('')}</div><div class="rsw-row"><span class="rsw-lvname">${u.ltLevel} ${lv}: ${u.ltLevels[lv - 1]}</span></div><button class="rsw-tg" id="rsLtCaps" aria-pressed="${ltCaps()}"><b>${ltCaps() ? '&#10003;' : ''}</b><span>${u.ltCapsOnly}</span></button><button class="rsw-tg" id="rsLtWords" aria-pressed="${ltWords()}"><b>${ltWords() ? '&#10003;' : ''}</b><span>${u.ltWords}</span></button>`;
   $('rsLtWords').addEventListener('click', ()=>{ saveSet('hangar-letterwords', ltWords() ? '0' : '1'); sfx.pop(); renderLettersSetup(); });
   $('rsLtCaps').addEventListener('click', ()=>{ saveSet('hangar-lettercaps', ltCaps() ? '0' : '1'); sfx.pop(); say(ltCaps() ? u.ltCapsOnly : u.ltCapsBoth, {force:true, L:'en'}); renderLettersSetup(); });   // (its spoken label: what it is now)
   [...box.querySelectorAll('[data-lv]')].forEach(b=>b.addEventListener('click', ()=>{ saveSet('hangar-letterlvl', b.dataset.lv); saveSet('hangar-letterrun', '0'); sfx.pop(); say(u.ltLevels[+b.dataset.lv - 1], {force:true, L:'en'}); renderLettersSetup(); }));
@@ -18165,7 +18291,7 @@ Object.assign(UI.en, {lrnTitle:'Learn', lrnBtn:'Learn', lsClose:'Close', lsStory
 Object.assign(UI.es, {lrnTitle:'Aprende', lrnBtn:'Aprende', lsClose:'Cerrar', lsStoryH:'Cuentos con dibujos para escuchar y contar.', lsHideH:'Encuentra los aviones y luego esconde uno y di dónde.'});
 const LS_CARDS = [['story', u=>u.stTitle, u=>u.lsStoryH, '📖'], ['hide', u=>u.hdTitle, u=>u.lsHideH, '🔎'], ['numbers', u=>u.numberRace, u=>u.numHint, '🔢'], ['words', u=>u.wordRace, u=>u.wordHint, '🗣️'], ['letters', u=>u.ltName, u=>u.ltHint, '🔤'], ['beats', u=>u.beatRace, u=>u.beatHint, '<svg viewBox="0 0 60 40" width="48" height="32" aria-hidden="true"><path d="M2 15h8M0 21h9M2 27h7" stroke="#b9a3dd" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="16" cy="21" rx="8" ry="16" fill="none" stroke="#f77f00" stroke-width="4.5"/><g transform="translate(13 4)"><path d="M3 18 L38 13 Q46 14.5 46 17 Q46 19.5 38 21 L3 19.5 Z" fill="#e63946" stroke="#2d3436"/><path d="M17 17.5 L26 6 L30 6 L27 17.5 Z" fill="#e63946" stroke="#2d3436"/><path d="M4 18 L2 8 L7 8 L10 17.5 Z" fill="#e63946" stroke="#2d3436"/></g><path d="M16 5a8 16 0 0 1 0 32" fill="none" stroke="#f77f00" stroke-width="4.5"/></svg>'], ['tower', u=>u.towerRace, u=>u.towerHint, '🗼'], ['radio', u=>UI.en.roName, u=>UI.en.roHint, '<svg viewBox="0 0 60 40" width="48" height="32" aria-hidden="true"><rect x="4" y="14" width="22" height="22" rx="4" fill="#f77f00" stroke="#2d3436" stroke-width="2"/><circle cx="12" cy="25" r="4.5" fill="#fff3c4" stroke="#2d3436" stroke-width="1.6"/><path d="M19 20h4M19 25h4M19 30h4" stroke="#2d3436" stroke-width="1.8" stroke-linecap="round"/><path d="M21 14 L24 4 L19 8 L25 1" fill="none" stroke="#2d3436" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25.5" cy="1.8" r="1.8" fill="#e63946"/><g transform="translate(31 9) rotate(-12)"><path d="M2 12 L24 9 Q28 10 28 12 Q28 14 24 15 L2 13.5 Z" fill="#9aa3aa" stroke="#2d3436"/><path d="M11 11.5 L17 3 L20 3 L18 11.5 Z" fill="#4ea8de" stroke="#2d3436"/><path d="M3 12 L1 6 L5 6 L7 11.5 Z" fill="#9aa3aa" stroke="#2d3436"/></g><g transform="translate(33 22) rotate(-12)"><path d="M2 12 L24 9 Q28 10 28 12 Q28 14 24 15 L2 13.5 Z" fill="#9aa3aa" stroke="#2d3436"/><path d="M11 11.5 L17 3 L20 3 L18 11.5 Z" fill="#ff9f1c" stroke="#2d3436"/><path d="M3 12 L1 6 L5 6 L7 11.5 Z" fill="#9aa3aa" stroke="#2d3436"/></g></svg>'], ['city', u=>u.cityBtn, u=>u.cityHint, '<svg viewBox="0 0 48 32" width="48" height="32" aria-hidden="true"><rect x="0" y="0" width="48" height="32" rx="6" fill="#141a33"/><path d="M4 32V16h7v16M13 32V7h9v25M24 32V12h7v20M33 32V18h6v14M41 32V10h5v22" fill="#2a3358"/><path d="M15 10h2M19 10h1M15 14h1M18 14h2M15 18h2M19 22h1M26 15h2M26 19h1M29 23h1M43 13h1M43 17h1M6 20h2M35 22h2" stroke="#ffd27a" stroke-width="1.6"/><path d="M27 6l9-2.5 5 .5-3 1.5-6 1.4 1.5 2-1.6.4-2.3-1.8-2.6.6z" fill="#fff"/><circle cx="41.5" cy="4.5" r="1" fill="#ff5050"/></svg>']];
 function lsRender(){
-  $('familyLink').hidden=!grownUpOn();
+  $('familyLink').hidden=$('qualityLabel').hidden=!grownUpOn();
   $('practiceStart').hidden=lang!=='en';
   syncGrownUpUI();
   const u = UI[lang], gu = grownUpOn(); $('lsTitle').textContent = u.lrnTitle; $('lsClose').setAttribute('aria-label', u.lsClose);
@@ -21377,7 +21503,9 @@ if(window.__hangar) Object.assign(window.__hangar, {
   rtEval: f=>f({T, RACE, BL, VO, LEARN, WL, TW, RO, CR, CY, SC, SMOKE, FAR, FT, CARRIER, PACK_SHOTS, renderer, canvas, faceMid, talkBand, resBand, standings, crSolid, crRender, racerPos, saveSet,
     get rScene(){ return rScene; }, get rCam(){ return rCam; }, get rCourse(){ return rCourse; }, get rCurve(){ return rCurve; }, get rL(){ return rL; }, get rPylons(){ return rPylons; }, get rGate(){ return rGate; }, get actx(){ return actx; }}),
 });
-loadModel(mi); openField(true);
+hawkSet(hawkMode,false);
+if(hawkQuery.has('compare'))mi=MODELS.findIndex(m=>m.id==='hawk');
+loadModel(mi); if(!hawkQuery.has('compare'))openField(true);
 svInit();
 if(/[?&]story\b/.test(location.search)) stOpen();   // opens Story Hangar straight away (debug; the Learn sheet has its card)
 if(/[?&]hide\b/.test(location.search)) hdOpen();   // opens Hide and Seek straight away (debug)

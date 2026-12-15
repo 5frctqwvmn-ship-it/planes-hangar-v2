@@ -141,3 +141,9 @@ index.html and project state: five-card Word Pilot with recorded prompts, replay
 
 
 
+
+## 2026-12-15 19:35 UTC | Integration preview, renderer and profiling
+
+- Compared both remote heads. No merge needed. Read 00 through 10, prior log and owner-supplied studio reference. Added tools/test/probe.cjs, tools/test/hawk.cjs, optional CHROME in tools/test/smoke.mjs, evidence in docs/qa and docs/handoff/11_INTEGRATION.md.
+- index.html adds Red Arrow physical paint, canopy, rim geometry, corrected seats and contact shadow, with a reversible comparison. Fixed the information heading, saved learning gates and letter event values. Profiled capped physics timing and cache eviction. Added sustained overload response and bounded, shared-resource-aware course retention.
+- Static passed with existing translation warning. Inspected both sides, top, front, cockpit, wheels and quarter views. Quarter view rose from 78 calls and 37,507 triangles to 82 and 39,237. Early benchmark simulation median 16.7 ms without drawing vs launch median 1,321.4 ms, frozen shadows 950.7 ms and DPR 0.6 342.3 ms. These are different phases on software GL. Smoke in progress. Next check mobile framing, run controlled repeats and implement local learning history. No device or owner sign-off.

@@ -1,0 +1,23 @@
+boot 7571 [ 'dromader', 26 ]
+boot 9994 [ 'dromader', 26 ]
+switch 2202
+paced {"n":45,"fps":4.26,"ms":234.84,"median":189.5,"p95":662.2,"p99":802.5,"max":802.5,"js":0.66,"submit":2.27,"calls":77,"tris":37293,"geometries":135,"textures":49,"programs":19,"heapMB":33,"long":0,"pr":1}
+unpaced {"n":45,"fps":2.9,"ms":344.62,"median":343,"p95":788.9,"p99":904.4,"max":904.4,"js":0.6,"submit":2.78,"calls":77,"tris":37293,"geometries":135,"textures":49,"programs":19,"heapMB":19,"long":0,"pr":1}
+cached {"n":45,"fps":3.12,"ms":320.09,"median":324.7,"p95":620.8,"p99":825.6,"max":825.6,"js":0.38,"submit":1.75,"calls":77,"tris":37293,"geometries":135,"textures":49,"programs":19,"heapMB":19,"long":0,"pr":1}
+load 0 2 15554
+launch {"n":45,"fps":0.76,"ms":1323.19,"median":1321.4,"p95":3715.7,"p99":5389.2,"max":5389.2,"js":1.01,"submit":25.4,"calls":86,"tris":204315,"geometries":211,"textures":59,"programs":42,"heapMB":75,"long":2,"pr":1}
+sim {"n":150,"fps":22.18,"ms":45.08,"median":16.7,"p95":30.7,"p99":291.5,"max":3995.4,"js":1.11,"submit":0,"calls":86,"tris":204315,"geometries":211,"textures":59,"programs":42,"heapMB":75,"long":0,"pr":1}
+freeze {"n":45,"fps":1.15,"ms":871.26,"median":950.7,"p95":1967.6,"p99":2086.2,"max":2086.2,"js":1.78,"submit":3.22,"calls":84,"tris":198047,"geometries":211,"textures":59,"programs":42,"heapMB":75,"long":0,"pr":1}
+lowPR {"n":45,"fps":2.85,"ms":350.33,"median":342.3,"p95":902.9,"p99":1238.3,"max":1238.3,"js":0.75,"submit":2.52,"calls":90,"tris":213334,"geometries":212,"textures":60,"programs":42,"heapMB":75,"long":0,"pr":0.6}
+finish {"n":45,"fps":4.96,"ms":201.76,"median":233.5,"p95":502.6,"p99":536.8,"max":536.8,"js":1.22,"submit":1.63,"calls":48,"tris":181284,"geometries":281,"textures":62,"programs":43,"heapMB":86,"long":1,"pr":1}
+load 0 2 2221
+course0 {"n":15,"fps":1.73,"ms":578.88,"median":529.5,"p95":2024.3,"p99":2024.3,"max":2024.3,"js":0.78,"submit":129.41,"calls":114,"tris":219923,"geometries":280,"textures":59,"programs":43,"heapMB":77,"long":2,"pr":1}
+load 1 6 9291
+course1 {"n":15,"fps":2.9,"ms":344.77,"median":352.5,"p95":635.8,"p99":635.8,"max":635.8,"js":1.28,"submit":3.85,"calls":72,"tris":147299,"geometries":215,"textures":48,"programs":39,"heapMB":153,"long":1,"pr":1}
+load 0 2 8425
+course0 {"n":15,"fps":1.48,"ms":674.59,"median":635.2,"p95":1752.5,"p99":1752.5,"max":1752.5,"js":0.81,"submit":4.26,"calls":76,"tris":221639,"geometries":175,"textures":54,"programs":40,"heapMB":83,"long":1,"pr":1}
+load 1 6 13433
+course1 {"n":15,"fps":1.51,"ms":661.4,"median":653.5,"p95":1759,"p99":1759,"max":1759,"js":1.17,"submit":9.28,"calls":64,"tris":133104,"geometries":251,"textures":48,"programs":40,"heapMB":92,"long":1,"pr":1}
+load 2 2 21268
+course2 {"n":15,"fps":1.04,"ms":957.4,"median":743.1,"p95":2796.2,"p99":2796.2,"max":2796.2,"js":1.92,"submit":6.61,"calls":62,"tris":130519,"geometries":162,"textures":52,"programs":39,"heapMB":85,"long":1,"pr":1}
+[ '', 62727233 ]
