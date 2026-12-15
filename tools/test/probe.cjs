@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),fs=require('fs');
 async function open(width=405,height=720){
  const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox','--enable-precise-memory-info']});
- const p=await browser.newPage({viewport:{width,height},hasTouch:true});
+ const p=await browser.newPage({viewport:{width,height},hasTouch:true,deviceScaleFactor:Number(process.env.DPR||1)});
  p.setDefaultTimeout(180000);
  if(process.env.TRIAL_SEED)await p.addInitScript(seed=>{let s=seed;Math.random=()=>((s=Math.imul(1664525,s)+1013904223)>>>0)/4294967296},Number(process.env.TRIAL_SEED));
  p.on('pageerror',e=>console.error(e));p.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(0,350))});
@@ -12,7 +12,7 @@ async function open(width=405,height=720){
  });
  let html=fs.readFileSync(process.env.SOURCE||'index.html','utf8');
  html=html.replace('function frame(now){',`
- window.probe={restartQuality:raceQualityStart,models:MODELS.map(m=>m.id),course:()=>COURSES.map(c=>c.id),endRace,raceBegin,get cam(){return cam},frameStep,frames:[],long:[],run:false,view:()=>({rScene,rSun,sun,cur,scene,camera,rCourse,rCourses,renderer})};
+ window.probe={restartQuality:raceQualityStart,models:MODELS.map(m=>m.id),course:()=>COURSES.map(c=>c.id),endRace,raceBegin,get cam(){return cam},frameStep,frames:[],long:[],run:false,view:()=>({SC,crRender,scStatics,rScene,rSun,sun,cur,scene,camera,rCourse,rCourses,renderer})};
  if(${!!process.env.STARTUP}){
    probe.watchOpening=()=>{
      const events=probe.opening=[],start=performance.now(),record=name=>events.push({

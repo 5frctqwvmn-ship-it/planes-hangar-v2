@@ -985,7 +985,7 @@
     <div id="practiceLinks"><button class="btn main" id="practiceStart">Word Pilot</button> <a href="progress.html" id="familyLink">Learning Progress</a>
       <label id="qualityLabel" hidden>Graphics
         <select id="hawkQuality" style="font:inherit;padding:8px;border-radius:12px">
-        <option value="auto">Automatic</option><option value="performance">Performance</option>
+        <option value="auto">Automatic</option><option value="performance">Performance (lower resolution)</option>
         <option value="enhanced">Enhanced</option><option value="original">Original</option></select>
       </label></div>
     <div class="ls-grid" id="lsGrid"></div>
@@ -1808,11 +1808,11 @@ const touchGPU = navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)')
 const hawkModes=['auto','performance','enhanced','original'];
 let hawkMode=[graphicsMode,saveGet('hangar-v2-quality'),'auto'].find(x=>hawkModes.includes(x));
 const economical = ()=>hawkMode==='performance'||graphicsMode==='fast';
-const mobileAuto = ()=>hawkMode==='auto'&&touchGPU;
-const budgetGPU = ()=>economical()||mobileAuto();
-// MSAA belongs to the WebGL context. A saved change to this option takes effect at next boot.
-const renderer = new T.WebGLRenderer({canvas, antialias:!budgetGPU()});
-const hangarMax=()=>Math.min(window.devicePixelRatio||1,economical()?1:mobileAuto()?1.35:2);
+// Queue management is independent of image quality. Keep MSAA when switching
+// out of Performance too, since context attributes cannot change in place.
+const limitQueue = ()=>touchGPU||economical();
+const renderer = new T.WebGLRenderer({canvas, antialias:true});
+const hangarMax=()=>Math.min(window.devicePixelRatio||1,economical()?1:2);
 let HANGAR_PR=hangarMax();
 renderer.setPixelRatio(HANGAR_PR);
 renderer.shadowMap.enabled = true;
@@ -3347,7 +3347,32 @@ function buildBV141(T, lod){
    ROYAL AIR FORCE, the roundel and the Union Flag on his fin are his picture (gfxHawk), the roundels on his wings are discs here. A
    character made for this game (film:'own'), a he, named in one place (HAWK.name). Feet, x aft from the nose's tip (X turns it around:
    nose toward +x), the ground at y = 0. lod: hvKit's. */
-const HK = {C: 19, red: 0xbe0a16, white: 0xf4f4f1, blue: 0x1b2f7a};
+const HK = {C: 19, fore:4.5, aft:16.8, red: 0xbe0a16, white: 0xf4f4f1, blue: 0x1b2f7a};
+function hawkSection(x){
+  const {fore,aft}=HK;
+  const t=(x-fore)/(aft-fore), bulge=t*(1-t);
+  const top=6.01+1.48*t+bulge*(9.12-3.9*t);
+  const w=.32+(.64*t)+bulge*(3.44-1.9*t);
+  const y=5.92+.39*t+.38*t*t;
+  return [y,w,Math.max(.02,top-y),.02,2,2];
+}
+// Wrap the animated eye texture over the windshield. The usual spherical
+// eye dome cuts through the middle of this narrow, sloping pane.
+function hawkWindshield(mat,scale){
+  const K=bkKit(T,x=>HK.C-x);
+  const size=Math.max(.5,Math.min(1.22,scale));
+  const g=K.surf((u,v)=>{
+    const a=(u*2-1)*size, t=.5+(v-.5)*size;
+    const x=5.37+1.20*t+(.84+.23*t)*a*a/(1+a*a);
+    const [y,w,h]=hawkSection(x), angle=a*(1.19-.14*t);
+    return [x,y+(h+.019)*Math.cos(angle),-(w+.019)*Math.sin(angle)];
+  },0,1,24,0,1,12,()=>[1,1,0]);
+  g.scale(.3048,.3048,.3048);
+  const mesh=new T.Mesh(g,mat);
+  mesh.userData.decal=true;
+  mesh.receiveShadow=true;
+  return mesh;
+}
 function buildHawk(T, lod, detailedGear=false){
   const C = HK.C, X = x=>C - x, root = new T.Group(); root.name = 'hawk'; const K = bkKit(T, X), H = hvKit(T, K, X, lod), n = H.n, D = H.D, L = H.L, nose = bkNose, sm = bkSm, PI = Math.PI;
   const red = H.skin(HK.red, .42), white = H.keep(H.M(HK.white, .45, .1)), blue = H.keep(H.M(HK.blue, .45, .1)), rnd = H.keep(H.M(0xc8102e, .45, .1));
@@ -3368,9 +3393,9 @@ function buildHawk(T, lod, detailedGear=false){
   const fW = K.curve([0, 2, 5, 9, 13, 22, 28, 33, XE], [.02, .75, 1.2, 1.5, 1.7, 1.7, 1.35, .95, .82]), fY = K.curve([0, 6, 14, 24, 32, XE], [4.9, 4.85, 4.8, 4.9, 5.2, 5.45]);
   const FS = x=>{ const f = nose(x, 1.6, 1.7), y = fY(x); return [y, Math.max(.01, fW(x)), Math.max(.01, (fT(x) - y)*f), Math.max(.01, (y - fB(x))*f), 2.2, 2.5]; };
   put(body, loft(FS, 0, XE, n(86, 10), 0, 2*PI, n(52, 10), {ease: 1}), red);   // (the ring starts at the top: no seam under the chin, where his smile is found)
-  if(L < 2) put(body, loft(FS, 5.0, 16.1, n(14, 4), -.7, .7, n(12, 4), {grow: .02}), cabin);   // the cockpits' dark floor under the canopy
+  if(L < 2) put(body, loft(FS, 6.3, 14.8, n(14, 4), -.34, .34, n(12, 4), {grow: .02}), cabin);   // the cockpits' dark floor under the canopy
   if(D){   // two seats (the back one higher) and the panels
-    [[8.6, 5.42], [13.2, 5.60]].forEach(([x, y])=>{ put(body, H.at(new T.BoxGeometry(1.2, 1.0, 1.3), x, y, 0), seatM); put(body, H.at(new T.BoxGeometry(.4, 2.2, 1.2), x + .75, y + .9, 0), seatM); put(body, H.at(new T.BoxGeometry(.4, .6, .9), x + .72, y + 2.2, 0), dark); });
+    [[8.6, 5.42], [13.2, 5.45]].forEach(([x, y])=>{ put(body, H.at(new T.BoxGeometry(1.2, 1.0, 1.3), x, y, 0), seatM); put(body, H.at(new T.BoxGeometry(.4, 2.2, 1.2), x + .75, y + .9, 0), seatM); put(body, H.at(new T.BoxGeometry(.4, .6, .9), x + .72, y + 2.2, 0), dark); });
     put(body, H.at(new T.BoxGeometry(.4, .7, 1.3), 6.6, 6.5, 0), dark); put(body, H.at(new T.BoxGeometry(.4, .8, 1.4), 11.3, 6.95, 0), dark);
     [21, 27.5].forEach(x=>put(body, loft(FS, x, x + .05, 1, 0, 2*PI, 30, {grow: .012}), dark));   // panel seams
     put(body, H.at(new T.SphereGeometry(.14, 8, 6), 22, 7.5, 0), redL); }   // the beacon
@@ -3400,12 +3425,27 @@ function buildHawk(T, lod, detailedGear=false){
   // ---- the smoke pod under his belly: where the red, white and blue smoke comes from
   put(pod, H.lathe(x=>.5*nose(x - 14.6, 1.6, 2)*nose(24.2 - x, 2.2, 2), 14.6, 24.2, n(18, 5), 2.5, 0, n(18, 6)), white);
   if(L < 2) [16.5, 21.5].forEach(x=>put(pod, H.at(new T.BoxGeometry(.9, .5, .25), x, 2.9, 0), white));   // its pylons
-  // ---- the canopy: one long bubble over both seats, its frames
-  const cT = K.curve([4.6, 6.2, 8.4, 11, 13.4, 15.2, 16.4], [6.2, 7.5, 8.15, 8.45, 8.45, 8.1, 7.7]), cW = K.curve([4.6, 6.5, 10, 14, 16.4], [.55, 1.05, 1.22, 1.22, .9]), cY = K.curve([4.6, 10, 16.4], [6.05, 6.35, 6.7]);
-  const CS = x=>{ const y = cY(x); return [y, cW(x), Math.max(.02, cT(x) - y), .02, 2.3, 2]; };
-  put(cab, loft(CS, 4.7, 16.3, n(40, 5), -PI/2, PI/2, n(32, 6), {ease: 1}), glassM, 'glass');
-  if(L < 2){ [[6.7, 6.95], [11.0, 11.22], [16.05, 16.3]].forEach(([a, b])=>put(cab, loft(CS, a, b, 2, -PI/2, PI/2, n(32, 6), {grow: .04}), red, 'cabframe'));
-    [1, -1].forEach(s=>put(cab, loft(CS, 4.8, 16.3, n(16, 3), s > 0 ? PI/2 - .13 : -PI/2, s > 0 ? PI/2 : -PI/2 + .13, 1, {grow: .05}), red, 'cabframe')); }
+  // One continuous crown and two rails on the same cross sections. Each
+  // rail turns down into the skin instead of leaving an open lower edge.
+  const {fore,aft}=HK, rings=n(40,10), arc=n(32,10);
+  const CS=hawkSection;
+  put(cab,loft(CS,fore,aft,rings,-PI/2,PI/2,arc),glassM,'glass');
+  if(L<2){
+    for(const x of [7.40,11.28,15.52])
+      put(cab,loft(CS,x-.085,x+.085,2,-PI/2,PI/2,arc,{grow:.026}),red,'cabframe');
+    for(const side of [-1,1]){
+      const rail=K.surf((x,v)=>{
+        const [y,w,h]=CS(x);
+        const [cy,r,ry,,e]=FS(x);
+        const z=w+.026, skin=cy+ry*Math.pow(Math.max(0,1-Math.pow(z/r,e)),1/e);
+        return [x,v<0 ? y+h*Math.sin(-v*.088) : y+(Math.min(y,skin)-.08-y)*v,
+          side*(v<0 ? z*Math.cos(-v*.088) : z-.045*v*v)];
+      },fore,aft,rings,-1,1,4,()=>[0,0,side]);
+      const uv=rail.attributes.uv;
+      for(let i=0;i<uv.count;i++)uv.setXY(i,(fore+(aft-fore)*uv.getX(i))/HV.tile, .4*uv.getY(i)/HV.tile);
+      put(cab,rail,red,'cabframe');
+    }
+  }
   // ---- the gear: a main leg under each wing (they fold inward), the nose leg under the front seat
   [1, -1].forEach(s=>{ const leg = s > 0 ? 'gear-l' : 'gear-r', z = 5.6*s, gx = 19.2;
     H.tube(gear, metal, [gx, 3.5, z], [gx, 2.0, z], .2, .18, n(12, 6), leg); H.tube(gear, chrome, [gx, 2.2, z], [gx, 1.05, z], .13, .13, n(10, 5), leg);
@@ -3584,7 +3624,7 @@ function hawkSurface(m,on){
   if(m.isMeshPhysicalMaterial){m.clearcoat=coat;m.clearcoatRoughness=blur}
   if(k==='canopy'){
     const original=hawkMode==='original';
-    m.color.setHex(original?0xffffff:0x112c44);
+    m.color.setHex(original?0xffffff:0x112c44).convertSRGBToLinear();
     const fade=m.opacity/d.baseOpacity;
     d.baseOpacity=original?GLASS.opacity:1;m.opacity=d.baseOpacity*fade;
     d.baseTransparent=original;m.transparent=original||fade<1;
@@ -3595,7 +3635,7 @@ function hawkSurface(m,on){
 function hawkSet(mode,persist){
   if(!hawkModes.includes(mode))return;
   hawkMode=mode;
-  const lean=budgetGPU();
+  const lean=economical();
   const size=lean?1024:2048;
   for(const light of [sun,rSun])if(light&&light.shadow.mapSize.x!==size){
     shadowFree(light);light.shadow.mapSize.set(size,size);
@@ -3683,7 +3723,9 @@ function prepareGLB(def, gltf,hangarCopy=false){
       c.envMapIntensity = def.metal ? 1.1 : .7;
       if(glassy){ c.color.set(GLASS.color); c.opacity = GLASS.opacity; c.roughness = GLASS.roughness; c.metalness = GLASS.metalness; c.envMapIntensity = GLASS.env; c.map = null; c.side = T.DoubleSide; }
       if(canopy){
-        c.color.setHex(0x112c44);c.roughness=.16;c.metalness=.32;c.envMapIntensity=.7;
+        c.color.setHex(0x112c44);
+        if(mt.userData.hawkRole==='canopy')c.color.convertSRGBToLinear();
+        c.roughness=.16;c.metalness=.32;c.envMapIntensity=.7;
         c.opacity=1;c.transparent=false;c.depthWrite=true;
       }
       c.userData.baseOpacity = c.opacity; c.userData.baseTransparent = c.transparent;
@@ -4691,7 +4733,7 @@ function speakAfterPaint(){
   if(!msg.drawn){
     msg.drawn=true;msg.pending=inFlight[inFlight.length-1];lastTouch=performance.now();return;
   }
-  if(msg.pending&&inFlight.includes(msg.pending)&&budgetGPU()&&!window.__nopace)return;
+  if(msg.pending&&inFlight.includes(msg.pending)&&limitQueue()&&!window.__nopace)return;
   modelSpeech=null;
   if(!FIELD.on&&!RACE.on&&!RACE.loading&&flight.mode==='parked'&&$('rsetup').hidden)
     say(stepSpeech(cur.def,step,true));
@@ -5057,12 +5099,44 @@ function drawingRoom(now){
   return inFlight.length<2;
 }
 function markDraw(now){
-  if(window.__nopace||!budgetGPU()||RACE.noDraw||RO.on||inFlight.length>=2)return;
+  if(window.__nopace||!limitQueue()||RACE.noDraw||RO.on||inFlight.length>=2)return;
   const f=fence(now);if(f)inFlight.push(f);
 }
 canvas.addEventListener('webglcontextlost',discardFrames);
 const handBudget={reset(){this.model=null;this.n=this.cost=this.fast=0}};
+canvas.addEventListener('webglcontextrestored',()=>handBudget.reset());
+// Three r128 calls the scene hook after world matrices are current, before
+// the shadow pass. The sun does not follow the camera during a parked orbit.
+// Remember actual casters, so meshing, hiding or moving a part invalidates
+// the map even when the aircraft and assembly step stay the same.
+const casterState=new WeakMap();
+let casterPass=0, casterCount=0, casterSeen=0, casterChanged=false;
+function checkCaster(o){
+  if(!o.castShadow||!o.geometry)return;
+  casterSeen++;
+  let prev=casterState.get(o);
+  if(!prev){prev={world:new T.Matrix4()};casterState.set(o,prev)}
+  const m=o.material, pos=o.geometry.attributes.position;
+  const mask=m.alphaTest && m.map ? m.map.version : 0;
+  if(prev.pass!==casterPass-1||!prev.world.equals(o.matrixWorld)||
+    prev.geo!==o.geometry.id||prev.pos!==pos?.version||prev.mask!==mask||
+    prev.mat!==m.id||prev.visible!==m.visible||o.isSkinnedMesh||o.isInstancedMesh||o.morphTargetInfluences){
+    casterChanged=true;prev.world.copy(o.matrixWorld);
+    prev.geo=o.geometry.id;prev.pos=pos?.version;prev.mask=mask;prev.mat=m.id;prev.visible=m.visible;
+  }
+  prev.pass=casterPass;
+}
+function parkedShadows(){
+  casterSeen=0;casterChanged=false;casterPass++;
+  scene.traverseVisible(checkCaster);
+  const b=handBudget;
+  if(!casterChanged && casterCount===casterSeen && b.model===cur && b.step===step &&
+     sun.shadow.map && b.map===sun.shadow.map && b.x===plane.position.x &&
+     b.y===plane.position.y && b.z===plane.position.z)renderer.shadowMap.autoUpdate=false;
+  casterCount=casterSeen;
+}
 function hangarQuality(ms,gap){
+  if(!economical())return;
   const b=handBudget;
   if(gap||ms<=0||ms>2000||!$('loading').hidden){b.n=b.cost=b.fast=0;return}
   b.cost+=Math.min(ms,120);
@@ -5086,7 +5160,7 @@ function frameStep(now){
   if(RACE.loading || (RACE.againBusy && !$('loading').hidden)) return;
   const gap = frameGap(now);
   if(gap && now - lastDraw < gap - 4) return;
-  if(!window.__nopace && budgetGPU() && !FIELD.on && !SC.on && !RACE.noDraw && !drawingRoom(now))return;
+  if(!window.__nopace && limitQueue() && !FIELD.on && !SC.on && !RACE.noDraw && !drawingRoom(now))return;
   const interval=lastDraw?now-lastDraw:0;
   lastDraw = now;
   const world = SC.on ? 2 : RACE.on ? 1 : 0; if(world !== shadowWorld){ handBudget.reset(); shadowWorld = world; if(world) shadowFree(sun); if(world !== 1) shadowFree(rSun); }
@@ -5099,7 +5173,7 @@ function frameStep(now){
   if(RACE.on){ raceFrame(dt); if(!RACE.noDraw)markDraw(now); return; }
   if(FIELD.on){ fieldFrame(dt, now); return; }
   if(!cur){ renderer.render(scene, camera); return; }
-  if(budgetGPU()&&!window.__nopace)hangarQuality(interval,gap);
+  if(!window.__nopace)hangarQuality(interval,gap);
   const G = cur.groups;
   let assembling=false;
   Object.values(G).forEach(g=>{ const e = g.userData.enter; if(!e) return;
@@ -5155,18 +5229,15 @@ function frameStep(now){
   hangarExtras(dt); hawkGround();
   const nearWant = CE.on ? .5 : 2; if(camera.near !== nearWant){ camera.near = nearWant; camera.updateProjectionMatrix(); }   // better depth precision away from close-ups
   applyView(dt);
-  // A camera orbit does not move the light or parked aircraft. Reuse only the
-  // hangar pass, and draw it fresh whenever the caster pose might have changed.
-  const stable=budgetGPU() && !assembling && flight.mode==='parked' && !cur.pair &&
-    !CE.on && !SHOW.c && !BBH.c && !studioTab && !cur.B.nac && !DR.stroke;
-  const sm=renderer.shadowMap, auto=sm.autoUpdate, b=handBudget;
-  const same=b.model===cur && b.step===step && Math.abs(pivot.rotation.z-b.tilt)<.0005;
-  const lifetime=cur.B.spin.length && propSpeed>.01?80:450;
-  const reuse=stable && same && sun.shadow.map && now-b.drawn<lifetime;
-  if(reuse)sm.autoUpdate=false;
-  try{ renderer.render(scene, camera); }
-  finally{sm.autoUpdate=auto}
-  if(!reuse){ b.drawn=now; b.model=stable?cur:null; b.step=step; b.tilt=pivot.rotation.z }
+  const sm=renderer.shadowMap, auto=sm.autoUpdate, before=scene.onBeforeRender, b=handBudget;
+  const stable=auto && sm.enabled && !assembling && flight.mode==='parked' && !cur.pair &&
+    !CE.on && !SHOW.c && !BBH.c && !studioTab && !cur.B.nac && !DR.stroke &&
+    !(cur.B.spin.length && propSpeed>.01);
+  if(stable)scene.onBeforeRender=parkedShadows;
+  try{ renderer.render(scene,camera); }
+  finally{sm.autoUpdate=auto;scene.onBeforeRender=before}
+  b.model=stable?cur:null; b.step=step; b.map=sun.shadow.map;
+  b.x=plane.position.x; b.y=plane.position.y; b.z=plane.position.z;
   markDraw(now);speakAfterPaint();
 }
 
@@ -5983,7 +6054,9 @@ function computeExtras(def, wrap, groups, bb){
       // windshield: big eyes in the forward-facing canopy glass, the animated-movie look (prefer groups.cab so nose headlights like DH.88's lamp are not mistaken for the windshield)
       const gmAll = [], gmCab = [];
       Object.entries(groups).forEach(([gid, g])=>g.traverse(o=>{ if(!o.isMesh || o.userData.decal) return; const mt = Array.isArray(o.material) ? o.material[0] : o.material;
-        if(mt && mt.userData && mt.userData.baseTransparent && mt.opacity < .95){ gmAll.push(o); if(gid === 'cab') gmCab.push(o); } }));
+        // An opaque finish still has a windshield. Use the actual glass tag,
+        // independent of the current opacity and assembly fade.
+        if(mt?.userData && (mt.userData.hawkRole==='canopy'||(mt.userData.baseTransparent && mt.opacity<.95))){ gmAll.push(o); if(gid === 'cab') gmCab.push(o); } }));
       const gm = gmCab.length ? gmCab : gmAll;
       let shield = [null, null], shieldSize = es;
       if(gm.length){ const gb = boxOfMeshes(gm), gw = gb.max.z - gb.min.z, gh = gb.max.y - gb.min.y;
@@ -6006,7 +6079,7 @@ function computeExtras(def, wrap, groups, bb){
       let hornet = null, hornetSize = es, xw = null;
       const K = window.__faceK || FACE_K, fus = [];
       ['body','engine','cab','hopper','intake','scoop'].forEach(id=>{ const g = groups[id]; if(g) g.traverse(o=>{ if(!o.isMesh || !o.visible || o.userData.decal) return;
-        const mt = Array.isArray(o.material) ? o.material[0] : o.material; if(mt && mt.userData && mt.userData.baseTransparent && mt.opacity < .95) return; fus.push(o); }); });
+        const mt = Array.isArray(o.material) ? o.material[0] : o.material; if(mt?.userData && (mt.userData.hawkRole==='canopy'||(mt.userData.baseTransparent && mt.opacity<.95))) return; fus.push(o); }); });
       if(gm.length){ const gb2 = boxOfMeshes(gm), top = gb2.max.y - (gb2.max.y - gb2.min.y)*.4;
         gm.forEach(m=>{ const mb = boxOfMeshes([m]); if(mb.max.y >= top && mb.max.x < xF - len*.03) xw = xw === null ? mb.max.x : Math.max(xw, mb.max.x); }); }
       if(xw === null) xw = xF - len*.25;
@@ -6346,7 +6419,10 @@ function buildFace0(c){
     // joined eyes need both eyes facing the same way (nose, windshield, a spot the child picked); eyes on the two sides stay separate
     c.face.isJoined = c.face.joined && E.length === 2 && E[0].nw.dot(E[1].nw) > -.2;
     if(c.face.isJoined){ const s = R.eyeSize*FT, pw = E[0].pw.clone().add(E[1].pw).multiplyScalar(.5), nw = E[0].nw.clone().add(E[1].nw).normalize();
-      const mat = eyeMat(c.face.jT), m = makeEyeDome(pw, nw, upw, E[0].pw.distanceTo(E[1].pw) + s*.95, s*1.02, mat, c.model);
+      const mat = eyeMat(c.face.jT);
+      const fitted=c.def.id==='hawk' && R.eyes===c.faceSpec.eyeSpots.shield && E[0].gid==='cab';
+      const m=fitted ? hawkWindshield(mat,c.facePlace?.scale||1) :
+        makeEyeDome(pw, nw, upw, E[0].pw.distanceTo(E[1].pw) + s*.95, s*1.02, mat, c.model);
       c.groups[E[0].gid].add(m); c.groups[E[0].gid].userData.mats.push(mat); c.face.meshes.push(m); }
     else R.eyes.forEach((e,i)=>{ const pw = c.model.localToWorld(e.p.clone()), nw = e.n.clone().transformDirection(c.model.matrixWorld), s = R.eyeSize*FT;
       const mat = eyeMat(c.face.eyeT[i]); const m = makeEyeDome(pw, nw, upw.clone().applyAxisAngle(nw.clone().normalize(), (i===0 ? 1 : -1)*R.eyeRot), s*.86, s, mat, c.model);
@@ -8632,7 +8708,7 @@ function ensureRaceScene(){
   rScene = new T.Scene(); rScene.background = null;
   rHemi = new T.HemisphereLight('#ffffff', '#6d6a5a', .18); rScene.add(rHemi);
   rSun = new T.DirectionalLight('#fff6e8', 2.2); rSun.castShadow = true; rSun.shadow.mapSize.set(2048,2048);
-  if(budgetGPU()) rSun.shadow.mapSize.set(1024,1024);
+  if(economical()) rSun.shadow.mapSize.set(1024,1024);
   Object.assign(rSun.shadow.camera, {left:-260,right:260,top:260,bottom:-260,near:10,far:1800}); rSun.shadow.bias = -.0006; rSun.shadow.normalBias = .6; rScene.add(rSun); rScene.add(rSun.target);
   rCam = new T.PerspectiveCamera(52, 1, 1, 15000); rScene.add(smokeInit()); rScene.add(flInit()); rScene.add(ddInit()); rScene.add(csInit());   // (flInit: Echo & Bravo's flares, ddInit: Lil' Dipper's water, section "win moves")
 }
@@ -11933,19 +12009,19 @@ function drawConfetti(dt){
   confetti.forEach(p=>{ p.x += p.vx*dt; p.y += p.vy*dt; p.r += p.vr*dt; p.vx *= .995; if(p.y > cv.height + 20 && more){ p.y = -20; p.x = Math.random()*cv.width; }
     g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.w/2, -p.h/2, p.w, p.h*Math.abs(Math.cos(p.r*1.3))+2); g.restore(); });
 }
-/* adaptive resolution: start at up to 1.5x; step down only when the device cannot hold the race's frame rate, and back
-   up when it can again (the goal is the paced rate, not the display's, so a fast phone stays at full sharpness) */
+/* Fixed detail for regular play. Performance and the showcase's Fast mode opt in to adaptation. */
 /* In Sky City a change waits for the next camera cut (rqCut): every window grid looks different at another ratio, so a change
    mid-shot made the whole city's windows flicker at once (owner, 2026-10-10). Until the cut no new frames are counted, so the
    waiting change is not pushed further by frames drawn at the old ratio. */
 const RQ = {pr:1, max:1.5, acc:0, n:0, warm:0, hold:0, next:null};
-const raceMax=()=>Math.min(window.devicePixelRatio||1,economical()?1:mobileAuto()?1.1:1.5);
+const raceMax=()=>Math.min(window.devicePixelRatio||1,economical()?1:1.5);
 function raceQualityStart(){ RQ.wall=0; RQ.slow=0; RQ.max = raceMax(); RQ.pr = RQ.max; RQ.acc = 0; RQ.n = 0; RQ.warm = 1.5; RQ.hold = 0; RQ.next = null; renderer.setPixelRatio(RQ.pr); resize(); }
 function raceQuality(dt){
-  if(RACE.phase === 'results'||RQ.pinned) return;
+  // Only an explicit low-resolution mode may shrink a live drawing buffer.
+  if(RACE.phase === 'results'||RQ.pinned||!(SC.on ? scQ()===1 : economical())) return;
   // Physics clips dt to 50 ms. Observe actual frame intervals separately and only
   // lower resolution for sustained overload, never a single shader or load hitch.
-  if(!SC.on&&hawkMode!=='original'){
+  if(!SC.on){
     const now=performance.now(), elapsed=now-RQ.wall;
     // A single punctual display callback must not erase sustained pressure.
     RQ.slow=RQ.wall&&elapsed>43&&elapsed<5000&&!document.hidden?RQ.slow+1:Math.max(0,RQ.slow-2);
@@ -19226,6 +19302,13 @@ function scTileFill(t, I, J){
   // Bound all of them once per tile fill, independently of the camera angle.
   if(SC.race){
     const box=t.towerBounds||(t.towerBounds=new T.Box3());box.makeEmpty();
+    // Lights on roofs and masts can extend outside the tower bounds.
+    const lights=t.lightBounds||(t.lightBounds=new T.Box3());
+    lights.makeEmpty(); t.maxGlow=0; t.lightsInView=null;
+    for(const block of blocks)for(const light of block.glows){
+      lights.expandByPoint(_tilePoint.set(light[0],light[1],light[2]));
+      t.maxGlow=Math.max(t.maxGlow,light[6]);
+    }
     for(const q of segs){
       box.expandByPoint(_tilePoint.set(q.x-q.sx*.5,q.y0,q.z-q.sz*.5));
       box.expandByPoint(_tilePoint.set(q.x+q.sx*.5,q.y0+q.sy,q.z+q.sz*.5));
@@ -19853,13 +19936,49 @@ function scSpeckMesh(cap){
   const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('kind', new T.Float32BufferAttribute(K, 1)); g.setIndex(I);
   ['iP', 'iQ', 'iA', 'iB', 'iD'].forEach(n=>{ const a = new T.InstancedBufferAttribute(new Float32Array(cap*4), 4); a.setUsage(T.DynamicDrawUsage); g.setAttribute(n, a); }); g.instanceCount = 0; g.userData.cap = cap;
   const m = new T.Mesh(g, scMat('speck', SC_SPECK_V, SC_SPECK_F, {side: T.DoubleSide})); m.frustumCulled = false; m.visible = false; SC.scene.add(m); return m; }
-/* the lights that stay put (aviation lights on the roofs and spires), gathered from the tiles whenever the tile set changes */
+// Bound the entire billboard from SC_GLOW_V, including its minimum pixel
+// size at the fog limit, maximum halo and the offset toward the camera.
+// Cull whole tiles only. Keep instance order, color, blink and density.
+const _glowBox=new T.Box3();
+function crLightTiles(U){
+  const minSize=1.6*U.uFar.value*U.uPx.value;
+  const extent=Math.hypot(Math.SQRT2*(1+2.4*U.uHalo.value),1.2);
+  let changed=false;
+  for(const t of SC.tiles.values()){
+    const pad=extent*Math.max(minSize,t.maxGlow)+.1;
+    const visible=!t.lightBounds.isEmpty() &&
+      _tileView.intersectsBox(_glowBox.copy(t.lightBounds).expandByScalar(pad));
+    if(t.lightsInView!==visible){t.lightsInView=visible;changed=true}
+  }
+  return changed;
+}
+// Compact the visible lights only when a tile enters or leaves the view.
+// The city showcase still includes all tiles for its reflection passes.
 function scStatics(){
-  const all = []; for(const t of SC.tiles.values()) t.blocks.forEach(B=>{ for(const g of B.glows) all.push(g); });
-  let m = SC.glowS; if(!m || m.geometry.userData.cap < all.length){ if(m){ SC.scene.remove(m); m.geometry.dispose(); } m = SC.glowS = scGlowMesh(all.length + 512); }
-  const g = m.geometry, P = g.attributes.iP.array, C = g.attributes.iC.array, K = g.attributes.iK.array;
-  all.forEach((a, i)=>{ P.set([a[0], a[1], a[2]], i*3); C.set([a[3]*2.2, a[4]*2.2, a[5]*2.2, a[6]], i*4); K.set([a[7], a[8], a[9], 1.6], i*4); });
-  ['iP', 'iC', 'iK'].forEach(n=>{ g.attributes[n].needsUpdate = true; }); g.instanceCount = all.length; SC.nStatic = all.length; SC.staticsDone = SC.statics;
+  let total=0;
+  for(const t of SC.tiles.values())for(const b of t.blocks)total+=b.glows.length;
+  let m=SC.glowS;
+  if(!m || m.geometry.userData.cap<total){
+    if(m){SC.scene.remove(m);m.geometry.dispose()}
+    m=SC.glowS=scGlowMesh(total+512);
+  }
+  const g=m.geometry, {iP,iC,iK}=g.attributes;
+  const P=iP.array,C=iC.array,K=iK.array;
+  let n=0;
+  for(const t of SC.tiles.values()){
+    if(SC.race && t.lightsInView===false)continue;
+    for(const b of t.blocks)for(const a of b.glows){
+      const i=n*3,j=n*4;
+      P[i]=a[0];P[i+1]=a[1];P[i+2]=a[2];
+      C[j]=a[3]*2.2;C[j+1]=a[4]*2.2;C[j+2]=a[5]*2.2;C[j+3]=a[6];
+      K[j]=a[7];K[j+1]=a[8];K[j+2]=a[9];K[j+3]=1.6;
+      n++;
+    }
+  }
+  if(n)for(const attr of [iP,iC,iK]){
+    attr.updateRange.offset=0;attr.updateRange.count=n*attr.itemSize;attr.needsUpdate=true;
+  }
+  g.instanceCount=n;m.visible=n>0;SC.nStatic=total;SC.staticsDone=SC.statics;
 }
 function scCars(){
   const lanes = [-.75, -.3, .3, .75], N = 10, per = 60, W = 3400, list = [];
@@ -20533,8 +20652,8 @@ const SC_QS = [{pr: 1.5, rooms: 1, drawn: 2, near: 220, hm: [4, 6, 4, 4], sh: [1
 Object.assign(SC_QS[0], {rc: 128, rcF: 1}); Object.assign(SC_QS[1], {rc: 0, rcF: 0}); Object.assign(SC_QS[2], {rc: 128, rcF: 2});   // phase 8: the reflection cube's size and faces a frame (Fast: none; a 128 px face is about 2% of the screen's pixels)
 const scQ = ()=>{ if(SC.race) return CR.q; const q = +saveGet('hangar-cityq'); return q === 1 || q === 2 ? q : 0; };   // a city race: its own settings (CR.q)
 const scLite = ()=>scQ() === 1 ? {SC_LITE: 1, SC_SKYN: 0, SC_SUNN: 3} : {};   // Fast: compiled without the shadow map, the reflection march and the sky taps
-function scLiteApply(){ const d = scLite(), k = JSON.stringify(d)+(SC.race && budgetGPU()?'mobile':''); Object.keys(SC.mats).forEach(n=>{ const m = SC.mats[n]; if(!/^(tower|ground|plane\d+)$/.test(n) || m.userData.scLite === k) return; m.defines = Object.assign({}, d);
-  if(n==='tower' && SC.race && budgetGPU())m.defines.SC_MOBILE=1;
+function scLiteApply(){ const d = scLite(), k = JSON.stringify(d)+(SC.race && economical()?'mobile':''); Object.keys(SC.mats).forEach(n=>{ const m = SC.mats[n]; if(!/^(tower|ground|plane\d+)$/.test(n) || m.userData.scLite === k) return; m.defines = Object.assign({}, d);
+  if(n==='tower' && SC.race && economical())m.defines.SC_MOBILE=1;
   m.userData.scLite = k; m.needsUpdate = true; }); }
 function scHMn(){ if(!SC.U) return; const q = scQ(), h = SC_QS[q].hm, night = SC.U.uNight.value > .8 && q !== 2; SC.U.uHMn.value.set(h[0], h[1], SC.qMarchOff || night ? 0 : h[2], h[3]); }   // the reflection march at night only on High (its lit windows cost the most)
 function scQApply(){
@@ -20611,7 +20730,7 @@ $('hsCity').addEventListener('click', ()=>scOpen(null, true));   // from the pla
    levels through the deck lanes, a long dive back down. The corners turn over the low plazas at the crossings (under 160 m), so they
    stay above 225 m. The racers start on a floating deck in the avenue west of the core (like Carrier Launch: they roll off its edge,
    dip and climb to the gate). */
-const CR = {seed: 1, deckM: 210, q: 1, pr: 1.25, laneK: .55, look: null, idx: -1, info: null, gateUp: 16};
+const CR = {seed: 1, deckM: 210, q: 1, pr: 1.5, laneK: .55, look: null, idx: -1, info: null, gateUp: 16};
 /* the lap in metres [x, y, z], from the gate (mid straight, heading east) round the cell; corners are 90 m arcs (CR.arc) */
 CR.PTS = (()=>{ const A = 680, R = 90, out = [], arc = (cx, cz, a0, ys)=>ys.forEach((y, k)=>{ const a = (a0 + 30*k)*Math.PI/180; out.push([cx + R*Math.cos(a), y, cz + R*Math.sin(a)]); });
   [[120, 225], [230, 205], [330, 180], [430, 184], [520, 214]].forEach(([x, y])=>out.push([x, y, 0])); arc(A - R, R, -90, [232, 236, 240, 245]);
@@ -20722,7 +20841,7 @@ function crFree(){
 function crUse(K){
   rScene.fog = null; rScene.background = null; rScene.environment = SC.scene ? SC.scene.environment : null; rSun.castShadow = false;
   rCam.near = 1.5*FT; rCam.far = (CY.FAR + 200)*FT; rCam.updateProjectionMatrix();
-  if(!RQ.pinned){ RQ.max = Math.min(RQ.max, economical() ? .75 : mobileAuto() ? .9 : CR.pr); if(RQ.pr > RQ.max){ RQ.pr = RQ.max; renderer.setPixelRatio(RQ.pr); resize(); } }
+  if(!RQ.pinned){ RQ.max = Math.min(RQ.max, economical() ? .75 : CR.pr); if(RQ.pr > RQ.max){ RQ.pr = RQ.max; renderer.setPixelRatio(RQ.pr); resize(); } }
 }
 /* the city's light on the racers: the look's sun and sky at the followed racer's height (light by height), as scHeroLight does for a hero */
 function crLight(){
@@ -20752,18 +20871,21 @@ function crFrame(dt){
   if(c.fov !== rCam.fov || c.aspect !== rCam.aspect || Math.abs(c.near - rCam.near/FT) > 1e-6 || Math.abs(c.far - rCam.far/FT) > 1e-3){ c.fov = rCam.fov; c.aspect = rCam.aspect; c.near = rCam.near/FT; c.far = rCam.far/FT; c.updateProjectionMatrix(); }
   c.updateMatrixWorld();
   if(SC.skyDirty && (!SC.lookFrom || SC.frames - (SC.skyAt || 0) >= 3)) scSkyCube();
-  scTiles(false); scHMFrame(); if(SC.statics !== SC.staticsDone){ scStatics(); scBeams(); scSigns(); }
+  scTiles(false); scHMFrame();
+  const changed=SC.statics!==SC.staticsDone;
+  U.uPx.value=2*Math.tan(c.fov*Math.PI/360)/Math.max(1,renderer.domElement.height);
   // No reflection or shadow passes in the sprint's lite profile.
   if(scQ()===1){
     _tileView.setFromProjectionMatrix(_tileVP.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse));
     for(const tile of SC.tiles.values())tile.mesh.visible=!!tile.n && _tileView.intersectsBox(tile.towerBounds);
-  }
+    if(crLightTiles(U)||changed)scStatics();
+  }else if(changed)scStatics();
+  if(changed){scBeams();scSigns()}
   U.uOrig.value.set(Math.round(c.position.x/CY.P), Math.round(c.position.z/CY.P)); U.uCamXZ.value.set(c.position.x, c.position.z);
   { const y = Math.max(0, c.position.y); U.uFogE.value.set(Math.exp(-y/U.uFogH.value), Math.exp(-y/U.uFogH2.value)); }
   SC.ground.position.set(Math.round(c.position.x/CY.CELL)*CY.CELL, 0, Math.round(c.position.z/CY.CELL)*CY.CELL); SC.sky.position.copy(c.position);
   SC.ground.visible = c.position.y < 200; if(SC.cars) SC.cars.visible = c.position.y < 260;
   CR.camN = (CR.camN || 0) + 1; if(crSolid(c.position.x, c.position.y, c.position.z)) CR.camIn = (CR.camIn || 0) + 1;   // (tests: frames whose camera ended inside a building)
-  U.uPx.value = 2*Math.tan(c.fov*Math.PI/360)/Math.max(1, renderer.domElement.height);
   crRacers(); crRacersIn();
   { const t1 = performance.now(); scDrawTraffic(dt); SC.trafMs = performance.now() - t1; SC.trafA = SC.trafA ? SC.trafA*.94 + SC.trafMs*.06 : SC.trafMs; }
   scShadowFrame(); crLight(); if(!RACE.prime && !SCA.on && SND.on && actx && actx.state === 'running') scaStart(actx);   // (the city's sound starts once the race's audio runs)

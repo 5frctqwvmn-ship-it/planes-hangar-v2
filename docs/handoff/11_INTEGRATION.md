@@ -1,6 +1,13 @@
 # Preview engineering
 
-For the current phone preview, start with [Sky City startup](../qa/SKY_START.md). It supersedes the earlier quality and meter notes below.
+Start with [image quality and cockpit QA](../qa/DETAIL.md). It supersedes the touch quality tradeoffs in [the previous startup experiment](../qa/SKY_START.md). Keep the two-frame startup and sound sequencing. The owner rejected the reduced detail.
+
+## Current phone rendering
+
+- Auto and Enhanced use antialiasing, fixed hangar and race ratios up to 2 and 1.5 respectively and 2048 shadows where enabled. This includes Sky City Sprint at 1.5 with its regular race facade shader. Keep changes to the touch GPU queue separate from resolution. Performance and the standalone showcase's Fast option are explicit opt-ins to lower resolution.
+- Check the real Red Arrow using ?compare&quality=auto. Add &meter for timing. hawkSection defines the curved canopy and fitted eye surface. hawkWindshield wraps the animated joined eyes. Find the windshield via the canopy role even when opaque. Custom eye positions still use the existing path. The comparison chip toggles materials only.
+- Parked shadows use the r128 scene hook after world updates, then restore the previous hook and shadow flag. Verify the light and shadow assumptions if introducing new moving lights or deforming geometry. crLightTiles conservatively bounds static lights in the sprint. Update its padding when changing SC_GLOW_V. Preserve all showcase lights for reflection passes.
+- Run the additional checks in DETAIL.md. Inspect real iPhone sharpness, startup, sustained play and energy use before promotion. Do not count lowering resolution or changing caps as engine gains.
 
 Use preview/enhanced-engine-and-learning. Parent 6c97967 includes main 2a615d5. Do not promote without owner review.
 
@@ -12,7 +19,7 @@ Open ?compare&quality=enhanced for the real hangar. Tap the mode chip to switch 
 
 From project root serve localhost port 8811, populate ignored tools/test/vendor with the five CDN scripts listed in index.html. Run node tools/test/probe.cjs or node tools/test/hawk.cjs with CHROME pointing at a Playwright-compatible browser if needed. The probe instruments only the HTTP response. SOURCE overrides the HTML. N sets most sample lengths. Images go to /tmp. Timings exclude these captures. The baseline in docs/qa/baseline.txt used N=45, 405x720 DPR 1 Chromium SwiftShader. Frame times are wall clock, js excludes renderer submission, submit is CPU time inside renderer, memory counters come from Three. P99 for short samples is the maximum. Local reload with interception is not a genuine cache-warm network test. Do not treat ablations as speedups or infer iPhone FPS. Concurrent processes, random camera cuts, GPU queueing and shader warmup add noise. A controlled mobile run is still needed.
 
-Auto responds to sustained wall-clock stalls. Performance additionally limits shadows to 1024 and DPR to 1. Original retains the earlier governor. Cache hits update recency. Before building, drop a spare, then retain two ordinary courses only with reported 8+ GB memory outside Performance, or for solo selection. Unknown-memory phones keep a single ordinary course. Eviction checks live shared resources. Retest memory and restore on iOS.
+Performance limits shadows to 1024 and DPR to 1. Auto, Enhanced and Original retain their full drawing buffer through stalls. Cache hits update recency. Before building, drop a spare, then retain two ordinary courses only with reported 8+ GB memory outside Performance, or for solo selection. Unknown-memory phones keep a single ordinary course. Eviction checks live shared resources. Retest memory and restore on iOS.
 
 ## Carryover corrections
 
@@ -67,5 +74,5 @@ See [review evidence](../qa/README.md). No owner approval, real iPhone check or 
 - index.html uses RACE.prime for normal races, retries and course changes. Existing solo routines and Radio Out have distinct entry points. The internal phase stays intro. The debug state reports warming until reveal. Prepare the launch and greeting in order with zero race time. The blimp greeting now returns its speech callback. Only the active run can release it. Check that other paths cannot start music before this point. Cancel via endRace. Check context restoration on iOS.
 - The two draw stages poll WebGL2 fences with an eight-second escape per stage. Browsers without sync support wait for separate display callbacks. The loading card can be visible longer. No mandatory GPU readback. The extra frame after reveal lets the browser present before the audio request. Do not infer actual speaker output timestamps from it.
 - The normal 30 FPS race cap remains. An untouched parked aircraft can still idle at 15 after 15 seconds. The optional meter lives on the fullscreen stage. It shows phase, observed draw intervals, target or active state, p95 and resolution. It keeps up to 120 intervals over roughly 2.5 seconds and at least three when available. It counts observed render frames, not physical display scan-outs. Boot and warmup are excluded.
-- Touch Auto and Performance create a non-MSAA context. Original and Enhanced request MSAA on a fresh load. Switch the saved preference and reload to change the context. Touch Auto caps internal pixel ratio at 1.35 in the hangar, 1.1 in races and 0.9 for Sky City Sprint. Performance caps are 1, 1 and 0.75. Both use 1024 shadow maps where applicable. Active hangar floor is 0.8 and race floor is 0.6. Motion can look softer. Sky City normally changes at a cut but sustained overload can now reduce resolution within a shot. Test window shimmer, the distant skyline and close-up edges.
+- The touch quality reductions in 4e6cbdc were rejected. See the current phone section above and the earlier startup report for the historical comparison.
 - Keep using ?compare&meter&quality=auto or ?compare&meter&quality=performance for isolated checks. A query override wins over the saved preference. The separate showcase still has its own controls. The monitor is local and sends nothing.

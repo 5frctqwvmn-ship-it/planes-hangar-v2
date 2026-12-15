@@ -1,5 +1,7 @@
 # Performance review, December 15
 
+The [current cockpit and touch quality checks](DETAIL.md) supersede the earlier resolution settings and include an equal-detail Sky City test.
+
 ## Two-aircraft Farmfield launch
 
 The preview spent less time per frame on average. The longest frame and the number of long tasks both regressed. The current evidence supports a resolution governor on overloaded hardware. It does not establish a 10x or 50x speedup, lower iPhone battery drain, or an iPhone frame rate.

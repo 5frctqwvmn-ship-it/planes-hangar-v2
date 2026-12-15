@@ -1,5 +1,7 @@
 # Sky City startup and mobile rendering
 
+The [current cockpit and touch quality checks](DETAIL.md) supersede the earlier resolution settings and include an equal-detail Sky City test.
+
 December 15, 2026. The owner reported an average of about 15 FPS and audio leading the opening. Previous preview c3830ff. The new work is on preview/enhanced-engine-and-learning only.
 
 ## Two causes of a frozen opening

@@ -36,8 +36,9 @@ const {open}=require('./probe.cjs'),assert=require('node:assert/strict');
       }
       assert.equal(info.errors,0);assert.equal(info.auto,true);
       if(!process.env.EXTRA){
-        assert(!info.msaa);
-        if(info.city){assert(info.pr<=.9);assert.equal(info.shader,1)}
+        assert(info.msaa);
+        assert.equal(info.pr,Math.min(1.5,Number(process.env.DPR||1)));
+        if(info.city)assert.equal(info.shader,undefined)
       }
       console.log('PASS warm shots, zero clock, picture before audio');
     }
@@ -64,7 +65,7 @@ const {open}=require('./probe.cjs'),assert=require('node:assert/strict');
         assert(above&&visible>0,'launch camera should see at least one full racer from above the deck');
         console.log('PASS above deck, full racers in frame',visible);
       }
-      if(!process.env.EXTRA&&timings.mean>100)assert(timings.pr<info.pr,'slow frames trigger the governor');
+      if(!process.env.EXTRA)assert.equal(timings.pr,info.pr,'Auto must keep the opening sharp');
       await p.evaluate(()=>{probe.endRace();probe.opening.length=0});
       await p.waitForFunction(()=>__hangar.state().ready);
       await start();

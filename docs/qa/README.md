@@ -1,5 +1,7 @@
 # V2 preview evidence
 
+The [current cockpit and touch quality checks](DETAIL.md) supersede the earlier resolution settings and include an equal-detail Sky City test.
+
 Captured in headless Chromium with SwiftShader. These are renders of the game with the original game assets, including procedural geometry. No composited reference images. Review the private build in the owner's account. The public GitHub Pages build is unchanged.
 
 The [mobile startup report](SKY_START.md) covers the later changes to touch Auto, race audio, rendering and Sky City.
