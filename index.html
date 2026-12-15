@@ -123,6 +123,11 @@
   .app[data-mode="racing"] .studio, .app[data-mode="racing"] #spots, .app[data-mode="racing"] #tags{display:none!important}
   .app[data-mode="design"] #tags{display:none}
 
+  .loading.preflight{z-index:24;max-width:none;inset:0;transform:none;border-radius:0;justify-content:center;background:#e9f3fa;color:#173552;pointer-events:auto}
+  .stage.has-meter .r-feat{bottom:calc(var(--sb) + 28px)}
+  .loading.preflight .bar{width:min(240px,65vw)}
+  .loading.preflight .bar i{transition:width .15s ease}
+  .loading.preflight:not([hidden]) ~ .rhud .r-quit{z-index:25}
   .loading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font:500 14px var(--body);color:var(--ink-2);background:rgba(255,255,255,.95);padding:16px 22px;border-radius:14px;text-align:center;max-width:80%;z-index:4}
   .loading .bar{width:180px;max-width:100%;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
   .loading .bar i{display:block;height:100%;width:0;background:var(--mustard);transition:width .2s}
@@ -1798,9 +1803,17 @@ const ICON = (type,c)=>{
 /* ================= three.js scene ================= */
 const canvas = document.getElementById('gl');
 const stage = document.getElementById('stage');
-const renderer = new T.WebGLRenderer({canvas, antialias:true});
 const graphicsMode=new URLSearchParams(location.search).get('quality');
-let HANGAR_PR = Math.min(window.devicePixelRatio||1, graphicsMode==='fast'?1:2);
+const touchGPU = navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches;
+const hawkModes=['auto','performance','enhanced','original'];
+let hawkMode=[graphicsMode,saveGet('hangar-v2-quality'),'auto'].find(x=>hawkModes.includes(x));
+const economical = ()=>hawkMode==='performance'||graphicsMode==='fast';
+const mobileAuto = ()=>hawkMode==='auto'&&touchGPU;
+const budgetGPU = ()=>economical()||mobileAuto();
+// MSAA belongs to the WebGL context. A saved change to this option takes effect at next boot.
+const renderer = new T.WebGLRenderer({canvas, antialias:!budgetGPU()});
+const hangarMax=()=>Math.min(window.devicePixelRatio||1,economical()?1:mobileAuto()?1.35:2);
+let HANGAR_PR=hangarMax();
 renderer.setPixelRatio(HANGAR_PR);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = graphicsMode==='soft'?T.PCFSoftShadowMap:T.PCFShadowMap;
@@ -3556,8 +3569,6 @@ function cityMake(id, B){
   return {id, v: 2, src: 'cityMake (built from its builder at lods 1 and 2)', units: 'm', box: [b0.map(r3), b1.map(r3)], len: r3(len), span: r3(span), ym: r3(B.ym), lights: B.lights(), rad: r3(Math.hypot(len, span)/2), face, lods: out}; }
 // Keep paintPatch, its live uniforms, art atlas and original material identity on every switch.
 const hawkQuery=new URLSearchParams(location.search);
-const hawkModes=['auto','performance','enhanced','original'];
-let hawkMode=[graphicsMode,saveGet('hangar-v2-quality'),'auto'].find(x=>hawkModes.includes(x));
 const hawkEnhanced=()=>hawkMode==='enhanced'||(hawkMode==='auto'&&renderer.capabilities.isWebGL2&&(navigator.deviceMemory||4)>=4&&graphicsMode!=='fast');
 const hawkFinish={
   paint:[.31,.22,.48,.6,.08],canopy:[.09,.42,.75,1,.06],
@@ -3584,12 +3595,12 @@ function hawkSurface(m,on){
 function hawkSet(mode,persist){
   if(!hawkModes.includes(mode))return;
   hawkMode=mode;
-  const lean=mode==='performance'||graphicsMode==='fast';
+  const lean=budgetGPU();
   const size=lean?1024:2048;
   for(const light of [sun,rSun])if(light&&light.shadow.mapSize.x!==size){
     shadowFree(light);light.shadow.mapSize.set(size,size);
   }
-  HANGAR_PR=Math.min(window.devicePixelRatio||1,lean?1:2);
+  HANGAR_PR=hangarMax(); handBudget.reset();
   if(!RACE.on&&!SC.on&&renderer.getPixelRatio()!==HANGAR_PR){renderer.setPixelRatio(HANGAR_PR);resize()}
   if(persist)saveSet('hangar-v2-quality',mode);
   $('hawkQuality').value=mode;
@@ -3845,6 +3856,7 @@ function setLook(n){
 }
 function showLoading(on, text, frac){
   const el = $('loading'); el.hidden = !on;
+  el.classList.toggle('preflight', !!(on && (RACE.loading || RACE.prime || RACE.againBusy)));
   if(on){ $('loadtxt').textContent = text; $('loadbar').style.width = Math.round((frac||0)*100)+'%'; }
 }
 
@@ -3858,6 +3870,7 @@ function loadModel(i){
     if(token !== loadToken) return;
     showLoading(false);
     if(model) pivot.remove(pairOfModel(model));
+    handBudget.reset(); lastTouch=performance.now();
     cur = c; model = c.model; pivot.add(pairObj(c)); evictLooks(def, key); evictModels(key); apBuilding();   // (Ned & Zed: the pair, section "twins")
     const [mx,my] = c.main;
     pivot.position.set(mx, my, 0); model.position.set(-mx, -my, 0);
@@ -4668,12 +4681,30 @@ function voCtx(){ const all = {}, out = {};
     const c = cs.filter(x=>x[3] === pos).sort((a, b)=>a[0].length - b[0].length)[0]; ((out[L] = out[L] || {})[pack] = out[L][pack] || {})[u] = c.slice(0, 3); })));
   return out; }
 function spotSpeech(id){ const nm = SPOT_NAMES[id] ? SPOT_NAMES[id][lang==='es'?1:0] : ''; return lang==='es' ? `en ${nm}` : `on the ${nm}`; }
-let sayModel = true;
+let sayModel = true, modelSpeech=null;
+function speakAfterPaint(){
+  const msg=modelSpeech;
+  if(!msg)return;
+  if(msg.model!==cur||msg.token!==VO.tok||msg.step!==step||msg.load!==loadToken||!tts){
+    modelSpeech=null;return;
+  }
+  if(!msg.drawn){
+    msg.drawn=true;msg.pending=inFlight[inFlight.length-1];lastTouch=performance.now();return;
+  }
+  if(msg.pending&&inFlight.includes(msg.pending)&&budgetGPU()&&!window.__nopace)return;
+  modelSpeech=null;
+  if(!FIELD.on&&!RACE.on&&!RACE.loading&&flight.mode==='parked'&&$('rsetup').hidden)
+    say(stepSpeech(cur.def,step,true));
+}
 function readStep(){
   if(!cur || FIELD.on) return;
   const u = UI[lang], d = cur.def, s = cur.steps[step];
   const intro = sayModel; sayModel = false;
-  say(stepSpeech(d, step, intro)); voWarm();
+  modelSpeech=null;
+  if(intro && tts){
+    voStop();modelSpeech={model:cur,step,load:loadToken,token:VO.tok,drawn:false};
+  }else say(stepSpeech(d,step,intro));
+  voWarm();
 }
 
 /* ================= UI ================= */
@@ -5006,25 +5037,75 @@ function frame(now){
    three makes a light's map again the next time its world is drawn */
 let shadowWorld = -1;
 function shadowFree(L){ if(L && L.shadow && L.shadow.map){ L.shadow.map.dispose(); L.shadow.map = null; } }
+// Keep at most two unfinished frames on touch devices. Poll without blocking the
+// main thread. WebGL1 and drivers without working syncs use normal rAF pacing.
+const inFlight=[];
+function fence(now){
+  const gl=renderer.getContext();
+  if(!gl.fenceSync||gl.isContextLost())return null;
+  const sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+  return sync?{gl,sync,now}:null;
+}
+function fenceDone(f,now,limit){
+  return !f || f.gl.isContextLost() || now-f.now>limit ||
+    f.gl.clientWaitSync(f.sync,0,0)!==f.gl.TIMEOUT_EXPIRED;
+}
+function freeFence(f){ if(f && !f.gl.isContextLost())f.gl.deleteSync(f.sync) }
+function discardFrames(){while(inFlight.length)freeFence(inFlight.shift())}
+function drawingRoom(now){
+  while(inFlight.length && fenceDone(inFlight[0],now,1500))freeFence(inFlight.shift());
+  return inFlight.length<2;
+}
+function markDraw(now){
+  if(window.__nopace||!budgetGPU()||RACE.noDraw||RO.on||inFlight.length>=2)return;
+  const f=fence(now);if(f)inFlight.push(f);
+}
+canvas.addEventListener('webglcontextlost',discardFrames);
+const handBudget={reset(){this.model=null;this.n=this.cost=this.fast=0}};
+function hangarQuality(ms,gap){
+  const b=handBudget;
+  if(gap||ms<=0||ms>2000||!$('loading').hidden){b.n=b.cost=b.fast=0;return}
+  b.cost+=Math.min(ms,120);
+  if(++b.n<8)return;
+  const avg=b.cost/b.n;
+  b.n=b.cost=0;
+  let pr=HANGAR_PR;
+  if(avg>41){pr=Math.max(.8,pr-(avg>55 ? .25 : .12));b.fast=0}
+  else if(avg<=34.5){if(++b.fast>=15){pr=Math.min(hangarMax(),pr+.1);b.fast=0}}
+  else b.fast=0;
+  if(Math.abs(pr-HANGAR_PR)>.01){ HANGAR_PR=pr; renderer.setPixelRatio(pr) }
+}
 function frameStep(now){
   if((document.hidden||$('pilot').open)&&!window.__nopace)return;
+  if(RACE.prime){
+    if(renderer.getContext().isContextLost())return;
+    try{ racePrimeFrame(now); }catch(e){ endRace(); throw e; }
+    return;
+  }
+  // Do not render a hangar that has already been released or a covered results shot.
+  if(RACE.loading || (RACE.againBusy && !$('loading').hidden)) return;
   const gap = frameGap(now);
   if(gap && now - lastDraw < gap - 4) return;
+  if(!window.__nopace && budgetGPU() && !FIELD.on && !SC.on && !RACE.noDraw && !drawingRoom(now))return;
+  const interval=lastDraw?now-lastDraw:0;
   lastDraw = now;
-  const world = SC.on ? 2 : RACE.on ? 1 : 0; if(world !== shadowWorld){ shadowWorld = world; if(world) shadowFree(sun); if(world !== 1) shadowFree(rSun); }
+  const world = SC.on ? 2 : RACE.on ? 1 : 0; if(world !== shadowWorld){ handBudget.reset(); shadowWorld = world; if(world) shadowFree(sun); if(world !== 1) shadowFree(rSun); }
   const dt = Math.min(window.__dtmax || .05, (now-last)/1000); last = now;
   if(SHOW.c && SHOW.ctx === 'hangar') showGuard();   // (Sky City, a race, the start screen: the hangar's win show shuts at once)
   else if(AP.roofOff && !SHOW.c && (RACE.on || FIELD.on || SC.on || CE.on || studioTab || flight.mode !== 'parked' || app.dataset.mode !== 'home')) apRoofOff(false);   // (just after it ended, before the camera came back under the roof)
   if(SC.on||FIELD.on||RACE.on){if(hawkPad)hawkPad.visible=false;if(fleetPad)fleetPad.visible=false;compareHawk.hidden=true}
   if(SC.on){ scFrame(dt); return; }
   if(ST.on || HD.on) return;   // a full-screen 2D mode covers the stage: do not draw the 3D scene behind it (battery, and the phone stays cool)
-  if(RACE.on){ raceFrame(dt); return; }
+  if(RACE.on){ raceFrame(dt); if(!RACE.noDraw)markDraw(now); return; }
   if(FIELD.on){ fieldFrame(dt, now); return; }
   if(!cur){ renderer.render(scene, camera); return; }
+  if(budgetGPU()&&!window.__nopace)hangarQuality(interval,gap);
   const G = cur.groups;
+  let assembling=false;
   Object.values(G).forEach(g=>{ const e = g.userData.enter; if(!e) return;
     const t = reduce ? 1 : Math.min(1, Math.max(0,(now-e.t0)/950));
-    g.position.copy(e.from).multiplyScalar(1-back(t)); setAlpha(g, Math.min(1,t*1.6)); });
+    if(t<1)assembling=true;
+    if(!e.landed){g.position.copy(e.from).multiplyScalar(1-back(t));setAlpha(g, Math.min(1,t*1.6));e.landed=t===1} });
   Object.entries(G).forEach(([id,g])=>{ let k = 0; const t0 = pulses[id];
     if(t0){ const t = (now-t0)/1600; if(t<1) k = Math.sin(t*Math.PI*4)**2*(1-t)*.9; else delete pulses[id]; }
     g.userData.mats.forEach(m=>{ m.emissive.set('#f2b705'); m.emissiveIntensity = k; }); });
@@ -5074,7 +5155,19 @@ function frameStep(now){
   hangarExtras(dt); hawkGround();
   const nearWant = CE.on ? .5 : 2; if(camera.near !== nearWant){ camera.near = nearWant; camera.updateProjectionMatrix(); }   // better depth precision away from close-ups
   applyView(dt);
-  renderer.render(scene, camera);
+  // A camera orbit does not move the light or parked aircraft. Reuse only the
+  // hangar pass, and draw it fresh whenever the caster pose might have changed.
+  const stable=budgetGPU() && !assembling && flight.mode==='parked' && !cur.pair &&
+    !CE.on && !SHOW.c && !BBH.c && !studioTab && !cur.B.nac && !DR.stroke;
+  const sm=renderer.shadowMap, auto=sm.autoUpdate, b=handBudget;
+  const same=b.model===cur && b.step===step && Math.abs(pivot.rotation.z-b.tilt)<.0005;
+  const lifetime=cur.B.spin.length && propSpeed>.01?80:450;
+  const reuse=stable && same && sun.shadow.map && now-b.drawn<lifetime;
+  if(reuse)sm.autoUpdate=false;
+  try{ renderer.render(scene, camera); }
+  finally{sm.autoUpdate=auto}
+  if(!reuse){ b.drawn=now; b.model=stable?cur:null; b.step=step; b.tilt=pivot.rotation.z }
+  markDraw(now);speakAfterPaint();
 }
 
 /* ================= sounds ================= */
@@ -8539,7 +8632,7 @@ function ensureRaceScene(){
   rScene = new T.Scene(); rScene.background = null;
   rHemi = new T.HemisphereLight('#ffffff', '#6d6a5a', .18); rScene.add(rHemi);
   rSun = new T.DirectionalLight('#fff6e8', 2.2); rSun.castShadow = true; rSun.shadow.mapSize.set(2048,2048);
-  if(graphicsMode==='fast'||hawkMode==='performance') rSun.shadow.mapSize.set(1024,1024);
+  if(budgetGPU()) rSun.shadow.mapSize.set(1024,1024);
   Object.assign(rSun.shadow.camera, {left:-260,right:260,top:260,bottom:-260,near:10,far:1800}); rSun.shadow.bias = -.0006; rSun.shadow.normalBias = .6; rScene.add(rSun); rScene.add(rSun.target);
   rCam = new T.PerspectiveCamera(52, 1, 1, 15000); rScene.add(smokeInit()); rScene.add(flInit()); rScene.add(ddInit()); rScene.add(csInit());   // (flInit: Echo & Bravo's flares, ddInit: Lil' Dipper's water, section "win moves")
 }
@@ -11543,7 +11636,9 @@ function shotCamera(dt){
     case 'count': { const k = smooth(0, 3.4, ts), dk = rCourse && rCourse.deck || 0, fr = grid.filter(x=>x.gridPos.x > front - 1);
       const nose = Math.max(...fr.map(x=>x.gridPos.x + x.c.bb.max.x - x.c.main[0])), big = Math.max(...fr.map(x=>x.c.size*(x.c.pair ? 1.3 : 1))), a = Math.max(0, nose + big*.55 + 20 - front - 75), h = Math.max(0, big*.18 - 8);   // a big plane in the front row (red team, 2026-10-20: the camera stood under Baby Beluga's wing): ahead of its nose and a little higher; the usual planes leave it where it was
       _cp.set(front+105 - 30*k + a, 11 - 2*k + dk + h, 0); _lk.set(front-70, 10 + dk + h*.5, 0); break; }
-    case 'launch': if(rCourse && rCourse.city) _cp.set(rCourse.bowX + 300, rCourse.deck - 34, 34);   /* Sky City Sprint: out past the deck's edge and below it, the planes dropping off it toward the camera */ else if(rCourse && rCourse.deck){ const wz = sd=>Math.max(...grid.map(x=>sd*x.gridPos.z + x.c.size*(x.c.pair ? .65 : .5))) + 25, sd = wz(1) > 135 && wz(-1) < wz(1) ? -1 : 1; _cp.set(CARRIER.bow + 110, rCourse.deck + 24, sd*Math.max(135, wz(sd))); } else _cp.set(R_FRONT+330, 12, 115 + Math.max(0, ...grid.map(x=>Math.abs(x.gridPos.z) + x.c.size*(x.c.pair ? .65 : .5) + 25 - 115))); _lk.copy(P).add(V(0,6,0)); break;   // on the carrier: just off the bow to starboard, the planes roll toward it and lift off past it (red team, 2026-10-21: beside the runway, out past the widest wing on the grid: Baby Beluga's swept over it; off the bow, to port when the wings on the starboard side reach the camera: her wing swept over it and she hid the planes behind her)
+    case 'launch':
+      if(rCourse && rCourse.city){ crLaunchView(grid); break; }
+      if(rCourse && rCourse.deck){ const wz = sd=>Math.max(...grid.map(x=>sd*x.gridPos.z + x.c.size*(x.c.pair ? .65 : .5))) + 25, sd = wz(1) > 135 && wz(-1) < wz(1) ? -1 : 1; _cp.set(CARRIER.bow + 110, rCourse.deck + 24, sd*Math.max(135, wz(sd))); } else _cp.set(R_FRONT+330, 12, 115 + Math.max(0, ...grid.map(x=>Math.abs(x.gridPos.z) + x.c.size*(x.c.pair ? .65 : .5) + 25 - 115))); _lk.copy(P).add(V(0,6,0)); break;   // on the carrier: just off the bow to starboard, the planes roll toward it and lift off past it (red team, 2026-10-21: beside the runway, out past the widest wing on the grid: Baby Beluga's swept over it; off the bow, to port when the wings on the starboard side reach the camera: her wing swept over it and she hid the planes behind her)
     case 'chase': _cp.copy(P).addScaledVector(Fh, -Lr*2.5).add(V(0, crChaseUp(Lr), 0)); _lk.copy(P).addScaledVector(Fh, Lr*1.4); break;
     case 'low': { const kw = smooth(.6, 1.6, rCam.aspect), kb = 1 + .4*(1 - kw); _cp.copy(P).addScaledVector(Fh, -Lr*1.6*kb).addScaledVector(Rt, -Lr*1.4*kb).add(V(0, -Lr*.25*kb, 0)); _lk.copy(P).addScaledVector(Fh, Lr*(.15 + 1.85*kw)); break; }   // (red team, 2026-10-20: a phone held upright is about 25 degrees wide; looking 2 sizes ahead put the plane 20 degrees off the middle, out of the picture: there it looks at the plane, from 1.4 times as far, since a P-51 as wide as it is long filled the width)
     case 'side': _cp.copy(P).addScaledVector(Rt, Lr*2.9).addScaledVector(Fh, Lr*.5).add(V(0, Lr*.35, 0)); _lk.copy(P); break;
@@ -11844,27 +11939,31 @@ function drawConfetti(dt){
    mid-shot made the whole city's windows flicker at once (owner, 2026-10-10). Until the cut no new frames are counted, so the
    waiting change is not pushed further by frames drawn at the old ratio. */
 const RQ = {pr:1, max:1.5, acc:0, n:0, warm:0, hold:0, next:null};
-function raceQualityStart(){ RQ.wall=0; RQ.slow=0; RQ.max = Math.min(window.devicePixelRatio || 1, hawkMode==='performance'||graphicsMode==='fast'?1:1.5); RQ.pr = RQ.max; RQ.acc = 0; RQ.n = 0; RQ.warm = 1.5; RQ.hold = 0; RQ.next = null; renderer.setPixelRatio(RQ.pr); resize(); }
+const raceMax=()=>Math.min(window.devicePixelRatio||1,economical()?1:mobileAuto()?1.1:1.5);
+function raceQualityStart(){ RQ.wall=0; RQ.slow=0; RQ.max = raceMax(); RQ.pr = RQ.max; RQ.acc = 0; RQ.n = 0; RQ.warm = 1.5; RQ.hold = 0; RQ.next = null; renderer.setPixelRatio(RQ.pr); resize(); }
 function raceQuality(dt){
   if(RACE.phase === 'results'||RQ.pinned) return;
   // Physics clips dt to 50 ms. Observe actual frame intervals separately and only
   // lower resolution for sustained overload, never a single shader or load hitch.
-  if(!SC.on&&!SC.race&&hawkMode!=='original'){
+  if(!SC.on&&hawkMode!=='original'){
     const now=performance.now(), elapsed=now-RQ.wall;
-    RQ.slow=RQ.wall&&elapsed>65&&elapsed<5000&&!document.hidden?RQ.slow+1:0;
+    // A single punctual display callback must not erase sustained pressure.
+    RQ.slow=RQ.wall&&elapsed>43&&elapsed<5000&&!document.hidden?RQ.slow+1:Math.max(0,RQ.slow-2);
     RQ.wall=now;
     if(RQ.slow>=6&&RQ.pr>.6){
-      RQ.pr=Math.max(.6,RQ.pr-(elapsed>100?.35:.2));RQ.slow=RQ.acc=RQ.n=0;RQ.hold=5;
-      renderer.setPixelRatio(RQ.pr);resize();return;
+      // Sky City normally waits for a cut. At sustained sub-23 FPS favor motion.
+      RQ.next=null;RQ.pr=Math.max(.6,RQ.pr-(elapsed>60 ? .25 : .15));
+      RQ.slow=RQ.acc=RQ.n=RQ.warm=0;RQ.hold=6;
+      renderer.setPixelRatio(RQ.pr);return;
     }
   }
   if(RQ.warm > 0){ RQ.warm -= dt; return; } if((SC.on || SC.race) && RQ.next != null) return; RQ.hold -= dt; RQ.acc += dt; RQ.n++; if(RQ.acc < 1.2) return;
   const avg = RQ.acc/RQ.n, goal = 1/PACE.race; RQ.acc = 0; RQ.n = 0; let pr = RQ.pr;
   if(avg > goal*1.25 && pr > .6){ pr = Math.max(.6, pr - (avg > goal*1.8 ? .3 : .15)); RQ.hold = 4; }
   else if(avg < goal*1.08 && pr < RQ.max && RQ.hold <= 0) pr = Math.min(RQ.max, pr + .1);
-  if(Math.abs(pr - RQ.pr) > .01){ if(SC.on || SC.race){ RQ.next = pr; return; } RQ.pr = pr; renderer.setPixelRatio(pr); resize(); }
+  if(Math.abs(pr - RQ.pr) > .01){ if(SC.on || SC.race){ RQ.next = pr; return; } RQ.pr = pr; renderer.setPixelRatio(pr); }
 }
-function rqCut(){ const pr = RQ.next; RQ.next = null; if(pr == null || RQ.pinned || Math.abs(pr - RQ.pr) <= .01) return; RQ.pr = pr; RQ.acc = 0; RQ.n = 0; renderer.setPixelRatio(pr); resize(); }
+function rqCut(){ const pr = RQ.next; RQ.next = null; if(pr == null || RQ.pinned || Math.abs(pr - RQ.pr) <= .01) return; RQ.pr = pr; RQ.acc = 0; RQ.n = 0; renderer.setPixelRatio(pr); }
 /* Race commentary (2026-10-11, owner: "A blimp is the normal announcer and Barnaby Propwash is the colour commentary"). Two voices:
    the blimp (BLIMP, section "blimp") calls the play-by-play, Barnaby answers with colour, in a back-and-forth. Every line is recorded
    through voAllLines (blimpLines): the blimp's in packs bl (lines without a name) and bl-<id> (each racer's lines), in her own voice
@@ -12151,14 +12250,18 @@ function raceFrame(dt){
   }
   if(RACE.phase === 'results' && RACE.shot.type === 'blimpWin' && RACE.clock >= (BL.winEnd || 0) && RACE.finishers[0] && !wmHold(RACE.finishers[0])) newShot('results', RACE.finishers[0]);
   if(RACE.phase === 'results' && !RACE.resUp && !wmHold(RACE.finishers[0]) && (performance.now() >= (RACE.winEnd || 0) || RACE.clock - RACE.phaseT > (RACE.winCap || 12) + 4 + Math.max(RACE.showX || 0, RACE.wmX || 0))) showResults();   // the card waits for the winner's cheer (celebrate), after its routine (wmX) and its show (showX)
+  drawRaceView(dt,false);
+  if(BL.rec){ blimpRecFrame(); blQuietFrame(dt); }
+}
+function drawRaceView(dt,preparing){
+  const W2 = stage.clientWidth, H2 = stage.clientHeight; if(Math.abs(rCam.aspect - W2/H2) > .001){ rCam.aspect = W2/H2; rCam.updateProjectionMatrix(); }
   shotCamera(dt);
   const off = rSun.userData.off || V(260,520,320); rSun.target.position.copy(_look); rSun.position.copy(_look).add(off);
-  const W2 = stage.clientWidth, H2 = stage.clientHeight; if(Math.abs(rCam.aspect - W2/H2) > .001){ rCam.aspect = W2/H2; rCam.updateProjectionMatrix(); }
-  raceHud(); raceTags(); drawConfetti(dt); conf3dFrame(dt); ringsFrame(dt); wlDraw(dt);
-  raceEnvFrame(dt); raceSound(dt);
-  talkFrame(); bubbleFrame(); flFrame(dt); ddFrame(dt); inkFrame(dt); smokeFrame(); DET.focal = renderer.domElement.height/(2*Math.tan(rCam.fov*Math.PI/360)); RACE.racers.forEach(r=>{ racerDetailFrame(r); farFrame(r); });
+  if(!preparing){raceHud(); raceTags(); drawConfetti(dt); conf3dFrame(dt); ringsFrame(dt); wlDraw(dt)}
+  raceEnvFrame(dt);
+  if(!preparing){raceSound(dt);talkFrame(); bubbleFrame(); flFrame(dt); ddFrame(dt); inkFrame(dt); smokeFrame()}
+  DET.focal = renderer.domElement.height/(2*Math.tan(rCam.fov*Math.PI/360)); RACE.racers.forEach(r=>{ racerDetailFrame(r); farFrame(r); });
   if(rCourse && rCourse.city) crRender(dt); else if(RACE.noDraw) rScene.updateMatrixWorld(); else renderer.render(rScene, rCam);   // Sky City Sprint: the city first, the race over it (tests, raceNoDraw: no picture, so the race clock keeps the wall clock's pace in software rendering)
-  if(BL.rec){ blimpRecFrame(); blQuietFrame(dt); }   // (tests: how she shows, and how much she talks in her shots: blimpRec)
 }
 function raceBegin(){ RACE.phase = 'race'; RACE.t = 0; RACE.phaseT = RACE.clock; RACE.si = -1; newShot('launch', RACE.racers[0]); RACE.nextCut = RACE.clock + 3.4; if(rCourse && !rCourse.city){ const sx = typeof R_FRONT === 'number' ? R_FRONT - 160 : -160; conf3dBurst(sx, Math.max(rCourse.H(sx, 0), rCourse.wl || 0) + 4, 0); } setTimeout(()=>{ if(RACE.phase==='race') $('rCount').textContent = ''; }, 700); }
 function showResults(){
@@ -12177,6 +12280,46 @@ function showResults(){
     say([TW.on ? u.gaveN(Math.min(60, TW.n)) : WL.on ? UI.en.wlLaunchedN(Math.min(40, WL.launched)) : LEARN.on ? (LEARN.mode === 'words' ? u.saidWords(LEARN.tries) : u.gotStars(LEARN.stars)) : [], st.map((r,i)=>`${ORD[lang](i+1)}, ${sayName(r.c.def)}.`)]);
   }, 2600);
 }
+// Prepare the actual launch and introduction cameras under the loader. No race
+// clock, voices, questions or countdown may advance while shaders are compiling.
+// One stage per display callback. A cancelled run owns no deferred callback.
+function racePrimeCancel(){
+  const gate=RACE.prime;
+  if(!gate)return;
+  freeFence(gate.wait);RACE.prime=null;showLoading(false);
+}
+canvas.addEventListener('webglcontextrestored',()=>{
+  if(!RACE.prime)return;
+  // The driver discarded the prepared frame as well as its fence.
+  const g=RACE.prime;g.wait=null;g.step=0;g.intro.snap=true;
+  showLoading(true,UI[lang].buildingCourse(COURSES[RACE.course][lang]),.84);
+});
+function racePrimeFrame(now){
+  const gate=RACE.prime;
+  if(!RACE.on||gate.run!==RACE.run)return racePrimeCancel();
+  if(!fenceDone(gate.wait,now,8000))return;
+  freeFence(gate.wait);gate.wait=null;
+  if(gate.step===2){
+    // Give the browser a paint opportunity with the composed shot uncovered.
+    showLoading(false);gate.step++;return;
+  }
+  if(gate.step===3){
+    RACE.prime=null;RQ.wall=0;last=now;lastDraw=0;
+    if(gate.voice&&annOn())gate.voice();
+    return;
+  }
+  if(!gate.step){
+    RACE.dtR=0;
+    newShot('launch',RACE.racers[0]);
+    RACE.racers.forEach(r=>updateRacer(r,0));
+  }else RACE.shot=gate.intro;
+  blimpFrame(0);
+  drawRaceView(0,true);
+  gate.wait=fence(performance.now());
+  if(gate.wait)gate.wait.gl.flush();
+  gate.step++;
+  $('loadbar').style.width=gate.step===1?'93%':'100%';
+}
 function startRaceRun(){
   clearTimeout(RACE.resTimer); RACE.resTimer = null;
   if(RACE.type === 'radio') return roStart();   // Radio Out: its own start (the carrier course, the mission's path)
@@ -12189,8 +12332,13 @@ function startRaceRun(){
   $('rResults').hidden = true; $('rWin').hidden = true; confetti = []; $('rCount').textContent = ''; $('rTitle').hidden = false;
   $('rTitle').innerHTML = `${COURSES[RACE.course][lang]}<small>${UI[lang].lapsN(RACE.laps || 2)}</small>`;
   raceHud(true); blimpPlace(); RACE.annT0 = 0; RACE.annEnd = 0; RACE.introQ = 0; RACE.quip = null; RACE.helloWait = 0;   // the blimp over this course's final approach
-  if(BL.on && annOn()){ RACE.introS = 'hello'; RACE.introT = BL_HELLO; blimpHello(); }   // the race opens on her and her hello (blimpHello: once it plays), then her and the grid for Barnaby's quip (raceFrame)
-  else { RACE.introS = 'quip'; newShot('intro', null); if(annOn()) annIntro(); }   // the announcer can be switched off in the race setup (2026-10-17: then the course's own intro, not her silent hello and grid shots)
+  discardFrames();
+  if(SCA.on)scaStop();
+  const gate=RACE.prime={run:RACE.run,step:0,voice:null,wait:null};
+  showLoading(true,UI[lang].buildingCourse(COURSES[RACE.course][lang]),.84);
+  if(BL.on && annOn()){ RACE.introS = 'hello'; RACE.introT = BL_HELLO; gate.voice=blimpHello(); }   // the race opens on her and her hello (blimpHello: once it plays), then her and the grid for Barnaby's quip (raceFrame)
+  else { RACE.introS = 'quip'; newShot('intro', null); if(annOn())gate.voice=annIntro; }
+  gate.intro=RACE.shot;   // the announcer can be switched off in the race setup (2026-10-17: then the course's own intro, not her silent hello and grid shots)
 }
 /* The race announcer (owner, 2026-10-05: an announcer like the film's should open every race). An original character
    (LC.ann): Barnaby Propwash, Pancho Vuelo in Spanish, a vintage gold monoplane in the radio booth, the same voice as the
@@ -12241,8 +12389,9 @@ function loadRacer(def, tag){   // tag: a second copy of the same plane (Radio O
   });
 }
 async function startRace(ids, keep){   // keep: racers' copies to use again (raceSwap: Race again with new planes)
-  if(RACE.loading) return;   // (a second Race now while the first loads)
+  if(RACE.loading || RACE.prime) return;   // (a second Race now while the first loads)
   audio();
+  modelSpeech=null;voStop();
   $('rsetup').hidden = true; RACE.loading = true; syncUI();
   try{ await startRaceLoad(ids, keep); }
   catch(e){ errNote('race: ' + (e && e.message || e)); showLoading(false); if(!RACE.on && !keep){ renderer.setPixelRatio(HANGAR_PR); resize(); loadModel(mi); } }   // (the stability pass, 2026-10-31: a load that failed half way left its card up over a hangar without its plane)
@@ -12256,16 +12405,15 @@ async function startRaceLoad(ids, keep){
   const todo = ids.map(id=>[MODELS.find(m=>m.id===id), '']).concat(radio ? [[f18, 'e'], [f18, 'b']] : []);
   for(let i=0;i<todo.length;i++){ showLoading(true, u.loadingRacers(i+1, todo.length), 0);
     const c = await loadRacer(...todo[i]); if(c) list.push(c); else if(radio) return; }
-  showLoading(true, u.buildingCourse(COURSES[ci][lang]), 1);
+  showLoading(true, u.buildingCourse(COURSES[ci][lang]), .65);
   await new Promise(r=>setTimeout(r, 60));
   musicPrep(COURSES[ci].id);   // the course's rock loop renders while the course builds
   ensureRaceScene(); await buildCourse(ci);
   for(const c of list){ c.model.position.set(0,0,0); pairDetach(c); pairObj(c).updateMatrixWorld(true);
     applyPaint(c); applyDraw(c); capeApply(c); if(!c.face) buildFace(c); else applyFaceStyle(c); if(!c.stkApplied){ c.stkApplied = true; applyStickers(c); } }   // (capeApply: not on the escorts)
   if(!rCourses[RACE.course]){ RACE.course = 0; musicPrep(COURSES[0].id); await buildCourse(0); }   // (Sky City could not load its traffic files: the farm instead, with its music)
-  await new Promise(r=>setTimeout(r, 250));
-  showLoading(false);
-  if(list.length < 2){ if(SC.race) crFree(); return; }
+  if(radio)showLoading(false);
+  if(list.length < 2){ showLoading(false); if(SC.race) crFree(); return; }
   closeStudio(); if(flight.mode !== 'parked') resetFlight();
   RACE.list = list; raceQualityStart(); voWarm(true); list.forEach(farBuild);   // their far copies come in the background (farFrame)
   closeHangar(); $('rhud').hidden = false;
@@ -12273,7 +12421,8 @@ async function startRaceLoad(ids, keep){
   $('rQuit').setAttribute('aria-label', u.backHangar); $('rSnd').setAttribute('aria-label', u.sound); $('rSndP').hidden = true;
   startRaceRun(); syncUI();
 }
-function endRace(keep){   // keep (raceSwap): the racers' copies the next race uses again; the race ends without going back to the hangar
+function endRace(keep){   // keep (raceSwap) retains the racers used again
+  racePrimeCancel();discardFrames();
   keep = Array.isArray(keep) ? keep : null;   // (the Back button passes its click)
   if(SOLO.on){ keep = null; soloOff(); }   // the win show from the hangar: its buttons go, the race's type and course come back
   raceSoundStop(); musicStop(); MUS.job++; clearTimeout(RACE.resTimer); RACE.resTimer = null; conf3dClear(); RACE.on = false; RACE.phase = ''; BL.on = false; if(BL.g) BL.g.visible = false;   // (her too: Radio Out draws the race's scene without her)
@@ -12429,7 +12578,7 @@ function rsSpin(id){ const b = $(id); if(!b || matchMedia('(prefers-reduced-moti
 /* one at a time (the stability pass, 2026-10-31: two quick taps on Next course built two courses and skipped one, and a build that failed left
    its loading card up with no way out) */
 async function raceAgain(next){
-  if(RACE.againBusy || RACE.loading) return; RACE.againBusy = true;
+  if(RACE.againBusy || RACE.loading || RACE.prime) return; RACE.againBusy = true;
   try{ return await raceAgain0(next); } finally { RACE.againBusy = false; }
 }
 async function raceAgain0(next){
@@ -12442,14 +12591,14 @@ async function raceAgain0(next){
   if(ids){ RACE.course = k; RACE.sel = new Set(ids); RACE.fill = new Set(fills || ids); return raceSwap(ids); }
   if(k === RACE.course) return startRaceRun();
   if(COURSES[k].city || COURSES[RACE.course].city) musicPrep(COURSES[k].id);   // into Sky City Sprint the rock loop stops (the city's synthwave is its music); out of it the new course's loop is made
-  RACE.course = k; $('rResults').hidden = true; showLoading(true, UI[lang].buildingCourse(COURSES[k][lang]), 1);
+  RACE.course = k; $('rResults').hidden = true; showLoading(true, UI[lang].buildingCourse(COURSES[k][lang]), .65);
   try{ await new Promise(r=>setTimeout(r, 60));
     if(RACE.run !== run0 || !RACE.on) return;
     try{ await buildCourse(k); }catch(e){ errNote('course: ' + (e && e.message || e)); }
     if(RACE.run !== run0 || !RACE.on) return;
     if(!rCourses[k]){ RACE.course = 0; musicPrep(COURSES[0].id); await buildCourse(0); }   // (Sky City could not load: the farm instead)
     if(RACE.run !== run0 || !RACE.on) return;
-    startRaceRun(); } finally { showLoading(false); }
+    startRaceRun(); } finally { if(!RACE.prime)showLoading(false); }
 }
 async function raceSwap(ids){
   const keep = RACE.list.filter(c=>ids.includes(c.def.id)); $('rResults').hidden = true;
@@ -12833,7 +12982,7 @@ function blimpWinCut(r, line){ if(!BL.on || !line) return 0; const dur = Math.ma
 const BL_HELLO = 2.8, BL_HELLO_WAIT = 5;
 function blimpHello(){ const run = RACE.run, L = lang, line = [bagPick('blhello:' + L, BL_LINES[L].hello)], side = Math.random() < .5 ? 1 : -1, ready = blCan(line); RACE.helloWait = RACE.clock + BL_HELLO_WAIT;
   const open = ()=>{ newShot('blimpHello', null, {side}); blimpLog('blimpHello', ready ? '' : 'late'); }; if(ready) open(); else newShot('intro', null);
-  say(line, {force: true, pref: CM_PREF.blimp, who: 'blimp'}).then(()=>{ if(RACE.run !== run) return; RACE.helloWait = 0; if(RACE.introS !== 'hello') return; const now = performance.now();
+  return ()=>say(line, {force: true, pref: CM_PREF.blimp, who: 'blimp'}).then(()=>{ if(RACE.run !== run) return; RACE.helloWait = 0; if(RACE.introS !== 'hello') return; const now = performance.now();
     if(VO.who === 'blimp' && (VO.wall || 0) > now){ const rest = (VO.wall - now)/1000 + .35; if(!ready){ open(); RACE.introT = RACE.clock + Math.max(BL_HELLO, rest); } else RACE.introT = Math.max(RACE.introT, RACE.clock + rest); }
     else if(!ready) RACE.introT = 0; }); }
 /* tests (debug hook blimpRec): every frame of a race, how big she is on screen, how much of her the HUD covers and whether anything hides
@@ -18868,6 +19017,23 @@ void main(){
       float corn = (1.0 - smoothstep(1.3 - fwidth(y), 1.3, y1 - y))*step(kind, .5)*step(25.0, y1);
       col = mix(col, vec3(.58,.6,.64)*amb*1.15, corn*uDay);
       float fid = floor(dot(N, vec3(1.0, 0.0, 3.0)) + .5);
+#ifdef SC_MOBILE
+      // Keep the same wall grid, slab edges, corners, light strips and fog.
+      // Estimate the reflected skyline instead of evaluating room and panel detail.
+      float column = step(mod(ci+floor(sq*.021),8.0),.5);
+      float band = step(mod(fi+floor(sq*.043),13.0),1.5);
+      float wall = max(max(column,band),step(.87,h12(vec2(floor(ci*.5)+fid,floor(fi/14.0)+sq))));
+      mw *= 1.0-mix(wall,.34,far);
+      float graze = 1.0-abs(dot(V,N));
+      vec3 R=reflect(V,N);
+      vec3 refl=mix(uFogLo*.46,uSkyZ,smoothstep(-.25,.65,R.y));
+      vec3 pane=(refl*(.10+.56*graze*graze*graze)+sunC*sunN*sv*(curtain?.20:.08))*glassTint(fac)*uDay;
+      float lamp=h12(vec2(ci+fid*31.0,fi+sq));
+      float busy=clamp(uWin*.45*nh,0.0,.85);
+      pane+=mix(vec3(1.0,.69,.38),vec3(.53,.79,1.0),step(.71,fract(sq*.041+fi*.13)))*
+            mix(step(lamp,busy)*1.25,busy*.54,far);
+      col=mix(col,pane,mw);
+#else
       // phase 8 (owner, 2026-10-10: "Maybe don't have so many windows. Have more hard surfaces"): each face plans its solid parts from its
       // own numbers: mechanical floors (two floors of louvres over a catwalk, every 9 to 16 floors), spines of metal panels (ribs, now and
       // then pipes), blocks of panels where windows would be (a vent here and there), solid corner columns on masonry. Far away, their
@@ -18953,6 +19119,7 @@ void main(){
       float graze = 1.0 - abs(dot(V, N));
       vec3 win = mix(dark, mix(room, lit*.38*(1.0 - .5*graze), far), mix(on, pl, far)) + gR*mix(on, pl, far)*.75;   // far: the row's average, taken after the tone curve (lit windows saturate)
       col = mix(col, win, mw);
+#endif
       if(shop > .5 && y < y0 + shop){ float sb = box1(fract(u/7.0), .08, .92, fwidth(u/7.0) + 1e-3)*box1(y - y0, .6, 4.6, fwidth(y) + 1e-3);   // shop fronts at the street
         float hs = h12(vec2(floor(u/7.0) + fid*5.0, sq*.0771)); col = mix(col, (hs < .8 ? vec3(1.0, .78, .5) : vec3(.4, .9, 1.0))*(.5 + .8*hs)*mix(.3, 1.0, nh), sb*step(.45, hs)); }
       if(crown > .5 && kind < .5){ float cb = smoothstep(y1 - 4.0, y1 - 3.2, y)*(1.0 - smoothstep(y1 - 1.4, y1 - .9, y)); col += crownCol(mod(crown - 1.0 + 5.0*step(.6, fract(seed*29.0)), 8.0) + 1.0)*cb*1.4*mix(.12, 1.0, nh); }
@@ -19045,6 +19212,7 @@ function scTileMake(){
   const mesh = new T.Mesh(g, SC.mats.tower); mesh.frustumCulled = true; mesh.matrixAutoUpdate = false; mesh.castShadow = true; mesh.customDepthMaterial = SC.mats.towerDepth; mesh.layers.enable(SC_RL); SC.scene.add(mesh);
   return {mesh, g, cap, I:0, J:0};
 }
+const _tilePoint=V(0,0,0), _tileView=new T.Frustum(), _tileVP=new T.Matrix4();
 function scTileFill(t, I, J){
   t.I = I; t.J = J; let segs = [], blocks = []; for(let a = 0; a < 4; a++) for(let b = 0; b < 4; b++){ const B = scBlock(I*4 + a, J*4 + b); blocks.push(B); segs.push(...B.segs, ...scBridges(B)); }
   if(SC.race && CR.br) CR.br.forEach(b=>{ if(Math.floor(b.x/CY.CELL) === I && Math.floor(b.z/CY.CELL) === J) segs.push(b); });   // Sky City Sprint: the lap's own skybridges (section "sky city race")
@@ -19054,6 +19222,15 @@ function scTileFill(t, I, J){
     if(!b.sp || b.sp[4] < w){ const c = new T.Color(P.col), along = P.k < 2 ? P.c[2] : P.c[0]; b.sp = [Math.round(c.r*255)*65536 + Math.round(c.g*255)*256 + Math.round(c.b*255), P.c[1], along, P.k + 4*Math.max(1, Math.round(P.blade ? P.s[1]*.7 : w*.5)), w]; } }));
   if(segs.length > t.cap){ const g = t.g; t.cap = segs.length + 64; g.deleteAttribute('iE'); g.setAttribute('iE', new T.InstancedBufferAttribute(new Float32Array(t.cap*3), 3)); ['iA', 'iB', 'iC', 'iD'].forEach(n=>{ g.deleteAttribute(n); g.setAttribute(n, new T.InstancedBufferAttribute(new Float32Array(t.cap*4), 4)); }); }
   const hmax = scTileWrite(t);
+  // City tower instances use world-space positions, including the route bridges.
+  // Bound all of them once per tile fill, independently of the camera angle.
+  if(SC.race){
+    const box=t.towerBounds||(t.towerBounds=new T.Box3());box.makeEmpty();
+    for(const q of segs){
+      box.expandByPoint(_tilePoint.set(q.x-q.sx*.5,q.y0,q.z-q.sz*.5));
+      box.expandByPoint(_tilePoint.set(q.x+q.sx*.5,q.y0+q.sy,q.z+q.sz*.5));
+    }
+  }
   t.g.instanceCount = segs.length; t.n = segs.length; t.far = false;
   t.g.boundingSphere = new T.Sphere(V(0, hmax/2, 0), Math.hypot(CY.CELL*.71, hmax/2) + 5);   // the mesh sits at the tile's centre (the shader ignores it): opaque tiles are then drawn front to back
   t.mesh.position.set(I*CY.CELL + CY.CELL/2, 0, J*CY.CELL + CY.CELL/2); t.mesh.updateMatrix();
@@ -20356,7 +20533,9 @@ const SC_QS = [{pr: 1.5, rooms: 1, drawn: 2, near: 220, hm: [4, 6, 4, 4], sh: [1
 Object.assign(SC_QS[0], {rc: 128, rcF: 1}); Object.assign(SC_QS[1], {rc: 0, rcF: 0}); Object.assign(SC_QS[2], {rc: 128, rcF: 2});   // phase 8: the reflection cube's size and faces a frame (Fast: none; a 128 px face is about 2% of the screen's pixels)
 const scQ = ()=>{ if(SC.race) return CR.q; const q = +saveGet('hangar-cityq'); return q === 1 || q === 2 ? q : 0; };   // a city race: its own settings (CR.q)
 const scLite = ()=>scQ() === 1 ? {SC_LITE: 1, SC_SKYN: 0, SC_SUNN: 3} : {};   // Fast: compiled without the shadow map, the reflection march and the sky taps
-function scLiteApply(){ const d = scLite(), k = JSON.stringify(d); Object.keys(SC.mats).forEach(n=>{ const m = SC.mats[n]; if(!/^(tower|ground|plane\d+)$/.test(n) || m.userData.scLite === k) return; m.defines = Object.assign({}, d); m.userData.scLite = k; m.needsUpdate = true; }); }
+function scLiteApply(){ const d = scLite(), k = JSON.stringify(d)+(SC.race && budgetGPU()?'mobile':''); Object.keys(SC.mats).forEach(n=>{ const m = SC.mats[n]; if(!/^(tower|ground|plane\d+)$/.test(n) || m.userData.scLite === k) return; m.defines = Object.assign({}, d);
+  if(n==='tower' && SC.race && budgetGPU())m.defines.SC_MOBILE=1;
+  m.userData.scLite = k; m.needsUpdate = true; }); }
 function scHMn(){ if(!SC.U) return; const q = scQ(), h = SC_QS[q].hm, night = SC.U.uNight.value > .8 && q !== 2; SC.U.uHMn.value.set(h[0], h[1], SC.qMarchOff || night ? 0 : h[2], h[3]); }   // the reflection march at night only on High (its lit windows cost the most)
 function scQApply(){
   const Q = SC_QS[scQ()]; SC_HERO.drawn = Q.drawn; SC_HERO.near = Q.near; SC_HERO.far = Q.near + 30; SC.roomsQ = Q.rooms; SC.qMarchOff = false; SC.qWant = null; RQ.next = null; if(SC.U){ SC.U.uRooms.value = Q.rooms; scHMn(); scLiteApply(); if(SC.lookNow) SC.U.uHalo.value = SC.lookNow.nfx[0]*(scQ() === 1 ? .5 : 1); }
@@ -20535,7 +20714,7 @@ function crFree(){
   (CR.mats || []).forEach(m=>{ ['map', 'emissiveMap'].forEach(k=>{ if(m[k]) m[k].dispose(); }); m.dispose(); }); CR.mats = [];
   scFree(); SC.race = false; CR.idx = -1; CR.lap = null; CR.lapT = null; CR.br = CR.brK = null; CR.hoops = null; CR.gallery=null; CR.solid = null;
   if(rScene){ rScene.environment = null; rScene.fog = null; } if(rCam){ rCam.near = 1; rCam.far = 15000; rCam.updateProjectionMatrix(); } if(rSun) rSun.castShadow = true; if(rHemi) rHemi.groundColor.set('#6d6a5a');   // (as ensureRaceScene made them; useCourse sets the rest)
-  RQ.next = null; if(!RQ.pinned) RQ.max = Math.min(window.devicePixelRatio || 1, 1.5);   // the city's pixel-ratio cap (crUse) goes with it: Next to another course climbs back to its usual sharpness
+  RQ.next = null; if(!RQ.pinned) RQ.max = raceMax();   // the city's pixel-ratio cap (crUse) goes with it: Next to another course climbs back to its usual sharpness
   if(SMOKE.mesh) SMOKE.mesh.material.dispose();   // the race's smoke compiled a variant without fog in the city (three r128 keeps it until the material is disposed; it compiles again when next drawn)
 }
 /* useCourse's part for the city: no fog of three's (the racers carry the city's haze), the city's own environment light, no race shadow pass
@@ -20543,7 +20722,7 @@ function crFree(){
 function crUse(K){
   rScene.fog = null; rScene.background = null; rScene.environment = SC.scene ? SC.scene.environment : null; rSun.castShadow = false;
   rCam.near = 1.5*FT; rCam.far = (CY.FAR + 200)*FT; rCam.updateProjectionMatrix();
-  if(!RQ.pinned){ RQ.max = Math.min(RQ.max, CR.pr); if(RQ.pr > RQ.max){ RQ.pr = RQ.max; renderer.setPixelRatio(RQ.pr); resize(); } }
+  if(!RQ.pinned){ RQ.max = Math.min(RQ.max, economical() ? .75 : mobileAuto() ? .9 : CR.pr); if(RQ.pr > RQ.max){ RQ.pr = RQ.max; renderer.setPixelRatio(RQ.pr); resize(); } }
 }
 /* the city's light on the racers: the look's sun and sky at the followed racer's height (light by height), as scHeroLight does for a hero */
 function crLight(){
@@ -20574,6 +20753,11 @@ function crFrame(dt){
   c.updateMatrixWorld();
   if(SC.skyDirty && (!SC.lookFrom || SC.frames - (SC.skyAt || 0) >= 3)) scSkyCube();
   scTiles(false); scHMFrame(); if(SC.statics !== SC.staticsDone){ scStatics(); scBeams(); scSigns(); }
+  // No reflection or shadow passes in the sprint's lite profile.
+  if(scQ()===1){
+    _tileView.setFromProjectionMatrix(_tileVP.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse));
+    for(const tile of SC.tiles.values())tile.mesh.visible=!!tile.n && _tileView.intersectsBox(tile.towerBounds);
+  }
   U.uOrig.value.set(Math.round(c.position.x/CY.P), Math.round(c.position.z/CY.P)); U.uCamXZ.value.set(c.position.x, c.position.z);
   { const y = Math.max(0, c.position.y); U.uFogE.value.set(Math.exp(-y/U.uFogH.value), Math.exp(-y/U.uFogH2.value)); }
   SC.ground.position.set(Math.round(c.position.x/CY.CELL)*CY.CELL, 0, Math.round(c.position.z/CY.CELL)*CY.CELL); SC.sky.position.copy(c.position);
@@ -20582,8 +20766,8 @@ function crFrame(dt){
   U.uPx.value = 2*Math.tan(c.fov*Math.PI/360)/Math.max(1, renderer.domElement.height);
   crRacers(); crRacersIn();
   { const t1 = performance.now(); scDrawTraffic(dt); SC.trafMs = performance.now() - t1; SC.trafA = SC.trafA ? SC.trafA*.94 + SC.trafMs*.06 : SC.trafMs; }
-  scShadowFrame(); crLight(); if(!SCA.on && SND.on && actx && actx.state === 'running') scaStart(actx);   // (the city's sound starts once the race's audio runs)
-  if(SCA.on){ scaFrame(dt); crSound(); } crHintFrame(); crHoopFrame();
+  scShadowFrame(); crLight(); if(!RACE.prime && !SCA.on && SND.on && actx && actx.state === 'running') scaStart(actx);   // (the city's sound starts once the race's audio runs)
+  if(!RACE.prime && SCA.on){ scaFrame(dt); crSound(); } crHintFrame(); crHoopFrame();
   { const k = SC.glareK || 0; if(k > .001){ SC.glV += (scSunVis() - SC.glV)*Math.min(1, Math.max(dt, .016)*10); U.uAsp.value = c.aspect; } else SC.glV = 0; U.uGlare.value = k*SC.glV*smooth(.0, .06, U.uSun.value.y); SC.glare.visible = U.uGlare.value > .002; }
   SC.cpu = performance.now() - t0; SC.cpuA = SC.cpuA ? SC.cpuA*.94 + SC.cpu*.06 : SC.cpu;
 }
@@ -20661,6 +20845,20 @@ function crFinishCam(s, r){ if(!r) return; const u = ((((r.d - r.take)/rL) % 1) 
 /* the camera in the city: no pylon shots; his plane (the first picked, racers[0]) chased more often, since he can steer it */
 CR.SHOTS = ['chase'];   // no side shot (Control Tower's too: 'front'): its camera stands 30 m to the side, inside a wall of the avenue, and pulled back out of it the plane filled the screen in front of a wall; and only the chase, each racer in turn (owner, 2026-10-23, "cluttered and clunky": the front, low and flyby shots stood by a tower wall or behind one, the plane small or hidden, and the pack from behind lost most of the pack out of the sides of a phone held upright, the lanes nearly as wide as the avenue)
 /* the intro: from ahead of the deck and above it, down the avenue at the planes lined up on it, the towers rising on both sides */
+// Follow the leading row from above the runway until the pack clears the lip.
+// The old fixed camera sat under the deck and could hide the entire grid.
+function crLaunchView(grid){
+  let x=-Infinity,span=0,y=rCourse.deck;
+  for(const r of grid){
+    x=Math.max(x,r.P.x);
+    span=Math.max(span,Math.abs(r.P.z)+r.c.size*(r.c.pair ? .65 : .5));
+    y=Math.max(y,r.P.y);
+  }
+  const k=smooth(rCourse.bowX-60,rCourse.bowX+280,x);
+  const ahead=Math.min(420,Math.max(158,(span+10)/(Math.tan(rCam.fov*Math.PI/360)*rCam.aspect)));
+  _cp.set(x+ahead,y+Math.max(60,ahead*.31)*(1-.46*k),62-35*k);
+  _lk.set(x-12,y+7-6*k,0);
+}
 function crIntro(ts, front, back, dk){ const e = smooth(0, 7, ts);   // far out over the avenue and high, the deck small in the canyon, then in toward the planes' noses (the countdown's view)
   _cp.set(front + 980 - 840*e, dk + 330 - 298*e, 40*e); _lk.set(front - 70*e, dk + 6*e, 0); }
 /* after the shot logic: the camera out of the towers (the plane it films, the pack, or the deck, are always in the open) */
@@ -20695,7 +20893,7 @@ function crStart(){
   RACE.racers.forEach(r=>{ const h = {def: r.c.def}; scHeroColors(h); const ti = SC_TYPES.indexOf(r.c.def.id), ty = SC.types && SC.types[ti];
     r.cr = {h, ty: ti, dN: 0, full: true, span: ty ? (ty.pair ? ty.rad*2 : ty.span) : r.c.size/FT, dx: 0, dy: 0, vx: 0, vy: 0, bank: 0, pitch: 0}; r.dgx = r.dgy = 0; r.crWob = 0; let d = 0; if(r.c.pair) twinSync(r.c);
     pairObj(r.c).traverseVisible(o=>{ if(o.isMesh) d += Array.isArray(o.material) ? Math.max(1, o.geometry.groups.length) : 1; }); r.cr.dN = d; });
-  if(SND.on && !SCA.on){ const a = actx || audio(); if(a) scaStart(a); }
+  // City audio starts in crFrame after the opening shot is visible.
 }
 /* the city's sound under the race, as musicFrame and raceSound treat theirs: the music lower under a voice, lower still under a
    question, quietest in a Word Launch moment (the microphone listens: the flybys and the air are silent then), gone after the results;
@@ -20937,7 +21135,7 @@ if(/[?&]debug\b/.test(location.search)) window.__hangar = {
   droop: v=>{ DROOP_FORCE.v = v; if(cur) setGearFor(cur, gearNow); const d = droopOf(cur); return d ? +d.a.toFixed(3) : null; },   // the Concorde's nose: 1 forced down, 0 up, null the gear decides
   droopA: c=>{ const d = droopOf(c || cur); return d ? d.a : null; },
   voLines: async ()=>{ await flagsLoad(true); return voAllLines(); },
-  state: ()=>({ready: AP.ready && !!cur && $('loading').hidden, model: cur && cur.def.id, step, flight: flight.mode, tour: TOUR.seg, race: RACE.phase, raceT: RACE.t, editor: CE.on, mode: app.dataset.mode}),
+  state: ()=>({ready: AP.ready && !!cur && $('loading').hidden, model: cur && cur.def.id, step, flight: flight.mode, tour: TOUR.seg, race: RACE.prime?'warming':RACE.phase, raceT: RACE.t, editor: CE.on, mode: app.dataset.mode}),
   setMaxDt: v=>{ window.__dtmax = v; }, raceTime: v=>{ RACE.t = v; },
   tourInfo: ()=>({seg: TOUR.seg, s: TOUR.s, x: plane.position.x, y: plane.position.y, pos: plane.position.toArray(), snd: !!SND.tour, prop: propSpeed, cam: [cam.az, cam.el, cam.dist], gear: gearNow, flightT: flight.t, pre: !!TOUR.pre, vo: VO.srcs.length, camPos: camera.position.toArray().map(v=>+v.toFixed(2)), focus: focus.toArray().map(v=>+v.toFixed(2)), vof: [+VOF.x.toFixed(1), +VOF.y.toFixed(1)], tilt: +pivot.rotation.z.toFixed(4)}),   // tests: the airport tour and its cancel (tourCancel)
   saveInfo: ()=>({cloud: SV.st, keys: Object.keys(SV.m).length, lastSync: SV.sync}),
@@ -21604,24 +21802,29 @@ if(hawkQuery.has('meter')){
   const el=document.createElement('output');
   el.id='frameMeter';el.setAttribute('aria-live','off');
   el.style.cssText='position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 2px);transform:translateX(-50%);font:600 11px system-ui;font-variant-numeric:tabular-nums;pointer-events:none;z-index:8000;background:#0a2234eb;color:white;white-space:nowrap;border-radius:9px;padding:3px 8px';
-  document.body.append(el);
-  let lastFrame=-1,at=0,section='',next=0;
+  stage.classList.add('has-meter');stage.append(el);
+  let lastFrame=-1,at=0,section='',next=0,windowMs=0;
   const samples=[];
   function meter(now){
     requestAnimationFrame(meter);
-    const hidden=document.hidden||ST.on||HD.on||$('pilot').open||!$('loading').hidden;
-    const stage=hidden?'':RACE.on?RACE.phase:SC.on?'city':FIELD.on?'field':flight.mode;
-    const key=stage+hawkMode;
-    if(key!==section){samples.length=0;at=next=0;section=key;el.hidden=hidden;el.textContent=''}
+    const hidden=!!(document.hidden||ST.on||HD.on||$('pilot').open||RACE.prime||RACE.loading||!$('loading').hidden);
+    const sectionName=hidden?'':RACE.on?RACE.phase:SC.on?'city':FIELD.on?'field':flight.mode;
+    const gap=frameGap(now), limit=gap===Infinity?'paused':gap===0?'active':Math.round(1000/gap)+(sectionName==='parked'?' idle':' target');
+    const key=sectionName+hawkMode+limit;
+    if(key!==section){samples.length=0;windowMs=at=next=0;section=key;el.hidden=hidden;el.textContent=''}
+    if(!hidden&&gap===Infinity){el.textContent='Results · paused';return}
     if(hidden||renderer.info.render.frame===lastFrame)return;
     lastFrame=renderer.info.render.frame;
-    if(at>0){samples.push(now-at);if(samples.length>120)samples.shift()}
+    if(at>0){
+      windowMs+=now-at;samples.push(now-at);
+      while(samples.length>3&&(samples.length>120||windowMs>2500))windowMs-=samples.shift();
+    }
     at=now;
     if(now<next||samples.length<3)return;
-    next=now+1000;
-    const n=samples.length,ms=samples.reduce((a,b)=>a+b,0)/n;
+    next=now+600;
+    const n=samples.length,ms=windowMs/n;
     const p95=samples.slice().sort((a,b)=>a-b)[Math.ceil(.95*n)-1];
-    el.textContent=hawkMode+' · '+(1000/ms).toFixed(1)+' fps · p95 '+Math.round(p95)+' ms · '+renderer.getPixelRatio().toFixed(2)+'× · '+n+' frames';
+    el.textContent=hawkMode+' · '+sectionName+' · '+(1000/ms).toFixed(1)+' fps · '+limit+' · p95 '+Math.round(p95)+' ms · '+renderer.getPixelRatio().toFixed(2)+'×';
   }
   document.addEventListener('visibilitychange',()=>{section='';at=0});
   requestAnimationFrame(meter)

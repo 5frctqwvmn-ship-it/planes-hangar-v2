@@ -13,6 +13,30 @@ async function open(width=405,height=720){
  let html=fs.readFileSync(process.env.SOURCE||'index.html','utf8');
  html=html.replace('function frame(now){',`
  window.probe={restartQuality:raceQualityStart,models:MODELS.map(m=>m.id),course:()=>COURSES.map(c=>c.id),endRace,raceBegin,get cam(){return cam},frameStep,frames:[],long:[],run:false,view:()=>({rScene,rSun,sun,cur,scene,camera,rCourse,rCourses,renderer})};
+ if(${!!process.env.STARTUP}){
+   probe.watchOpening=()=>{
+     const events=probe.opening=[],start=performance.now(),record=name=>events.push({
+       name,ms:Math.round(performance.now()-start),clock:RACE.clock,covered:!$('loading').hidden,
+       phase:RACE.phase,shot:RACE.shot?.type,queued:typeof inFlight==='undefined'?null:inFlight.length
+     });
+     const original={say,scaStart,raceSound,showLoading};
+     let heard=false;
+     say=(...args)=>{if(RACE.on)record('voice');return original.say(...args)};
+     scaStart=(...args)=>{record('citySound');return original.scaStart(...args)};
+     raceSound=(...args)=>{if(!heard){record('engines');heard=true}return original.raceSound(...args)};
+     showLoading=(...args)=>{original.showLoading(...args);if(!args[0])record('reveal')};
+     const draw=renderer.render.bind(renderer);
+     renderer.render=(...args)=>{
+       const out=draw(...args);
+       if(RACE.on&&args[0]===rScene&&events.length<100)record('composite');
+       return out;
+     };
+     probe.cameraInfo=()=>({pr:renderer.getPixelRatio(),calls:renderer.info.render.calls,
+       tris:renderer.info.render.triangles,auto:renderer.shadowMap.autoUpdate,
+       msaa:renderer.getContext().getContextAttributes().antialias,city:!!rCourse?.city,
+       shader:SC.mats?.tower?.defines?.SC_MOBILE,clock:RACE.clock,errors:ERR.n});
+   }
+ }
  new PerformanceObserver(l=>probe.long.push(...l.getEntries().map(x=>x.duration))).observe({entryTypes:['longtask']});
  let jsRender=0;const render0=renderer.render.bind(renderer);
  renderer.render=(...a)=>{const t=performance.now();render0(...a);jsRender+=performance.now()-t};

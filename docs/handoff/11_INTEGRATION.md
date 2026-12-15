@@ -1,5 +1,7 @@
 # Preview engineering
 
+For the current phone preview, start with [Sky City startup](../qa/SKY_START.md). It supersedes the earlier quality and meter notes below.
+
 Use preview/enhanced-engine-and-learning. Parent 6c97967 includes main 2a615d5. Do not promote without owner review.
 
 ## Red Arrow
@@ -58,3 +60,12 @@ See [review evidence](../qa/README.md). No owner approval, real iPhone check or 
 - tools/test/preferences.cjs uses a fresh browser and checks a synthetic custom paint color, the material toggle and face, saved quality and livery after reload, restored level caps and parental overrides.
 - pilot.js favors the reviewed teaching takes on selected words and matched voices on listening pairs. The pilot uses CAT and HAT for one contrast because both have clearer matching takes than the current CAP variants. The original clip collection remains intact. Some old recordings have audible lead-ins, weak consonants and a letter sound with a trailing vowel. Record cleaner utterances before rolling out phoneme-level instruction.
 - The optional manifest map packFormats is keyed by pack basename, with objects such as {"version":1,"sampleRate":44100,"channels":1,"codec":"mp3"}. Load metadata before requesting that pack. Tagged files bypass the 576-sample MPEG-2 parser. They use a separate 44.1 kHz OfflineAudioContext with normal audio context fallback. Keep high-rate packs small since this path decodes the whole file. Existing 24 kHz packs keep their prior path. No production manifest opts in yet. tools/test/teaching-format.cjs generates short mono test tones with ffmpeg and routes a synthetic manifest in memory. It does not exercise speech quality.
+
+## December 15 mobile follow-up
+
+- The owner observed about 15 FPS both in the hangar and during play. Sky City sound preceded a frozen start. No iPhone trace is available. Review the [timings, camera evidence and repeat steps](../qa/SKY_START.md).
+- index.html uses RACE.prime for normal races, retries and course changes. Existing solo routines and Radio Out have distinct entry points. The internal phase stays intro. The debug state reports warming until reveal. Prepare the launch and greeting in order with zero race time. The blimp greeting now returns its speech callback. Only the active run can release it. Check that other paths cannot start music before this point. Cancel via endRace. Check context restoration on iOS.
+- The two draw stages poll WebGL2 fences with an eight-second escape per stage. Browsers without sync support wait for separate display callbacks. The loading card can be visible longer. No mandatory GPU readback. The extra frame after reveal lets the browser present before the audio request. Do not infer actual speaker output timestamps from it.
+- The normal 30 FPS race cap remains. An untouched parked aircraft can still idle at 15 after 15 seconds. The optional meter lives on the fullscreen stage. It shows phase, observed draw intervals, target or active state, p95 and resolution. It keeps up to 120 intervals over roughly 2.5 seconds and at least three when available. It counts observed render frames, not physical display scan-outs. Boot and warmup are excluded.
+- Touch Auto and Performance create a non-MSAA context. Original and Enhanced request MSAA on a fresh load. Switch the saved preference and reload to change the context. Touch Auto caps internal pixel ratio at 1.35 in the hangar, 1.1 in races and 0.9 for Sky City Sprint. Performance caps are 1, 1 and 0.75. Both use 1024 shadow maps where applicable. Active hangar floor is 0.8 and race floor is 0.6. Motion can look softer. Sky City normally changes at a cut but sustained overload can now reduce resolution within a shot. Test window shimmer, the distant skyline and close-up edges.
+- Keep using ?compare&meter&quality=auto or ?compare&meter&quality=performance for isolated checks. A query override wins over the saved preference. The separate showcase still has its own controls. The monitor is local and sends nothing.
