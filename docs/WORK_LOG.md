@@ -134,6 +134,8 @@
 ## 2026-12-15 06:00 UTC | Recover local history
 Add progress.html and update file map. Read only hangar-pgq, summarize first answers and export JSON. Static passed; HTTP Chromium synthetic retry excluded and two events downloaded. Shared origin may mix versions. Next: verify on iPhone before personalization.
 
+## 2026-12-15 06:01 UTC | Preview only
+index.html and project state: five-card Word Pilot with recorded prompts, replay and progressive missing letters/building. Optional soft shadows or reduced pixel/shadow budget. Static passed; Chromium 390x844 opened first soft-mode card. No device timing or audio review yet. Next: check play history, benchmark and get approval before promotion.
 
 
 

@@ -1,5 +1,7 @@
 # Project State
 
+Preview only: Learn > Word Pilot, Grown-Up progress link, ?quality=soft or ?quality=fast. No automatic replacement of existing races. Device validation and parent review pending.
+
 - **Baseline snapshot:** Cloned from `5frctqwvmn-ship-it/planes-hangar@c1e5dfb` on 2026-11-27.
 - **GitHub Pages:** Live at `https://5frctqwvmn-ship-it.github.io/planes-hangar-v2/`.
 - **Completed in v2 pass 1:**

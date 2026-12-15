@@ -977,7 +977,14 @@
 
   <div class="hsheet lsheet" id="learnSheet" role="dialog" aria-labelledby="lsTitle" hidden>
     <div class="hs-head"><b id="lsTitle"></b><button class="iconbtn" id="lsClose"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="practiceLinks"><button class="btn main" id="practiceStart">Word Pilot</button> <a href="progress.html" id="familyLink">Learning Progress</a></div>
     <div class="ls-grid" id="lsGrid"></div>
+    <dialog id="pilot" style="border:none;border-radius:22px;color:#173544;text-align:center;width:min(82vw,390px)">
+      <button id="pilotClose" class="btn ghost">Back</button><p id="pilotTask"></p>
+      <strong id="pilotWord" style="font: bold 46px monospace;letter-spacing:.14em"></strong>
+      <div id="pilotOptions" style="display:flex;gap:8px;justify-content:center;margin:20px 0"></div>
+      <button class="btn main" id="pilotHear">Hear word</button><p aria-live="polite" id="pilotHint"></p>
+    </dialog>
   </div>
 
   <div class="scrim" id="scrim" hidden></div>
@@ -1779,10 +1786,11 @@ const ICON = (type,c)=>{
 const canvas = document.getElementById('gl');
 const stage = document.getElementById('stage');
 const renderer = new T.WebGLRenderer({canvas, antialias:true});
-const HANGAR_PR = Math.min(window.devicePixelRatio||1, 2);
+const graphicsMode=new URLSearchParams(location.search).get('quality');
+const HANGAR_PR = Math.min(window.devicePixelRatio||1, graphicsMode==='fast'?1:2);
 renderer.setPixelRatio(HANGAR_PR);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = T.PCFShadowMap;
+renderer.shadowMap.type = graphicsMode==='soft'?T.PCFSoftShadowMap:T.PCFShadowMap;
 renderer.outputEncoding = T.sRGBEncoding;
 renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
@@ -8388,6 +8396,7 @@ function ensureRaceScene(){
   rScene = new T.Scene(); rScene.background = null;
   rHemi = new T.HemisphereLight('#ffffff', '#6d6a5a', .18); rScene.add(rHemi);
   rSun = new T.DirectionalLight('#fff6e8', 2.2); rSun.castShadow = true; rSun.shadow.mapSize.set(2048,2048);
+  if(graphicsMode==='fast') rSun.shadow.mapSize.set(1024,1024);
   Object.assign(rSun.shadow.camera, {left:-260,right:260,top:260,bottom:-260,near:10,far:1800}); rSun.shadow.bias = -.0006; rSun.shadow.normalBias = .6; rScene.add(rSun); rScene.add(rSun.target);
   rCam = new T.PerspectiveCamera(52, 1, 1, 15000); rScene.add(smokeInit()); rScene.add(flInit()); rScene.add(ddInit()); rScene.add(csInit());   // (flInit: Echo & Bravo's flares, ddInit: Lil' Dipper's water, section "win moves")
 }
@@ -18156,12 +18165,53 @@ Object.assign(UI.en, {lrnTitle:'Learn', lrnBtn:'Learn', lsClose:'Close', lsStory
 Object.assign(UI.es, {lrnTitle:'Aprende', lrnBtn:'Aprende', lsClose:'Cerrar', lsStoryH:'Cuentos con dibujos para escuchar y contar.', lsHideH:'Encuentra los aviones y luego esconde uno y di dónde.'});
 const LS_CARDS = [['story', u=>u.stTitle, u=>u.lsStoryH, '📖'], ['hide', u=>u.hdTitle, u=>u.lsHideH, '🔎'], ['numbers', u=>u.numberRace, u=>u.numHint, '🔢'], ['words', u=>u.wordRace, u=>u.wordHint, '🗣️'], ['letters', u=>u.ltName, u=>u.ltHint, '🔤'], ['beats', u=>u.beatRace, u=>u.beatHint, '<svg viewBox="0 0 60 40" width="48" height="32" aria-hidden="true"><path d="M2 15h8M0 21h9M2 27h7" stroke="#b9a3dd" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="16" cy="21" rx="8" ry="16" fill="none" stroke="#f77f00" stroke-width="4.5"/><g transform="translate(13 4)"><path d="M3 18 L38 13 Q46 14.5 46 17 Q46 19.5 38 21 L3 19.5 Z" fill="#e63946" stroke="#2d3436"/><path d="M17 17.5 L26 6 L30 6 L27 17.5 Z" fill="#e63946" stroke="#2d3436"/><path d="M4 18 L2 8 L7 8 L10 17.5 Z" fill="#e63946" stroke="#2d3436"/></g><path d="M16 5a8 16 0 0 1 0 32" fill="none" stroke="#f77f00" stroke-width="4.5"/></svg>'], ['tower', u=>u.towerRace, u=>u.towerHint, '🗼'], ['radio', u=>UI.en.roName, u=>UI.en.roHint, '<svg viewBox="0 0 60 40" width="48" height="32" aria-hidden="true"><rect x="4" y="14" width="22" height="22" rx="4" fill="#f77f00" stroke="#2d3436" stroke-width="2"/><circle cx="12" cy="25" r="4.5" fill="#fff3c4" stroke="#2d3436" stroke-width="1.6"/><path d="M19 20h4M19 25h4M19 30h4" stroke="#2d3436" stroke-width="1.8" stroke-linecap="round"/><path d="M21 14 L24 4 L19 8 L25 1" fill="none" stroke="#2d3436" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25.5" cy="1.8" r="1.8" fill="#e63946"/><g transform="translate(31 9) rotate(-12)"><path d="M2 12 L24 9 Q28 10 28 12 Q28 14 24 15 L2 13.5 Z" fill="#9aa3aa" stroke="#2d3436"/><path d="M11 11.5 L17 3 L20 3 L18 11.5 Z" fill="#4ea8de" stroke="#2d3436"/><path d="M3 12 L1 6 L5 6 L7 11.5 Z" fill="#9aa3aa" stroke="#2d3436"/></g><g transform="translate(33 22) rotate(-12)"><path d="M2 12 L24 9 Q28 10 28 12 Q28 14 24 15 L2 13.5 Z" fill="#9aa3aa" stroke="#2d3436"/><path d="M11 11.5 L17 3 L20 3 L18 11.5 Z" fill="#ff9f1c" stroke="#2d3436"/><path d="M3 12 L1 6 L5 6 L7 11.5 Z" fill="#9aa3aa" stroke="#2d3436"/></g></svg>'], ['city', u=>u.cityBtn, u=>u.cityHint, '<svg viewBox="0 0 48 32" width="48" height="32" aria-hidden="true"><rect x="0" y="0" width="48" height="32" rx="6" fill="#141a33"/><path d="M4 32V16h7v16M13 32V7h9v25M24 32V12h7v20M33 32V18h6v14M41 32V10h5v22" fill="#2a3358"/><path d="M15 10h2M19 10h1M15 14h1M18 14h2M15 18h2M19 22h1M26 15h2M26 19h1M29 23h1M43 13h1M43 17h1M6 20h2M35 22h2" stroke="#ffd27a" stroke-width="1.6"/><path d="M27 6l9-2.5 5 .5-3 1.5-6 1.4 1.5 2-1.6.4-2.3-1.8-2.6.6z" fill="#fff"/><circle cx="41.5" cy="4.5" r="1" fill="#ff5050"/></svg>']];
 function lsRender(){
+  $('familyLink').hidden=!grownUpOn();
+  $('practiceStart').hidden=lang!=='en';
   syncGrownUpUI();
   const u = UI[lang], gu = grownUpOn(); $('lsTitle').textContent = u.lrnTitle; $('lsClose').setAttribute('aria-label', u.lsClose);
   const grownOnly = new Set(['tower', 'radio', 'city', 'flags']);
   const cards = LS_CARDS.filter(c=>((c[0] !== 'beats' && c[0] !== 'radio' && c[0] !== 'letters') || lang === 'en') && (gu || !grownOnly.has(c[0])));
   $('lsGrid').innerHTML = cards.map(c=>`<button class="ls-card c-${c[0]}" data-id="${c[0]}"><span class="ls-ic" aria-hidden="true">${c[3]}</span><b>${escHTML(c[1](u))}</b><small>${escHTML(c[2](u))}</small></button>`).join('') +
     `<button class="ls-card" data-id="grownup" style="grid-column:1/-1;background:#eef1f6;opacity:.85"><b>${gu ? 'Grown-Up Options: ON' : 'Grown-Up Options'}</b><small>${gu ? 'Showing Control Tower, Radio Out, Sky City, Spanish & advanced levels' : 'Unlock Control Tower, Radio Out, Sky City, Spanish & Levels 9-12'}</small></button>`;
+}
+// Short independent practice; no timers, microphone or speech scoring.
+const pilotDeck=['cat','hat','bat','cap','map','cup','pin','pig','pen','pan','pot','hot','top'];
+let pilotRound=0, pilotLast='', pilotToken=0;
+$('pilotClose').onclick=()=>$('pilot').close();
+$('pilot').onclose=()=>{pilotToken++;voStop()};
+$('practiceStart').onclick=()=>{audio();voStop();pilotRound=0;$('pilot').showModal();pilotCard()};
+function pilotCard(){
+  const token=++pilotToken, box=$('pilotOptions');
+  box.replaceChildren();$('pilotHint').textContent='';$('pilotHear').hidden=false;
+  if(pilotRound===5){
+    $('pilotTask').textContent='Five words flown';$('pilotWord').textContent='Great job';
+    $('pilotHear').hidden=true;return;
+  }
+  const level=Math.max(0,Math.min(3,Number(saveGet('hangar-pilot-level'))||0));
+  const word=lnShuffle(pilotDeck.filter(w=>w!==pilotLast))[0];pilotLast=word;
+  const build=level===3, slot=[2,1,0,0][level];
+  let pos=0,tries=0,help=false;
+  const hear=()=>say([word],{force:true,L:'en',plain:[word]});
+  $('pilotHear').onclick=()=>{help=true;hear()};
+  $('pilotTask').textContent=(pilotRound+1)+' / 5 · '+(build?'Build the word':'Find the missing letter');
+  const show=()=>{$('pilotWord').textContent=[...word].map((c,i)=>(build?i>=pos:i===slot)?'_':c.toUpperCase()).join('')};
+  show();hear();
+  const correct=word[slot], options=build?[...word]:[correct,...lnShuffle([...(slot===1?'aeiou':'ptgnmsbc')].filter(c=>c!==correct)).slice(0,2)];
+  for(const c of lnShuffle(options)){
+    const b=document.createElement('button');b.className='btn main';b.style.cssText='font-size:28px;min-width:64px;min-height:64px';b.textContent=c.toUpperCase();box.append(b);
+    b.onclick=()=>{
+      const ok=c===word[build?pos:slot];
+      if(!ok){tries++;$('pilotHint').textContent='Listen once more';hear();return}
+      if(build){pos++;b.disabled=true;show();if(pos<3)return}
+      for(const choice of box.children)choice.disabled=true;
+      $('pilotWord').textContent=word.toUpperCase();$('pilotHint').textContent='Ready for takeoff';sfx.chime();hear();
+      pgLog('reading',{kind:['Last letter','Middle vowel','First letter','Build a word'][level],word,try:1,ok:tries===0,errors:tries,replay:help});
+      const streak=tries||help?0:(+saveGet('hangar-pilot-run')||0)+1;
+      saveSet('hangar-pilot-run',String(streak%3));
+      if(streak>=3)saveSet('hangar-pilot-level',String(Math.min(3,level+1)));
+      pilotRound++;setTimeout(()=>{if(token===pilotToken&&$('pilot').open)pilotCard()},1800);
+    };
+  }
 }
 function lsShow(){ closeHangar(); $('scrim').hidden = false; $('learnSheet').hidden = false; lsRender(); }
 function lsOpen(){ audio(); sfx.pop(); lsShow(); syncUI(); say([UI[lang].lrnTitle]); }
