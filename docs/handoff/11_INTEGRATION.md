@@ -2,6 +2,16 @@
 
 Start with [image quality and cockpit QA](../qa/DETAIL.md). It supersedes the touch quality tradeoffs in [the previous startup experiment](../qa/SKY_START.md). Keep the two-frame startup and sound sequencing. The owner rejected the reduced detail.
 
+## Preview 8, December 15, 2026 (Chicago)
+
+Read [the parked, race and expression tests](../qa/EXPRESSIONS_AND_WORK.md). This pass continues 9e4def3 on the integration branch. The owner-only preview uses the same inline game with local script dependencies. V1 and V2 main are unchanged. Owner and physical iPhone review remain open.
+
+- Keep the original aircraft definitions, decals, opaque glazing, saved scale and manual anchors. EYE_FIT defines each windshield's proportions and eyelid controls. CHAR_EYES owns colors, lash eligibility and the existing bandana. buildFace0 adjusts only the automatic anchor shapes. Custom positions keep their geometry. drawEyesJoined paints the lids above the iris inside a fixed outline. The six existing female profiles use tapered lash fans. The second cap10 texture has its own gaze and blink. Distant traffic and saved split-eye choices still have separate paths.
+- The completed hangar step parks seven propeller models with a gap across the eyes. The spin rates and relative phase of the Mustang's two rows are unchanged. On biplanes, an upper wing can still cover a sight line as the camera moves.
+- reuseParked skips submission on an unchanged completed parked model. Simulation, input and blinks still run. When adding time-driven shader effects, exclude them or invalidate the cache. Do not reuse the fixed shadow mask if the outer silhouette starts changing. A resting label in the optional frame meter means cached display.
+- clipCourse keeps the shared terrain vertex buffers. It selects contiguous row ranges and refreshes bounds of animated batches from instance matrices. Only static, opaque, non-shadow-casting LF.mat batches use compact indices. Preserve world-space geometry for those batches. The restricted single-camera city sprint additionally filters tower instances and box directions in crTowers. Keep the free city and reflection passes independent.
+- This is a reduction in submitted work. Neither a 10x active performance improvement nor battery savings have been verified. Test extended play, thermal behavior and scrolling on the owner's device before release. No changes to quality tiers, pixel ratios, caps, educational logic, audio packs, history or saves.
+
 ## Venue and face review, 15 December 2026
 
 Compare the integration branch against 064593d. Preserve the routes and original aircraft. The pass is awaiting owner and device review. Image quality settings are the same as the preceding preview.

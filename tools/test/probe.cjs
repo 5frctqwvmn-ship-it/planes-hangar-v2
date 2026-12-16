@@ -12,7 +12,7 @@ async function open(width=405,height=720){
  });
  let html=fs.readFileSync(process.env.SOURCE||'index.html','utf8');
  html=html.replace('function frame(now){',`
- window.probe={restartQuality:raceQualityStart,models:MODELS.map(m=>m.id),course:()=>COURSES.map(c=>c.id),endRace,raceBegin,get cam(){return cam},frameStep,frames:[],long:[],run:false,view:()=>({buildCourse,useCourse,raceEnvFrame,rCam,SC,crRender,scStatics,rScene,rSun,sun,cur,scene,camera,rCourse,rCourses,renderer})};
+ window.probe={restartQuality:raceQualityStart,models:MODELS.map(m=>m.id),course:()=>COURSES.map(c=>c.id),endRace,raceBegin,get cam(){return cam},frameStep,frames:[],long:[],run:false,view:()=>({buildCourse,useCourse,raceEnvFrame,rCam,SC,crRender,crTowers:typeof crTowers==="function"?crTowers:null,scStatics,rScene,rSun,sun,cur,scene,camera,rCourse,rCourses,renderer})};
  if(${!!process.env.STARTUP}){
    probe.watchOpening=()=>{
      const events=probe.opening=[],start=performance.now(),record=name=>events.push({
@@ -41,6 +41,11 @@ async function open(width=405,height=720){
  let jsRender=0;const render0=renderer.render.bind(renderer);
  renderer.render=(...a)=>{const t=performance.now();render0(...a);jsRender+=performance.now()-t};
  function frame(now){`).replace('try{ frameStep(now); }',`try{if(probe.pause)return;const t=performance.now(),d=lastDraw;jsRender=0;frameStep(now);if(probe.run&&d!==lastDraw)probe.frames.push([t,performance.now()-t-jsRender,jsRender]);}`);
+ if(process.env.CHECK_RGBA){
+   if(!html.includes('  clipCourse(K);'))throw Error('Need current scene culling code');
+   html=html.replace('  clipCourse(K);','  if(!probe.deferClip)clipCourse(K);')
+     .replace('window.probe={restartQuality:', 'window.probe={clipCourse,restartQuality:');
+ }
  if(process.env.NOAA)html=html.replace(/antialias:\s*true/g,'antialias:false');
  await p.route('**/index.html?*',r=>r.fulfill({body:html,contentType:'text/html; charset=utf-8'}));
  const boot=async()=>{let t=Date.now();await p.goto('http://127.0.0.1:8811/index.html?debug&'+(process.env.QUERY||''));await p.waitForFunction(()=>window.__hangar?.state().ready);console.log('boot',Date.now()-t,await p.evaluate(()=>[__hangar.state().model,probe.models.length]));};

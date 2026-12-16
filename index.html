@@ -3366,9 +3366,9 @@ function hawkSection(x){
 function crewWindshield(id,mat,scale){
   const pod=id==='bv141', section=pod?BV.crewSection:BK_SHOW.beluga.LS;
   const g=new T.PlaneGeometry(1,1,24,12), p=g.attributes.position;
-  const k=Math.max(.5,Math.min(1.06,scale)), lift=pod?.15:.41;
+  const k=Math.max(.5,Math.min(1.06,scale)), fit=EYE_FIT[id], lift=pod?.15:.41;
   for(let i=0;i<p.count;i++){
-    const u=2*p.getX(i)*k, v=2*p.getY(i)*k;
+    const u=2*p.getX(i)*k*fit.w, v=2*p.getY(i)*k*fit.h;
     const z=-u*(pod?1.99:7.55), y=pod?7.62+.98*v-.26*u*u:20.35+3.12*v-2.1*u*u;
     let a=pod?2.2:0, b=pod?5.9:24;
     for(let j=0;j<13;j++){
@@ -3384,7 +3384,7 @@ function crewWindshield(id,mat,scale){
 }
 function hawkWindshield(mat,scale){
   const K=bkKit(T,x=>HK.C-x);
-  const size=Math.max(.5,Math.min(1.22,scale));
+  const size=Math.max(.5,Math.min(1.22,scale))*EYE_FIT.hawk.w;
   const g=K.surf((u,v)=>{
     const a=(u*2-1)*size, t=.5+(v-.5)*size;
     const x=5.37+1.20*t+(.84+.23*t)*a*a/(1+a*a);
@@ -4009,6 +4009,11 @@ function goTo(n, instant){
   camGoal.pref = cv[0]; camGoal.el = homeEl; camGoal.k = Math.max(.9, Math.min(1.1, cv[2])); camGoal.az = bestView(cv[0], homeEl, camGoal.k);
   if(instant){ cam.az = camGoal.az; cam.el = camGoal.el; cam.dist = fitDist(cam.az, cam.el)*camGoal.k; }
   userDriven = false; propSpeed = 0;
+  // Park a gap between the blades on the windshield centreline. Preserve
+  // both rows on the Mustang and their original relative phase.
+  const rest=({p51d:Math.PI/8,dromader:Math.PI/4,dromaderf:Math.PI/4,
+    geebee:Math.PI/2,stearman:Math.PI/2,extra:Math.PI/3,jung:Math.PI/2})[cur.def.id];
+  if(s.flight&&rest)cur.B.spin.forEach(({hub},i)=>{hub.rotation.x=rest+i*Math.PI/4});
   render();
   readStep();
 }
@@ -4074,7 +4079,7 @@ function twinMat(c, m){
   if(m.userData && m.userData.paintUni) m2 = twinPaintMat(m);
   else if(m.userData && m.userData.cape && c.cape) m2 = capeTwin(c);   // Zed's cape: his own colours and sway (section "cape")
   else if(c.face && c.face.eyeT2 && m.map){ const i = c.face.eyeT.indexOf(m.map), t = i >= 0 ? c.face.eyeT2[i] : m.map === c.face.jT ? c.face.jT2 : null;
-    if(t){ m2 = eyeMat(t); m2.userData.twinEye = true; } }
+    if(t){ m2 = eyeMat(t); m2.roughness=m.roughness; m2.envMapIntensity=m.envMapIntensity; m2.userData.twinEye = true; } }
   P.mats.set(m, m2); return m2;
 }
 function twinPaintMat(m){
@@ -4206,21 +4211,23 @@ function primary(){
 const SPRAY_N = 600, sprayGeo = new T.BufferGeometry(), sprayPos = new Float32Array(SPRAY_N*3).fill(-999), sprayVel = new Float32Array(SPRAY_N*3), sprayLife = new Float32Array(SPRAY_N);
 sprayGeo.setAttribute('position', new T.BufferAttribute(sprayPos,3));
 const spray = new T.Points(sprayGeo, new T.PointsMaterial({color:'#9fd0d6', size:1.0, transparent:true, opacity:.8, depthWrite:false}));
-spray.frustumCulled = false; scene.add(spray);
+spray.visible=false;spray.frustumCulled = false; scene.add(spray);
 let sprayIdx = 0; const tmp = V(0,0,0);
-function clearSpray(){ sprayPos.fill(-999); sprayLife.fill(0); sprayGeo.attributes.position.needsUpdate = true; }
+function clearSpray(){ spray.visible=false;sprayPos.fill(-999); sprayLife.fill(0); sprayGeo.attributes.position.needsUpdate = true; }
 function emitSpray(n){
-  const pts = cur.B.spray; if(!pts) return;
+  const pts = cur.B.spray; if(!pts) return; spray.visible=true;
   for(let i=0;i<n;i++){ const p = pts[Math.floor(Math.random()*pts.length)]; tmp.set(...p); model.localToWorld(tmp);
     const j = sprayIdx; sprayIdx = (sprayIdx+1)%SPRAY_N;
     sprayPos.set([tmp.x,tmp.y,tmp.z], j*3); sprayVel.set([(Math.random()-.5)*1.5, -4-Math.random()*2, (Math.random()-.5)*1.5], j*3); sprayLife[j] = 3; }
 }
 function updateSpray(dt){
+  if(!spray.visible)return;
   const gy = ground.position.y;
+  let alive=false;
   for(let j=0;j<SPRAY_N;j++){ if(sprayLife[j]<=0) continue; sprayLife[j]-=dt;
     if(sprayLife[j]<=0 || sprayPos[j*3+1]<gy){ sprayPos[j*3+1]=-999; sprayLife[j]=0; continue; }
-    for(let k=0;k<3;k++) sprayPos[j*3+k]+=sprayVel[j*3+k]*dt; sprayVel[j*3]*=.98; sprayVel[j*3+2]*=.98; }
-  sprayGeo.attributes.position.needsUpdate = true;
+    alive=true;for(let k=0;k<3;k++) sprayPos[j*3+k]+=sprayVel[j*3+k]*dt; sprayVel[j*3]*=.98; sprayVel[j*3+2]*=.98; }
+  spray.visible=alive;if(alive)sprayGeo.attributes.position.needsUpdate=true;
 }
 
 /* ================= paint shop ================= */
@@ -5007,7 +5014,12 @@ function applyView(dt){
   if(Math.abs(VOF.x) < .3 && Math.abs(VOF.y) < .3){ if(camera.view && camera.view.enabled) camera.clearViewOffset(); return; }
   camera.setViewOffset(F.W, F.H, VOF.x, VOF.y, F.W, F.H);
 }
-function resize(){ const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w,h,false); camera.aspect = w/h; camera.updateProjectionMatrix(); FR = null; }
+const still={camera:new T.Matrix4(),projection:new T.Matrix4(),objects:new WeakMap(),pass:0,valid:false};
+function invalidateStill(){still.valid=false;still.reusedAt=-Infinity}
+for(const ev of ['pageshow','resize','visibilitychange','focus','pointerdown','keydown','wheel','pointermove'])
+  window.addEventListener(ev,invalidateStill,true);
+canvas.addEventListener('webglcontextrestored',invalidateStill);
+function resize(){ invalidateStill();const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w,h,false); camera.aspect = w/h; camera.updateProjectionMatrix(); FR = null; }
 new ResizeObserver(resize).observe(stage); resize();
 
 /* ================= frame loop ================= */
@@ -5145,7 +5157,8 @@ function checkCaster(o){
   let prev=casterState.get(o);
   if(!prev){prev={world:new T.Matrix4()};casterState.set(o,prev)}
   const m=o.material, pos=o.geometry.attributes.position;
-  const mask=m.alphaTest && m.map ? m.map.version : 0;
+  // Joined lids and pupils animate inside a constant opaque outline.
+  const mask=m.alphaTest && m.map && !m.userData.fixedOutline ? m.map.version : 0;
   if(prev.pass!==casterPass-1||!prev.world.equals(o.matrixWorld)||
     prev.geo!==o.geometry.id||prev.pos!==pos?.version||prev.mask!==mask||
     prev.mat!==m.id||prev.visible!==m.visible||o.isSkinnedMesh||o.isInstancedMesh||o.morphTargetInfluences){
@@ -5162,6 +5175,51 @@ function parkedShadows(){
      sun.shadow.map && b.map===sun.shadow.map && b.x===plane.position.x &&
      b.y===plane.position.y && b.z===plane.position.z)renderer.shadowMap.autoUpdate=false;
   casterCount=casterSeen;
+}
+// A composited canvas keeps its last image if no GL work is submitted.
+// Keep the game clock, gaze, blink, audio and interactions live. Only reuse a
+// settled view when the camera, objects, textures and display are unchanged.
+function nearMatrix(a,b){
+  for(let i=0;i<16;i++)if(Math.abs(a.elements[i]-b.elements[i])>1e-7)return false;
+  return true;
+}
+function stillObject(o){
+  if(!(o.geometry||o.isLight))return;
+  const t=still,g=o.geometry,m=o.material,map=m?.map;
+  t.count++;
+  let a=t.objects.get(o);
+  if(!a){a={matrix:new T.Matrix4()};t.objects.set(o,a)}
+  if(a.pass!==t.pass-1||!nearMatrix(a.matrix,o.matrixWorld)||a.geo!==g?.id||
+    a.pos!==g?.attributes.position?.version||a.mat!==m?.id||a.ver!==m?.version||
+    a.tex!==map?.id||a.revision!==map?.version||a.opacity!==m?.opacity||
+    a.glow!==m?.emissiveIntensity||a.intensity!==o.intensity||a.visible!==m?.visible||
+    o.isSkinnedMesh||o.morphTargetInfluences||Array.isArray(m)){
+    t.changed=true;
+    a.matrix.copy(o.matrixWorld);a.geo=g?.id;a.pos=g?.attributes.position?.version;
+    a.mat=m?.id;a.ver=m?.version;a.tex=map?.id;a.revision=map?.version;
+    a.opacity=m?.opacity;a.glow=m?.emissiveIntensity;a.intensity=o.intensity;a.visible=m?.visible;
+  }
+  a.pass=t.pass;
+}
+function reuseParked(now,stable){
+  const t=still;
+  if(!stable||window.__nopace||now-lastTouch<450||cur.cape?.on||spray.visible||modelSpeech||
+     !$('loading').hidden||Object.keys(pulses).length||renderer.shadowMap.needsUpdate||
+     !cur.steps[step].flight||faceMode||renderer.getRenderTarget()){
+    t.valid=false;return false;
+  }
+  camera.updateMatrixWorld();scene.updateMatrixWorld();
+  t.changed=false;t.count=0;t.pass++;
+  scene.traverseVisible(stillObject);
+  if(t.valid&&!t.changed&&t.previous===t.count&&t.frame===renderer.info.render.frame&&
+     t.width===canvas.width&&t.height===canvas.height&&t.face===cur.face?.key&&
+     t.environment===scene.environment&&t.background===scene.background&&
+     handBudget.model===cur&&handBudget.step===step&&
+     nearMatrix(t.camera,camera.matrixWorld)&&nearMatrix(t.projection,camera.projectionMatrix))return true;
+  t.previous=t.count;t.camera.copy(camera.matrixWorld);t.projection.copy(camera.projectionMatrix);
+  t.width=canvas.width;t.height=canvas.height;t.face=cur.face?.key;
+  t.environment=scene.environment;t.background=scene.background;t.valid=true;
+  return false;
 }
 function hangarQuality(ms,gap){
   if(!economical())return;
@@ -5261,9 +5319,11 @@ function frameStep(now){
   const stable=auto && sm.enabled && !assembling && flight.mode==='parked' && !cur.pair &&
     !CE.on && !SHOW.c && !BBH.c && !studioTab && !cur.B.nac && !DR.stroke &&
     !(cur.B.spin.length && propSpeed>.01);
+  if(reuseParked(now,stable)){still.reusedAt=now;return}
   if(stable)scene.onBeforeRender=parkedShadows;
   try{ renderer.render(scene,camera); }
   finally{sm.autoUpdate=auto;scene.onBeforeRender=before}
+  still.frame=renderer.info.render.frame;
   b.model=stable?cur:null; b.step=step; b.map=sun.shadow.map;
   b.x=plane.position.x; b.y=plane.position.y; b.z=plane.position.z;
   markDraw(now);speakAfterPaint();
@@ -6209,32 +6269,67 @@ function drawEye(ctx, style, side, lx, ly, blink, fem){
 }
 /* Pixar/Disney Planes-style windshield eyes: seamless off-white sclera blended into the opaque windshield (NO thick black goggle-pill border),
    character-colored sculpted upper eyelids, rich glossy radial-shaded irises in each character's movie eye color, and expressive brows/lashes. */
+// Width and height relative to this aircraft’s original windshield anchors,
+// iris radius, half-spacing, outer and inner lid height, arch and brow offset.
+// Model space and canvas space stay separate, so moving a face is still possible.
+function portrait(w,h,r,gap,outer,inner,bow,raise=0){
+  return {w,h,r,gap,outer,inner,bow,raise};
+}
+const EYE_FIT={
+  dromader:   portrait(.97,.95,49,91,104, 87,46,  6),
+  dromaderf:  portrait(.97,.94,49,91, 87,103,34,  5),
+  f4u:        portrait(.96,.93,46,94,100,139,19, -8),
+  p51d:       portrait(.96,.96,46,87, 58,174, 3,-12),
+  dh88:       portrait(.99,.97,44,96,109,133,16, 10),
+  geebee:     portrait(.99,.98,51,92, 69,137,24,  7),
+  longez:     portrait(.90,.90,51,89,103,111,41,-10),
+  bonanza:    portrait(.86,.95,51,94,112,104,47,  6),
+  stearman:   portrait(.97,.93,45,93,137,123,28,-12),
+  cap10:      portrait(.91,.96,46,88, 72,150,15, 15),
+  f18:        portrait(.94,.98,49,90, 79,138,21, -4),
+  aerocar:    portrait(.84,1.04,50,96,116,89,43, 12),
+  aw139:      portrait(.84,.86,47,97, 82,116,27, -3),
+  albatross:  portrait(.91,.92,49,92,109,106,40, -7),
+  shuttle:    portrait(.86,.87,46,94, 94,107,30,  2),
+  skycrane:   portrait(.89,.96,43,98,118,126,20, -6),
+  c119:       portrait(.88,.89,46,94,115,102,22, 10),
+  osprey:     portrait(.89,1.04,49,91, 92,101,32,  8),
+  concorde:   portrait(.98,1.06,50,91, 89,119,33, -8),
+  superhornet:portrait(.92,1.1,46,94, 75,130,17,  5),
+  beluga:     portrait(.93,.94,49,91,112,105,47,  4),
+  bv141:      portrait(.94,.90,46,90,114, 94,35, -9),
+  hawk:       portrait(.97,.97,50,93, 87,115,30,  7),
+  extra:      portrait(.91,.93,47,90, 78,119,24,-11),
+  jung:       portrait(.93,.89,50,91,110,112,46,  9),
+  bristles:   portrait(.85,.92,47,98,117, 89,41, 12)
+};
 const CHAR_EYES = {
-  dromader:  {lid:'#f25c19', iris:'#2585e8', iris2:'#68beff', droop:.25, slant:-.04},
-  dromaderf: {lid:'#df3216', iris:'#2585e8', iris2:'#68beff', droop:.27, slant:.04},
-  f4u:       {lid:'#1b3e7c', iris:'#46769c', iris2:'#7fb0d4', droop:.40, slant:.08},
-  p51d:      {lid:'#166c24', iris:'#2ab838', iris2:'#84f55b', droop:.44, slant:.26},
-  dh88:      {lid:'#153278', iris:'#3c688a', iris2:'#76a8cc', droop:.38, slant:.06},
-  geebee:    {lid:'#168b3b', iris:'#6e3a18', iris2:'#a86432', droop:.30, slant:.10},
-  longez:    {lid:'#f77814', iris:'#7a4b22', iris2:'#c48a47', droop:.26, slant:-.05, fem:1},
-  bonanza:   {lid:'#e63882', iris:'#4f63c7', iris2:'#8fa2ff', droop:.25, slant:-.05, fem:1},
-  stearman:  {lid:'#5e5445', iris:'#647a38', iris2:'#9db562', droop:.44, slant:.03},
-  cap10:     {lid:'#1ea83a', iris:'#28944a', iris2:'#62db86', droop:.36, slant:.18},
-  f18:       {lid:'#d41c24', iris:'#3278bc', iris2:'#75b8f4', droop:.42, slant:.16, bandana:1},
-  aerocar:   {lid:'#48cfa2', iris:'#3378ba', iris2:'#73b3ed', droop:.22, slant:-.04},
-  aw139: {lid:'#d83832', iris:'#244762', iris2:'#64b7d2', droop:.23, slant:.02},
-  albatross: {lid:'#7490b2', iris:'#244762', iris2:'#64b7d2', droop:.23, slant:.02, fem:1},
-  shuttle: {lid:'#354a63', iris:'#244762', iris2:'#64b7d2', droop:.23, slant:.02},
-  skycrane: {lid:'#699638', iris:'#244762', iris2:'#64b7d2', droop:.23, slant:.02},
-  c119: {lid:'#4d687d', iris:'#244762', iris2:'#64b7d2', droop:.23, slant:.02},
-  osprey: {lid:'#465d6f', iris:'#244762', iris2:'#64b7d2', droop:.23, slant:.02},
-  concorde: {lid:'#5984a9', iris:'#244762', iris2:'#64b7d2', droop:.23, slant:.02, fem:1},
-  superhornet: {lid:'#203476', iris:'#244762', iris2:'#64b7d2', droop:.23, slant:.02},
-  beluga:    {lid:'#4168aa', iris:'#204579', iris2:'#53bcf0', droop:.20, slant:-.06, fem:1},
-  bv141:     {lid:'#5c7a52', iris:'#2e8b57', iris2:'#7cd9a2', droop:.24, slant:-.04},
-  hawk:      {lid:'#c8102e', iris:'#2468b8', iris2:'#6cb0ff', droop:.32, slant:.08},
-  extra:     {lid:'#f2c21a', iris:'#2478d4', iris2:'#72bfff', droop:.30, slant:.06},
-  jung:      {lid:'#d61f26', iris:'#2a7de1', iris2:'#78c2ff', droop:.24, slant:-.04, fem:1}
+  bristles: {lid:'#ef8b24',iris:'#387fb4',iris2:'#9beaff'},
+  dromader:  {lid:'#f25c19', iris:'#2585e8', iris2:'#68beff'},
+  dromaderf: {lid:'#df3216', iris:'#2585e8', iris2:'#68beff'},
+  f4u:       {lid:'#1b3e7c', iris:'#46769c', iris2:'#7fb0d4'},
+  p51d:      {lid:'#166c24', iris:'#2ab838', iris2:'#84f55b'},
+  dh88:      {lid:'#153278', iris:'#3c688a', iris2:'#76a8cc'},
+  geebee:    {lid:'#168b3b', iris:'#6e3a18', iris2:'#a86432'},
+  longez:    {lid:'#f77814', iris:'#7a4b22', iris2:'#c48a47', fem:1},
+  bonanza:   {lid:'#e63882', iris:'#4f63c7', iris2:'#8fa2ff', fem:1},
+  stearman:  {lid:'#5e5445', iris:'#647a38', iris2:'#9db562'},
+  cap10:     {lid:'#1ea83a', iris:'#28944a', iris2:'#62db86'},
+  f18:       {lid:'#d41c24', iris:'#3278bc', iris2:'#75b8f4', bandana:1},
+  aerocar:   {lid:'#48cfa2', iris:'#3378ba', iris2:'#73b3ed'},
+  aw139: {lid:'#d83832', iris:'#244762', iris2:'#64b7d2'},
+  albatross: {lid:'#7490b2', iris:'#244762', iris2:'#64b7d2', fem:1},
+  shuttle: {lid:'#354a63', iris:'#244762', iris2:'#64b7d2'},
+  skycrane: {lid:'#699638', iris:'#244762', iris2:'#64b7d2'},
+  c119: {lid:'#4d687d', iris:'#244762', iris2:'#64b7d2'},
+  osprey: {lid:'#465d6f', iris:'#244762', iris2:'#64b7d2'},
+  concorde: {lid:'#5984a9', iris:'#244762', iris2:'#64b7d2', fem:1},
+  superhornet: {lid:'#203476', iris:'#244762', iris2:'#64b7d2'},
+  beluga:    {lid:'#4168aa', iris:'#204579', iris2:'#53bcf0', fem:1},
+  bv141:     {lid:'#5c7a52', iris:'#2e8b57', iris2:'#7cd9a2'},
+  hawk:      {lid:'#c8102e', iris:'#2468b8', iris2:'#6cb0ff'},
+  extra:     {lid:'#f2c21a', iris:'#2478d4', iris2:'#72bfff'},
+  jung:      {lid:'#d61f26', iris:'#2a7de1', iris2:'#78c2ff', fem:1}
 };
 function drawEyesJoined(f, blink, jC, eyeC){
   jC = jC || f.jC; eyeC = eyeC || f.eyeC;
@@ -6251,21 +6346,20 @@ function drawEyesJoined(f, blink, jC, eyeC){
     ctx.restore(); ctx.lineWidth = 12; ctx.strokeStyle = '#161819'; shape(); ctx.stroke();
     return;
   }
-  // Seamless Pixar windshield-eye rendering (soft windshield shape, NO thick black goggle outline)
-  const padX = 14, padY = 12, rx = 54;
-  const wsPath = ()=>{
+  const F=EYE_FIT[f.charId], twin=f.charId==='cap10', second=twin && jC===f.jC2;
+  const rival=f.charId==='p51d'||twin, fem=!!(P.fem||f.fem);
+  const open=1-Math.max(0,Math.min(1,blink)), sign=second?-1:1;
+  // Keep the gasket, lashes and brow inside the projected hemisphere.
+  const padY=10;
+  function wsPath(){
     ctx.beginPath();
-    ctx.moveTo(padX + rx, padY);
-    ctx.lineTo(W - padX - rx, padY);
-    ctx.quadraticCurveTo(W - padX, padY, W - padX, padY + rx);
-    ctx.lineTo(W - padX, H - padY - rx);
-    ctx.quadraticCurveTo(W - padX, H - padY, W - padX - rx, H - padY);
-    ctx.lineTo(padX + rx, H - padY);
-    ctx.quadraticCurveTo(padX, H - padY, padX, H - padY - rx);
-    ctx.lineTo(padX, padY + rx);
-    ctx.quadraticCurveTo(padX, padY, padX + rx, padY);
+    ctx.moveTo(256,13);
+    ctx.bezierCurveTo(393,13,465,52,481,128);
+    ctx.bezierCurveTo(491,204,367,234,256,227);
+    ctx.bezierCurveTo(145,234,21,204,31,128);
+    ctx.bezierCurveTo(47,52,119,13,256,13);
     ctx.closePath();
-  };
+  }
   ctx.save();
   wsPath();
   // Softly shaded creamy off-white sclera matching the opaque windshield
@@ -6283,16 +6377,17 @@ function drawEyesJoined(f, blink, jC, eyeC){
   midG.addColorStop(1, 'rgba(30,45,65,0)');
   ctx.fillStyle = midG; ctx.fillRect(W/2 - 22, 0, 44, H);
 
-  const fem = !!(P.fem || f.fem);
-  const open = Math.max(0, 1 - blink);
+
   // Draw both glossy Pixar irises
   if(open > .14){
-    const centers = [W * .305, W * .695];
-    const baseCy = H * .56;
-    const irisR = fem ? 58 : 54;
+    const glance=(twin?sign*13:rival?-9:0)+(f.style==='silly'?14*Math.sin(performance.now()*.006):0);
+    const centers = [256-F.gap+glance,256+F.gap+glance];
+    const baseCy = rival?148:143;
+    const irisR = F.r;
     centers.forEach(cx=>{
-      const px = cx + (f.lx || 0) * 34;
-      const py = baseCy - (f.ly || 0) * 24;
+      ctx.save();ctx.translate(cx,baseCy);ctx.scale(f.aspectX||1,1);ctx.translate(-cx,-baseCy);
+      const px = cx + (f.lx || 0) * (rival?23:31);
+      const py = baseCy - (f.ly || 0) * (rival?12:18);
       // Soft ambient shadow around iris
       ctx.beginPath(); ctx.arc(px, py, irisR + 5, 0, Math.PI*2);
       ctx.fillStyle = 'rgba(20,30,45,0.16)'; ctx.fill();
@@ -6316,28 +6411,34 @@ function drawEyesJoined(f, blink, jC, eyeC){
       ctx.beginPath(); ctx.arc(px - irisR*.32, py - irisR*.32, irisR*.21, 0, Math.PI*2);
       ctx.fillStyle = 'rgba(255,255,255,0.94)'; ctx.fill();
       ctx.beginPath(); ctx.arc(px + irisR*.26, py + irisR*.24, irisR*.09, 0, Math.PI*2);
-      ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fill();ctx.restore();
     });
   }
-  // Character-colored sculpted upper eyelids (sweeping across top of windshield)
-  const lidBase = H * (P.droop + (1 - open) * (0.64 - P.droop));
-  const slantPx = H * (P.slant || 0) * (f.style === 'racer' ? 1.15 : 0.85);
-  // Subtle cast shadow on the white sclera directly under the upper lid
-  ctx.beginPath();
-  ctx.moveTo(0, 0); ctx.lineTo(W, 0);
-  ctx.lineTo(W, lidBase - slantPx + 14);
-  ctx.quadraticCurveTo(W * .75, lidBase + 4 + 14, W * .5, lidBase + slantPx + 18);
-  ctx.quadraticCurveTo(W * .25, lidBase + 4 + 14, 0, lidBase - slantPx + 14);
-  ctx.closePath();
-  ctx.fillStyle = 'rgba(20,30,45,0.20)'; ctx.fill();
-  // Painted eyelid body in the character's livery color
-  ctx.beginPath();
-  ctx.moveTo(0, 0); ctx.lineTo(W, 0);
-  ctx.lineTo(W, lidBase - slantPx);
-  ctx.quadraticCurveTo(W * .75, lidBase - 6, W * .5, lidBase + slantPx);
-  ctx.quadraticCurveTo(W * .25, lidBase - 6, 0, lidBase - slantPx);
-  ctx.closePath();
-  const lidCol = (f.charId === 'cap10' && jC === f.jC2) ? '#eef2f6' : P.lid;
+  const lidCol=second?'#e0ebf4':P.lid;
+  const edge=f.style==='racer'?9:0, lift=F.raise*sign;
+  const inner=F.inner+edge, outer=F.outer-edge;
+  const lidBase=inner*open+172*(1-open);
+  // Two independently arched lids meeting at one bridge. Both ends of the
+  // aperture converge onto the very same curve at full blink.
+  function arc(side,lower=false){
+    const mix=(a,b)=>b+(a-b)*open;
+    const rim=lower?173:outer+lift*side, end=lower?(rival?203:239):inner;
+    const mid=lower?(rival?214:255):(outer+inner)*.5-F.bow+lift*side;
+    return [mix(rim,143),mix(mid,205),mix(end,163)];
+  }
+  function contour(lower=false,dy=0){
+    const a=arc(-1,lower),b=arc(1,lower);
+    ctx.beginPath();ctx.moveTo(26,a[0]+dy);
+    ctx.quadraticCurveTo(141,a[1]+dy,256,a[2]+dy);
+    ctx.quadraticCurveTo(371,b[1]+dy,486,b[0]+dy);
+  }
+  function fillLid(lower,color,dy=0){
+    contour(lower,dy);const v=lower?H:0;
+    ctx.lineTo(512,v);ctx.lineTo(0,v);ctx.closePath();ctx.fillStyle=color;ctx.fill();
+  }
+  fillLid(true,lidCol);
+  contour(true);ctx.lineWidth=rival?8:4;ctx.strokeStyle='rgba(18,28,40,.66)';ctx.stroke();
+  fillLid(false,'rgba(15,26,47,.18)',12);
   const lg = ctx.createLinearGradient(0, 0, 0, lidBase + 20);
   if(P.bandana){
     // Echo's signature red Jolly Wrenches cloth bandana across his forehead brow
@@ -6348,7 +6449,7 @@ function drawEyesJoined(f, blink, jC, eyeC){
     lg.addColorStop(0, lidCol);
     lg.addColorStop(1, lidCol);
   }
-  ctx.fillStyle = lg; ctx.fill();
+  fillLid(false,lg);
   if(P.bandana){
     // Bandana cloth creases & centered white Jolly Wrenches skull-and-wrenches mark
     ctx.strokeStyle = 'rgba(70,6,10,0.45)'; ctx.lineWidth = 4;
@@ -6364,23 +6465,21 @@ function drawEyesJoined(f, blink, jC, eyeC){
     ctx.fillStyle = '#181c20'; ctx.beginPath(); ctx.arc(-6, -3, 4.2, 0, Math.PI*2); ctx.arc(6, -3, 4.2, 0, Math.PI*2); ctx.fill();
     ctx.restore();
   }
-  // Crisp dark lashline along the lower edge of the sculpted eyelid
-  ctx.beginPath();
-  ctx.moveTo(0, lidBase - slantPx);
-  ctx.quadraticCurveTo(W * .25, lidBase - 6, W * .5, lidBase + slantPx);
-  ctx.quadraticCurveTo(W * .75, lidBase - 6, W, lidBase - slantPx);
-  ctx.lineWidth = fem ? 9 : 6; ctx.strokeStyle = '#181c20'; ctx.lineCap = 'round'; ctx.stroke();
-  // Feminine curved eyelashes on outer corners for Rochelle & Ishani
-  if(fem && open > .25){
-    ctx.strokeStyle = '#14181c'; ctx.lineWidth = 7; ctx.lineCap = 'round';
-    for(const sg of [-1, 1]){
-      const ex = sg < 0 ? 52 : W - 52, ey = lidBase - slantPx + 2;
-      for(let k=0;k<3;k++){
-        ctx.beginPath();
-        ctx.moveTo(ex + sg*k*11, ey - k*2);
-        ctx.quadraticCurveTo(ex + sg*(k*11 + 14), ey - 18 - k*5, ex + sg*(k*11 + 26), ey - 24 - k*6);
-        ctx.stroke();
+  contour();ctx.lineWidth=fem?14:rival?12:7;ctx.strokeStyle='#141c29';ctx.lineJoin='round';ctx.stroke();
+  if(fem){
+    // Tapered fans rooted on the actual animated quadratic, mirrored at the bridge.
+    for(const side of [-1,1]){
+      const a=arc(side);
+      ctx.save();if(side===1){ctx.translate(W,0);ctx.scale(-1,1)}
+      ctx.fillStyle='#111321';
+      for(let i=0;i<3;i++){
+        const u=.316+.103*i,x=26+230*u,v=1-u,y=v*v*a[0]+2*u*v*a[1]+u*u*a[2]+2;
+        const dx=44-11*i,dy=(34+6*i)*(f.charId==='longez'?1.15:1);
+        ctx.beginPath();ctx.moveTo(x+12,y);
+        ctx.quadraticCurveTo(x-4,y-6,x-dx,y-dy);
+        ctx.quadraticCurveTo(x-dx+4,y-5,x-10,y+1);ctx.fill();
       }
+      ctx.restore();
     }
   }
   ctx.restore();
@@ -6456,7 +6555,7 @@ function buildFace0(c){
     // joined eyes need both eyes facing the same way (nose, windshield, a spot the child picked); eyes on the two sides stay separate
     c.face.isJoined = c.face.joined && E.length === 2 && E[0].nw.dot(E[1].nw) > -.2;
     if(c.face.isJoined){ const s = R.eyeSize*FT, pw = E[0].pw.clone().add(E[1].pw).multiplyScalar(.5), nw = E[0].nw.clone().add(E[1].nw).normalize();
-      const mat = eyeMat(c.face.jT);
+      const mat = eyeMat(c.face.jT);mat.userData.fixedOutline=!!CHAR_EYES[c.def.id];
       const fitted=R.eyes===c.faceSpec.eyeSpots.shield && E[0].gid==='cab', scale=c.facePlace?.scale||1;
       if(c.def.id==='bristles' && R.eyes===c.faceSpec.eyeSpots.nose){
         // Use the clear strip on the top block. The stationary gear conceals
@@ -6469,9 +6568,20 @@ function buildFace0(c){
         const lift=({dh88:.46,aw139:.23,albatross:.22,c119:.15,osprey:.22,concorde:.3,shuttle:.1})[c.def.id];
         if(lift)pw.addScaledVector(upw,s*lift).addScaledVector(nw,s*.05);
       }
+      const id=c.def.id, profile=EYE_FIT[id];
+      const natural=profile && (R.eyes===c.faceSpec.eyeSpots.shield || (id==='bristles'&&R.eyes===c.faceSpec.eyeSpots.nose));
+      const w=(E[0].pw.distanceTo(E[1].pw)+s*.95)*(natural?profile.w:1), h=s*1.02*(natural?profile.h:1);
+      c.face.aspectX=natural?Math.min(1.05,Math.max(.68,1.85*h/w)):1;
+      if(natural){
+        // Point the expressive part of the mask forward on swept windscreens.
+        const forward=V(1,.22,0).transformDirection(c.model.matrixWorld);
+        nw.lerp(forward,({p51d:.57,geebee:.52,osprey:.48,aerocar:.48,bonanza:.38,longez:.29})[id]||.24).normalize();
+        pw.addScaledVector(nw,s*.048);
+        mat.roughness=.59;mat.envMapIntensity=.44;
+      }
       const m=fitted && c.def.id==='hawk' ? hawkWindshield(mat,scale) :
         fitted && (c.def.id==='bv141'||c.def.id==='beluga') ? crewWindshield(c.def.id,mat,scale) :
-        makeEyeDome(pw, nw, upw, E[0].pw.distanceTo(E[1].pw) + s*.95, s*1.02, mat, c.model);
+        makeEyeDome(pw,nw,upw,w,h,mat,c.model);
       c.groups[E[0].gid].add(m); c.groups[E[0].gid].userData.mats.push(mat); c.face.meshes.push(m); }
     else R.eyes.forEach((e,i)=>{ const pw = c.model.localToWorld(e.p.clone()), nw = e.n.clone().transformDirection(c.model.matrixWorld), s = R.eyeSize*FT;
       const mat = eyeMat(c.face.eyeT[i]); const m = makeEyeDome(pw, nw, upw.clone().applyAxisAngle(nw.clone().normalize(), (i===0 ? 1 : -1)*R.eyeRot), s*.86, s, mat, c.model);
@@ -8767,6 +8877,84 @@ function texAverage(tex){
     const d = g.getImageData(0,0,16,16).data; let r = 0, gg = 0, b = 0; for(let i=0;i<d.length;i+=4){ r += Math.pow(d[i]/255, 2.2); gg += Math.pow(d[i+1]/255, 2.2); b += Math.pow(d[i+2]/255, 2.2); }
     const n = d.length/4; return new T.Color(r/n, gg/n, b/n); }catch(e){ return new T.Color(.2,.2,.2); }
 }
+// r128 skips automatic frustum tests for InstancedMesh. For the animated
+// course batches, derive a real group bound from the local mesh and all the
+// current instance transforms. The region used for fog is often much larger.
+function trackInstances(m){
+  const local=new T.Box3().setFromBufferAttribute(m.geometry.attributes.position);
+  const sphere=local.getBoundingSphere(new T.Sphere());
+  m.userData.courseBounds={sphere,version:-1,count:-1};
+  m.frustumCulled=true;
+}
+const courseMatrix=new T.Matrix4(),courseSphere=new T.Sphere(),courseBox=new T.Box3();
+function refreshInstances(m,b){
+  if(b.version===m.instanceMatrix.version&&b.count===m.count)return;
+  b.version=m.instanceMatrix.version;b.count=m.count;
+  courseBox.makeEmpty();
+  for(let i=0;i<m.count;i++){
+    m.getMatrixAt(i,courseMatrix);
+    courseSphere.copy(b.sphere).applyMatrix4(courseMatrix);
+    const p=courseSphere.center,r=courseSphere.radius;
+    courseBox.expandByPoint(courseCorner.set(p.x-r,p.y-r,p.z-r));
+    courseBox.expandByPoint(courseCorner.set(p.x+r,p.y+r,p.z+r));
+  }
+  courseBox.getBoundingSphere(m.geometry.boundingSphere);
+}
+// Terrain tiles share the entire course vertex buffer. Bound only the actual
+// indexed triangles per strip. A single contiguous range needs no new uploads.
+const courseClip=new T.Frustum(), courseCorner=V(0,0,0);
+function courseSlices(g,stride){
+  const pos=g.attributes.position,src=g.index?.array,total=src?src.length:pos.count;
+  const blocks=[];
+  for(let start=0;start<total;start+=stride){
+    const end=Math.min(start+stride,total),box=new T.Box3();
+    for(let i=start;i<end;i++)box.expandByPoint(courseCorner.fromBufferAttribute(pos,src?src[i]:i));
+    blocks.push({start,end,box:box.expandByScalar(.1),on:false});
+  }
+  return blocks;
+}
+function clipTerrain(m){
+  const g=m.geometry,bands=m.userData.bands;
+  if(!courseClip.intersectsBox(g.boundingBox)){m.visible=false;return}
+  let i=0,j=bands.length-1;
+  while(i<=j&&!courseClip.intersectsBox(bands[i].box))i++;
+  while(j>=i&&!courseClip.intersectsBox(bands[j].box))j--;
+  m.visible=i<=j;
+  if(m.visible)g.setDrawRange(bands[i].start,bands[j].end-bands[i].start);
+}
+// Large opaque scenery bags span much of a lap. Preserve triangle order and
+// draw once, changing the index list only when the visible set changes.
+function clipScenery(m,blocks){
+  const g=m.geometry;
+  let changed=false,n=0;
+  for(const b of blocks){
+    const on=courseClip.intersectsBox(b.box);
+    if(on!==b.on){changed=true;b.on=on}
+    if(on)n+=b.end-b.start;
+  }
+  if(!n){m.visible=false;return}
+  if(!changed)return;
+  if(!g.index){
+    const len=g.attributes.position.count, A=len>=65535?Uint32Array:Uint16Array;
+    g.setIndex(new T.BufferAttribute(new A(len),1).setUsage(T.DynamicDrawUsage));
+  }
+  let at=0;
+  for(const b of blocks)if(b.on)for(let i=b.start;i<b.end;i++)g.index.array[at++]=i;
+  g.index.updateRange.offset=0;g.index.updateRange.count=at;g.index.needsUpdate=true;
+  g.setDrawRange(0,at);
+}
+function clipCourse(K){
+  courseClip.setFromProjectionMatrix(courseMatrix.multiplyMatrices(rCam.projectionMatrix,rCam.matrixWorldInverse));
+  for(const m of K.terrain.children)clipTerrain(m);
+  if(!K.life)return;
+  for(const q of K.life.regs){
+    const m=q.o;
+    if(!m.visible)continue;
+    const b=m.userData.courseBounds;
+    if(b)refreshInstances(m,b);
+    if(q.slices&&!m.castShadow)clipScenery(m,q.slices);
+  }
+}
 function ensureRaceScene(){
   if(rScene) return;
   rScene = new T.Scene(); rScene.background = null;
@@ -8939,7 +9127,7 @@ async function buildCourse0(idx){
     const tg = new T.BufferGeometry(); ['position', 'normal', 'uv'].forEach(n=>tg.setAttribute(n, geo.attributes[n])); tg.setIndex(new T.BufferAttribute(idx, 1));
     const tb = new T.Box3(); for(let j=tz*cs; j<=(tz+1)*cs; j++) for(let i=tx*cs; i<=(tx+1)*cs; i++) tb.expandByPoint(tv.fromBufferAttribute(pos, j*N + i));
     tg.boundingBox = tb; tg.boundingSphere = tb.getBoundingSphere(new T.Sphere());
-    const tm = new T.Mesh(tg, TM); tm.receiveShadow = true; terrain.add(tm); }
+    const tm = new T.Mesh(tg, TM); tm.userData.bands=courseSlices(tg,cs*6*3);tm.receiveShadow = true; terrain.add(tm); }
   group.add(terrain);
   // water with depth-aware shallows and foam
   const dd = new Uint8Array(N*N*4); for(let i=0;i<N*N;i++){ const v = Math.max(0, Math.min(1, (water - heights[i])/60))*255; dd[i*4] = dd[i*4+1] = dd[i*4+2] = v; dd[i*4+3] = 255; }
@@ -9026,7 +9214,7 @@ async function buildCourse0(idx){
     (['hero', 'boulder', 'stack', 'shrub'].includes(o.name) ? o.children : [o]).forEach(p=>{
       const sp = p.userData.sphere ? p.userData.sphere.clone() : cb.setFromObject(p).getBoundingSphere(new T.Sphere());
       cull.push({o:p, c:sp.center, r:sp.radius, f:o.userData.far || 1e9, lod: p.userData.far && p.userData.far.length ? o.userData.lod : 0, fl:false}); }); });
-  const K = {C, group, curve, L, pylons, gate, H, centroid, sky, water:WM, terrainU:TU, cull, envMap, envSrc:envT, sunDir, sunCol, haze, spin, wl: water, fogColor: displayColor(haze.r, haze.g, haze.b), deck: dk, bowX: CARRIER.bow, wire: ship ? ship.userData.wire : null, shadeDot, shadeT};
+  const K = {C, group, terrain, curve, L, pylons, gate, H, centroid, sky, water:WM, terrainU:TU, cull, envMap, envSrc:envT, sunDir, sunCol, haze, spin, wl: water, fogColor: displayColor(haze.r, haze.g, haze.b), deck: dk, bowX: CARRIER.bow, wire: ship ? ship.userData.wire : null, shadeDot, shadeT};
   rCourses[idx] = K;
   courseTouch(idx);courseTrim(K,2);
   conf3dEnsure();
@@ -9309,11 +9497,15 @@ LBag.prototype.geo = function(){ const g = new T.BufferGeometry(); g.setAttribut
 /* the mesh joins the life group and the course's culling (K.cull): c and r are its sphere, f the farthest it is drawn */
 function lfReg(m, c, r, f){ LF.g.add(m); const e = {o:m, c:c.clone(), r:Math.max(r, 320), f: f || 1e9, lod:0, fl:false}; LF.K.cull.push(e); LF.regs.push(e); return m; }
 LBag.prototype.mesh = function(mat, name, f){ const g = this.geo(), m = new T.Mesh(g, mat || LF.mat); m.name = name || 'life'; if(!g.boundingSphere || !isFinite(g.boundingSphere.radius)) g.boundingSphere = new T.Sphere(V(0,0,0), 1);
-  return lfReg(m, g.boundingSphere.center, g.boundingSphere.radius, f); };
+  lfReg(m,g.boundingSphere.center,g.boundingSphere.radius,f);
+  if(!m.material.transparent && m.material===LF.mat && g.attributes.position.count>3600 && g.boundingSphere.radius>300){
+    LF.regs[LF.regs.length-1].slices=courseSlices(g,96*3);
+  }
+  return m; };
 /* an instanced mesh whose instance matrices come from fn(i, t, matrix) every frame (set with lfPut); region = [x, y, z, radius] where its instances stay */
 function lfAnim(bag, n, fn, region, o){ o = o || {}; const g = bag.geo(); g.boundingSphere = new T.Sphere(V(region[0], region[1], region[2]), region[3]);
   let mat = o.mat || LF.mat; if(o.tint){ mat = mat.clone(); LF.mats.push(mat); }   /* (r128 builds one program per material: a tinted copy has its own) */
-  const im = new T.InstancedMesh(g, mat, n), m = new T.Matrix4(); im.instanceMatrix.setUsage(T.DynamicDrawUsage); im.name = o.name || 'life';
+  const im = new T.InstancedMesh(g, mat, n), m = new T.Matrix4(); im.instanceMatrix.setUsage(T.DynamicDrawUsage); im.name = o.name || 'life';trackInstances(im);
   const upd = t=>{ for(let i = 0; i < n; i++){ fn(i, t, m); im.setMatrixAt(i, m); } im.instanceMatrix.needsUpdate = true; };
   upd(0); if(o.tint) o.tint.forEach((c, i)=>im.setColorAt(i, lfCol(c))); LF.anim.push(upd); lfReg(im, g.boundingSphere.center, region[3], o.f); return im; }
 function lfMat(kind, o){ o = o || {}; let m;
@@ -10601,7 +10793,7 @@ function gcCrowd(list, region, o){ o = o || {}; if(!list.length) return null; co
   const mB = new T.Matrix4(), mL = new T.Matrix4(), mA = new T.Matrix4(), ups = [];
   Object.keys(by).forEach(k=>{ const D = G.T[k], L = by[k], n = L.length;
     const mk = (geo, nm)=>{ const sg = new T.BufferGeometry(); Object.keys(geo.attributes).forEach(q=>sg.setAttribute(q, geo.attributes[q])); sg.boundingSphere = new T.Sphere(V(region[0], region[1], region[2]), region[3]); LF.geos.push(sg);   /* (its own bounds for the culling, the same vertex buffers) */
-      const im = new T.InstancedMesh(sg, G.mat, n); im.instanceMatrix.setUsage(T.DynamicDrawUsage); im.name = nm; im.castShadow = false; lfReg(im, V(region[0], region[1], region[2]), region[3], f); return im; };
+      const im = new T.InstancedMesh(sg, G.mat, n); im.instanceMatrix.setUsage(T.DynamicDrawUsage); im.name = nm; im.castShadow = false; trackInstances(im);lfReg(im, V(region[0], region[1], region[2]), region[3], f); return im; };
     const body = mk(D.body, 'crew-' + k), arms = D.arms.map((a, j)=>mk(a.geo, 'crew-' + k + j));
     ups.push((t, cheer, pp)=>{ for(let i = 0; i < n; i++){ const e = L[i], s = e.s;
         if(pp){ const dx = pp.x - e.x, dz = pp.z - e.z; if(dx*dx + dz*dz < near*near && Math.abs(pp.y - e.y) < near && t - e.pop > 3) e.pop = t; }
@@ -11847,6 +12039,7 @@ function raceEnvFrame(dt){
   const cp = rCam.position;
   K.cull.forEach(q=>{ const vis = q.o.visible = !q.o.userData.abl && !q.o.userData.wmHide && !(RO.on && q.o.userData.gate) && -(e[2]*q.c.x + e[6]*q.c.y + e[10]*q.c.z + e[14]) - q.r < (q.f < far ? q.f : far);   // nearest view depth inside the fog (or draw distance)?
     if(vis && q.lod){ const fl = !window.__nolod && cp.distanceTo(q.c) - q.r > q.lod; if(fl !== q.fl){ q.fl = fl; q.o.userData.near.forEach(m=>{ m.visible = !fl; }); q.o.userData.far.forEach(m=>{ m.visible = fl; }); } } });
+  clipCourse(K);
 }
 // Racer detail: parts smaller than about a pixel on screen are skipped for far racers, and parts smaller than a shadow
 // texel never cast a shadow in the race (the silhouette in the shadow map is the same without them). Undone after the race.
@@ -19813,6 +20006,10 @@ function scTileFill(t, I, J){
   if(SC.race && CR.br) CR.br.forEach(b=>{ if(Math.floor(b.x/CY.CELL) === I && Math.floor(b.z/CY.CELL) === J) segs.push(b); });   // Sky City Sprint: the lap's own skybridges (section "sky city race")
   { const main = segs.filter(q=>!scDetail(q)); t.nMain = main.length; segs = main.concat(segs.filter(scDetail)); }   // phase 7: the details last, so a far tile draws only its towers (scTiles)
   t.blocks = blocks; t.segs = segs;
+  if(t.subset){
+    t.g.index.array.set(SC.box.I);t.g.index.needsUpdate=true;t.g.setDrawRange(0,36);
+    t.faceBits=undefined;t.subset.length=0;
+  }
   blocks.forEach(B=>B.signs.forEach(sg=>{ if(sg.roof || sg.sp0) return; const P = scSignAt(sg); sg.sp0 = 1; if(!P) return; const b = P.seg, w = P.s[0];   // phase 8: a sign's light on its wall (once per sign: blocks are cached)
     if(!b.sp || b.sp[4] < w){ const c = new T.Color(P.col), along = P.k < 2 ? P.c[2] : P.c[0]; b.sp = [Math.round(c.r*255)*65536 + Math.round(c.g*255)*256 + Math.round(c.b*255), P.c[1], along, P.k + 4*Math.max(1, Math.round(P.blade ? P.s[1]*.7 : w*.5)), w]; } }));
   if(segs.length > t.cap){ const g = t.g; t.cap = segs.length + 64; g.deleteAttribute('iE'); g.setAttribute('iE', new T.InstancedBufferAttribute(new Float32Array(t.cap*3), 3)); ['iA', 'iB', 'iC', 'iD'].forEach(n=>{ g.deleteAttribute(n); g.setAttribute(n, new T.InstancedBufferAttribute(new Float32Array(t.cap*4), 4)); }); }
@@ -19839,7 +20036,7 @@ function scTileFill(t, I, J){
   t.mesh.visible = segs.length > 0;
 }
 /* a tile's instance buffers from t.segs (its towers, then its details); the highest roof */
-function scTileWrite(t){ const segs = t.segs, A = t.g.attributes.iA.array, Bq = t.g.attributes.iB.array, C = t.g.attributes.iC.array, D = t.g.attributes.iD.array, E = t.g.attributes.iE.array; let hmax = 0;
+function scTileWrite(t,segs=t.segs){ const A = t.g.attributes.iA.array, Bq = t.g.attributes.iB.array, C = t.g.attributes.iC.array, D = t.g.attributes.iD.array, E = t.g.attributes.iE.array; let hmax = 0;
   segs.forEach((s, k)=>{ const o = k*4; A[o] = s.x; A[o + 1] = s.y0; A[o + 2] = s.z; A[o + 3] = s.seed; Bq[o] = s.sx; Bq[o + 1] = s.sy; Bq[o + 2] = s.sz; Bq[o + 3] = s.kind;
     C[o] = s.st; C[o + 1] = s.lit; C[o + 2] = s.warm; C[o + 3] = s.fx; hmax = Math.max(hmax, s.y0 + s.sy);
     const q = s.sp; D[o] = q ? q[0] : 0; D[o + 1] = q ? q[1] : 0; D[o + 2] = q ? q[2] : 0; D[o + 3] = q ? q[3] : 0; E.set(s.zc || (s.zc = scZoneJS(s.x, s.z)), k*3); });
@@ -20459,6 +20656,46 @@ function scSpeckMesh(cap){
 // size at the fog limit, maximum halo and the offset toward the camera.
 // Cull whole tiles only. Keep instance order, color, blink and density.
 const _glowBox=new T.Box3();
+// In the single-camera sprint each building is an axis-aligned box.
+// Retain visible segments in their original order. For a whole tile, omit
+// only directions that face away from the camera on every retained box.
+// The showcase and reflection/shadow profiles keep the full six faces.
+const towerSlice=new T.Box3();
+function crTileClip(t,full=false){
+  const count=t.far?t.nMain:t.n, subset=t.subset||(t.subset=[]), c=SC.cam.position;
+  let n=0,bits=0,changed=false;
+  for(let i=0;i<count;i++){
+    const s=t.segs[i],lo=towerSlice.min,hi=towerSlice.max;
+    lo.set(s.x-s.sx*.5,s.y0,s.z-s.sz*.5);
+    hi.set(s.x+s.sx*.5,s.y0+s.sy,s.z+s.sz*.5);
+    if(!full&&!_tileView.intersectsBox(towerSlice.expandByScalar(.05)))continue;
+    if(subset[n]!==s){subset[n]=s;changed=true}
+    n++;
+    if(c.x>hi.x-.11)bits|=1;if(c.x<lo.x+.11)bits|=2;
+    if(c.z>hi.z-.11)bits|=4;if(c.z<lo.z+.11)bits|=8;
+    if(c.y>hi.y-.11)bits|=16;if(c.y<lo.y+.11)bits|=32;
+  }
+  if(!full&&!n){t.mesh.visible=false;return}
+  if(full)bits=63;
+  const g=t.g;
+  if(changed||n!==subset.length){
+    subset.length=n;
+    if(n)scTileWrite(t,subset);
+  }
+  g.instanceCount=n;
+  if(bits!==t.faceBits){
+    t.faceBits=bits;
+    let j=0;
+    for(let i=0;i<6;i++)if(bits&(1<<i))for(let k=0;k<6;k++)g.index.array[j++]=SC.box.I[6*i+k];
+    g.index.needsUpdate=true;g.setDrawRange(0,j);
+  }
+}
+function crTowers(full=false){
+  for(const t of SC.tiles.values()){
+    t.mesh.visible=!!t.n && _tileView.intersectsBox(t.towerBounds);
+    if(t.mesh.visible)crTileClip(t,full);
+  }
+}
 function crLightTiles(U){
   const minSize=1.6*U.uFar.value*U.uPx.value;
   const extent=Math.hypot(Math.SQRT2*(1+2.4*U.uHalo.value),1.2);
@@ -21413,7 +21650,7 @@ function crFrame(dt){
   // No reflection or shadow passes in the sprint's lite profile.
   if(scQ()===1){
     _tileView.setFromProjectionMatrix(_tileVP.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse));
-    for(const tile of SC.tiles.values())tile.mesh.visible=!!tile.n && _tileView.intersectsBox(tile.towerBounds);
+    crTowers();
     if(crLightTiles(U)||changed)scStatics();
   }else if(changed)scStatics();
   if(changed){scBeams();scSigns()}
@@ -22468,8 +22705,13 @@ if(hawkQuery.has('meter')){
     const hidden=!!(document.hidden||ST.on||HD.on||$('pilot').open||RACE.prime||RACE.loading||!$('loading').hidden);
     const sectionName=hidden?'':RACE.on?RACE.phase:SC.on?'city':FIELD.on?'field':flight.mode;
     const gap=frameGap(now), limit=gap===Infinity?'paused':gap===0?'active':Math.round(1000/gap)+(sectionName==='parked'?' idle':' target');
-    const key=sectionName+hawkMode+limit;
+    const reused=sectionName==='parked'&&still.valid&&now-still.reusedAt<350;
+    const key=sectionName+hawkMode+limit+reused;
     if(key!==section){samples.length=0;windowMs=at=next=0;section=key;el.hidden=hidden;el.textContent=''}
+    if(reused){
+      if(!el.textContent)el.textContent=hawkMode+' · parked · resting · '+renderer.getPixelRatio().toFixed(2)+'×';
+      return;
+    }
     if(!hidden&&gap===Infinity){el.textContent='Results · paused';return}
     if(hidden||renderer.info.render.frame===lastFrame)return;
     lastFrame=renderer.info.render.frame;
