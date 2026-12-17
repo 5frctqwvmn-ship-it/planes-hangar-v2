@@ -286,3 +286,15 @@ Goal: investigate differences in four Carrier Launch JPEG pairs across separate 
 
 ### 2026-12-16T01:22Z | Private review build 8
 Goal: document the verified candidate. Updated docs/handoff/11_INTEGRATION.md and docs/qa/EXPRESSIONS_AND_WORK.md alongside index.html and the regression tests. All 40 same-scene outdoor frames (10 courses) and both city launch views matched in every color and alpha channel. Independent outdoor main pass counts fell 26.2% for triangles and 15.1% for calls. Parked submissions were 150 vs 8. Controlled counters only. Reviewed the seven adjusted resting angles. The site preserved its private audience. No changes to V1 or the production branch. Awaiting owner feedback on the eyes and physical iPhone checks for heat, runtime and sustained speed.
+
+### 2026-12-16T23:59Z | Tracking camera
+Goal: remove distance pumping around scenery. In index.html, follow the moving plane on a fixed radius, orbit past outdoor scenery, and adjust elevation for Sky City bridges before considering a cut. A seeded 8 ft path sweep on c0a6cb3 showed the Hawk city chase stretching to 220.02 ft and a Farmfield side shot closing to 13.51 ft. Verification of the new path pending. Check visibility, frame jumps and clearance before shipping. No asset or quality change.
+
+### 2026-12-17T00:01Z | Choose the Number Race challenge
+Goal: let different players share a device and take smaller steps. In index.html, both race entry points use Counting and Addition with separate saved ranges, an optional fixed level and five independent first tries per advance. Keep the advanced mix gated and the old shared level intact. The camera reruns at 30 simulated steps per second held the city chase at 98.06 ft with zero blocked or hidden samples and the Farmfield side shot at 113.80 ft. Verify the new controls, generated questions and reload behavior before publishing.
+
+### 2026-12-17T00:04Z | Reproducible regression cases
+Goal: catch track crossover and camera distance swings. Added tools/test/number-race.cjs for synthetic answer, layout and reload cases, and tools/test/tracking.cjs for a fixed-target path sweep using the game camera. Initial browser checks passed both setup layouts, 720 generated questions and the saved paint/level test. Finish the live card and camera checks. The sweeps isolate shot behavior, with no device frame-rate claim.
+
+### 2026-12-17T00:08Z | Camera and Number Race release checks
+Goal: prepare the V2 integration build for normal browser review. Updated docs/handoff/11_INTEGRATION.md with controls, storage, QA, repeat commands and limitations. Static passed (existing 27-key Spanish warning), browser smoke 12/12, saved settings and synthetic Number Race tests passed. Tracking sweeps passed 67,956 samples across 11 portrait and three landscape courses. Confirmed the private preview source matches the game except for its five local script paths. Publish the integration branch and refresh that preview, keeping the main page untouched. No physical iPhone or live-traffic camera guarantee. Next check actual play and the preferred starting step.

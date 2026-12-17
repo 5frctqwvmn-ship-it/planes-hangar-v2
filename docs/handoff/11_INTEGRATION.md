@@ -2,6 +2,33 @@
 
 Start with [image quality and cockpit QA](../qa/DETAIL.md). It supersedes the touch quality tradeoffs in [the previous startup experiment](../qa/SKY_START.md). Keep the two-frame startup and sound sequencing. The owner rejected the reduced detail.
 
+## Preview 9, December 16, 2026 (Chicago)
+
+Continue from c0a6cb3 on preview/enhanced-engine-and-learning. Changes are limited to the camera, Number Race and their tests. V1 and V2 production are separate. The normal browser preview uses this page with five local Three.js script paths. The GitHub game keeps the existing CDN paths. Browser storage is origin specific.
+
+### Number Race
+
+- Open Learn > Number race, or select Number race in Pick your racers. Counting has ranges 1–3, 1–5, 1–7 and 1–10. The first range offers two answer buttons. Addition begins with 1 + 1 through 4 + 1, then positive pairs with totals up to 5, 7 and 10. There are three choices after the introductory counting step. Equations, spoken questions, replay and tap counting are retained. Grown-Up Options exposes More math, with the existing mixed challenges including larger sums and subtraction.
+- The V2-only local key `hangar-v2-numbers-1` holds the active track and its per-track level, run and fixed flag. No player names. `hangar-mathlvl` is a read-only fallback. Its grade numbers now index new content, so use the event's track and actual question type for comparisons with old events. An older advanced grade remains capped at 8 with adult controls off. A new track defaults to its first step.
+- Keep this level disables both automatic changes. When unlocked, five correct independent first attempts in a row move one step up in that track, across races. Three independent first-attempt misses within a race move one step down. A correct independent answer clears the miss counter. Help, replay, retries and spaced reviews do not change the grade. Track boundaries are hard stops. A new grade clears the old review queue. Number events retain the level of the question even if an answer changes the next grade.
+- Run `node tools/test/number-race.cjs` and `node tools/test/preferences.cjs` with the same server and browser as the camera suite. The former exercises both menus, separate saves, 60 synthetic questions per level, a real Farmfield card and synthetic taps. No personal play records were used.
+
+### Camera checks
+
+The old outdoor obstacle response could mirror a view across the plane or shorten it in discrete steps. The eased camera then passed close to the fuselage. Sky City could hold a fixed point while the plane flew away. In index.html, lifeTrack checks nearby scenery and orbits around the moving subject. shotCamera restores the follow radius after easing. crTrack makes room for the lens at bridges and tries other clear views at the same distance. Terrain and last-resort collision handling remain authoritative. The director can still switch subjects, show the questioner or frame a flyby.
+
+On localhost port 8811 with Playwright and Chromium, run `node tools/test/tracking.cjs` and repeat with `WIDE=1`. Set `COURSES=mountain,coast,glacier,skyline,pyramid,lookout,armada,carrier` for the other outdoor routes. Set SOURCE to an earlier index.html and BASELINE=1 to inspect the old path without the new assertions. These deterministic sweeps hold the target and shot constant, stepping about 8 game feet at 1/30 s. They isolate distance changes from director cuts, live traffic and device frame rate.
+
+| Portrait Hawk path | c0a6cb3 min to max, ft | Preview 9 min to max, ft |
+| --- | ---: | ---: |
+| Sky City chase | 97.37 to 220.02 | 98.06 to 98.06 |
+| Farmfield side | 13.51 to 113.94 | 113.80 to 113.80 |
+| Red Rock Canyon front | 21.92 to 123.25 | 123.25 to 123.25 |
+
+Passed 55,118 portrait samples across all 11 courses and 12,838 landscape samples across Sky City, Farmfield and Red Rock Canyon. No sampled target center left the view. No blocked city camera or hidden city target in these sweeps. The largest single-step distance change was 0.913 ft on Lighthouse Coast. Outdoor projection checks cannot rule out every mesh occlusion. The tests do not establish an iPhone frame rate or cover every aircraft or camera cut. Next, check a full Red Arrow race with traffic and questions on the phone.
+
+Static validation passed with the existing 27 Spanish key warning. All 12 smoke checks, saved settings and number tests passed with local Three.js r128 scripts. Visually inspected the portrait and landscape setup and a 1 + 2 card. Phone review remains open.
+
 ## Preview 8, December 15, 2026 (Chicago)
 
 Read [the parked, race and expression tests](../qa/EXPRESSIONS_AND_WORK.md). This pass continues 9e4def3 on the integration branch. The owner-only preview uses the same inline game with local script dependencies. V1 and V2 main are unchanged. Owner and physical iPhone review remain open.

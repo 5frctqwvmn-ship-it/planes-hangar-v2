@@ -383,6 +383,17 @@
   @keyframes winpop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
   .r-title small{display:block;font:600 clamp(13px,2vw,18px) var(--body);letter-spacing:.12em;text-transform:uppercase;margin-top:6px}
   .rs-types .rsbtn{justify-content:center}
+  #rsNumbers{background:#eef7f7;border:1px solid #bad8db;border-radius:16px;padding:12px;display:grid;gap:9px}
+  #rsNumbers .rs-grid{grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:6px}
+  #rsNumbers .rsbtn{align-items:center;justify-content:center;text-align:center;font:800 16px var(--body);color:var(--ink);min-height:46px;padding:6px 1px;border-radius:12px}
+  #rsNumbers .rsbtn[aria-pressed=true]{box-shadow:inset 0 -3px var(--ink)}
+  #rsNumbers .rsbtn small{font:700 13px var(--mono);color:var(--ink-2)}
+  #rsNumbers .rs-sub{color:var(--ink);align-self:center}
+  #rsNumbers label{font:700 14px var(--body);display:flex;gap:6px;align-items:center;min-height:44px;cursor:pointer}
+  #rsNumbers input{width:20px;height:20px;accent-color:var(--ink)}
+  #rsNumbers .rsw-row{margin:-6px 0;flex-wrap:wrap;gap:0 6px}
+  #rsNumbers p{font-weight:600;line-height:1.3}
+  @media(max-width:380px){#rsNumbers .rsbtn{font-size:14px}}
   .rs-types .rsbtn small{font:800 13px var(--mono);color:var(--ink-2);letter-spacing:.2em}
   .glass-tg{display:inline-flex;align-items:center;gap:6px}.glass-tg .i{width:20px;height:20px;fill:#bfe3f2;stroke:#1c2426;stroke-width:1.5}.glass-tg[aria-pressed=true] .i{fill:var(--mustard)}.glass-row{margin-top:6px;flex-direction:row;flex-wrap:wrap;gap:8px}.cape-tg .i{stroke:#1c2426}
   .rs-rnd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -939,6 +950,7 @@
       <p id="rsHint"></p>
       <b class="rs-sub" id="rsTypeT"></b>
       <div class="rs-grid rs-types" id="rsTypes"></div>
+      <section id="rsNumbers" hidden></section>
       <div class="rs-words" id="rsWords" hidden></div>
       <div class="rs-words" id="rsWL" hidden></div>
       <div class="rs-words" id="rsLetters" hidden></div>
@@ -4889,7 +4901,7 @@ window.addEventListener('popstate', ()=>{ if(NAV.ignore){ NAV.ignore--; return; 
 function openHangar(){ if(flight.mode === 'tour' || RACE.on) return; $('scrim').hidden = false; $('hangarSheet').hidden = false; syncUI(); say(UI[lang].pickPlane);
   const b = hangar.children[mi]; if(b && b.scrollIntoView) b.scrollIntoView({block:'nearest'}); }
 function closeHangar(){ if($('hangarSheet').hidden) return; $('scrim').hidden = true; $('hangarSheet').hidden = true; syncUI(); }
-function openRaceSetup(){ audio(); closeHangar(); closeStudio(); if(flight.mode !== 'parked') return; RACE.type = raceTypeSaved(); rsLead(cur?.def.id); rsSurpriseRoll(); renderRaceSetup(); $('rsetup').hidden = false; syncUI(); }
+function openRaceSetup(){ audio(); closeHangar(); closeStudio(); if(flight.mode !== 'parked') return; RACE.type = raceTypeSaved(); rsLead(cur?.def.id); rsSurpriseRoll(); renderRaceSetup(); $('rsetup').hidden = false; $('rsetup').querySelector('.rs-body').scrollTop=0; syncUI(); lnReveal(); }
 function closeRaceSetup(){ $('rsetup').hidden = true; syncUI(); }
 /* the start screen's Race now! (owner, 2026-10-28: "instead of Sky City, that button should just take you to the race where you pick a race"): home with the plane he has, then the picker, as the Learn sheet's races go (lsGo) */
 function fieldRaceNow(){ audio(); if(!FIELD.on || !cur || RACE.on || RACE.loading) return; NAV.hold = true;
@@ -9623,13 +9635,52 @@ function lifeBuild(K){
   K.life = {g, anim:LF.anim, geos:LF.geos, mats:LF.mats, texs:LF.texs, regs:LF.regs, pts:LF.pts, sites:LF.sites, keep:LF.keep, id:K.C.id, ms:Math.round(performance.now() - t0)};
   if(K.shadeT) K.shadeT.needsUpdate = true;
 }
-/* the shot cameras stay out of the line dressing (keep-out discs x, z, radius): a camera spot inside one, or with one between it and the racer it films, goes to the other side of the racer, or in closer */
-function lifeCamShot(K, cp, tg){ const kp = K.life && K.life.keep; if(!kp || !kp.length) return;
-  const hit = (px, pz)=>{ for(let k = 0; k < kp.length; k += 3){ const r = kp[k + 2], dx = px - kp[k], dz = pz - kp[k + 1]; if(dx*dx + dz*dz < r*r) return true;
-      if(tg){ const sx = tg.x - px, sz = tg.z - pz, l2 = sx*sx + sz*sz || 1, t = Math.max(0, Math.min(1, ((kp[k] - px)*sx + (kp[k + 1] - pz)*sz)/l2)), qx = px + sx*t - kp[k], qz = pz + sz*t - kp[k + 1]; if(qx*qx + qz*qz < r*r*.64) return true; } } return false; };
-  if(!hit(cp.x, cp.z)) return; const cx = tg ? tg.x : cp.x, cz = tg ? tg.z : cp.z;
-  if(tg){ const mx = 2*cx - cp.x, mz = 2*cz - cp.z; if(!hit(mx, mz)){ cp.x = mx; cp.z = mz; return; }
-    for(const f of [.72, .52, .36]){ const x = cx + (cp.x - cx)*f, z = cz + (cp.z - cz)*f; if(!hit(x, z)){ cp.x = x; cp.z = z; return; } } }
+/* A tracking camera follows an arc around its plane. Mirroring the desired camera across
+   the fuselage made the eased camera pass right through it at each scenery boundary. */
+const FOLLOW_VIEW = ['side','front','low','chase'], _boom = V(0,0,0), _avoid = [];
+function lifeTrack(K, s, P, dt){
+  const keep = K.life.keep, dx = _cp.x - P.x, dz = _cp.z - P.z, dist = Math.hypot(dx, dz);
+  if(!dist) return;
+  // Reject distant scenery once, before testing any alternative angles. A disc
+  // containing the plane can't be cleared by orbiting. Leave that to camMeshCut.
+  _avoid.length = 0;
+  for(let i=0; i<keep.length; i+=3){
+    const x=keep[i]-P.x, z=keep[i+1]-P.z, r=keep[i+2], d=x*x+z*z;
+    if(d < (dist+r)*(dist+r) && d > r*r*.64) _avoid.push(x,z,r);
+  }
+  if(!_avoid.length && !s.orbit) return;
+  function clear(a){
+    const co=Math.cos(a), sn=Math.sin(a), x=dx*co-dz*sn, z=dz*co+dx*sn;
+    for(let i=0; i<_avoid.length; i+=3){
+      const u=_avoid[i], v=_avoid[i+1], r=_avoid[i+2];
+      if((x-u)**2+(z-v)**2 < r*r) return false;
+      const t=(x*u+z*v)/(dist*dist);
+      if(t>0 && t<1 && (x*t-u)**2+(z*t-v)**2 < r*r*.64) return false;
+    }
+    return true;
+  }
+  const old=s.orbit || 0;
+  let aim=old;
+  if(!clear(old)){
+    // Prefer the same side of an obstruction until the entire camera path clears.
+    const bias=old<0 ? -1 : 1;
+    for(let i=1; i<=6; i++){
+      const a=i*bias*Math.PI/12;
+      if(clear(a)){ aim=a; break; }
+      if(clear(-a)){ aim=-a; break; }
+    }
+    s.holdAngle=RACE.clock+.35;
+  }else if(old && RACE.clock>s.holdAngle && clear(0)) aim=0;
+  const step=dt*1.7;
+  const a=s.orbit=s.snap ? aim : old+Math.max(-step,Math.min(step,aim-old));
+  if(!a) return;
+  const co=Math.cos(a), sn=Math.sin(a);
+  _cp.x=P.x+dx*co-dz*sn; _cp.z=P.z+dz*co+dx*sn;
+  // A look-ahead composed for a straight chase must not push the plane off screen.
+  _lk.lerp(P,Math.min(1,Math.abs(a)*1.6));
+}
+// Detached and group shots have no single subject to orbit.
+function lifeCamShot(K, cp){ const kp = K.life.keep; if(!kp || !kp.length) return;
   for(let pass = 0; pass < 2; pass++) for(let k = 0; k < kp.length; k += 3){ const dx = cp.x - kp[k], dz = cp.z - kp[k + 1], r = kp[k + 2], d2 = dx*dx + dz*dz; if(d2 < r*r){ const d = Math.sqrt(d2) || 1; cp.x = kp[k] + (dx/d || 1)*(r + 8); cp.z = kp[k + 1] + (dz/d)*(r + 8); } } }
 function lifeFree(K){ const L = K && K.life; if(!L) return;
   if(L.g.parent) L.g.parent.remove(L.g);
@@ -12462,13 +12513,24 @@ function shotCamera(dt){
       if(s.face){ faceView(w, Fh, Rt, P, Lr, resBand()); break; }
       _cp.set(W.x + Math.cos(a)*L2*2.6, W.y + L2*.5, W.z + Math.sin(a)*L2*2.6); _lk.copy(W); break; }
   }
-  if(rCourse && rCourse.life && ['side', 'front', 'low', 'pack', 'packFront', 'packSide', 'flyby', 'pylon', 'chase', 'winMove', 'finish', 'launch', 'aerial'].includes(s.type)) lifeCamShot(rCourse, _cp, r && ['side', 'front', 'low'].includes(s.type) ? P : null);   // the line dressing (course life, second pass): never a camera inside one of its pieces, or one hiding the racer
+  const following = r && FOLLOW_VIEW.includes(s.type);
+  const radius = following ? _cp.distanceTo(P) : 0;
+  if(rCourse && rCourse.life){
+    if(following) lifeTrack(rCourse, s, P, dt);
+    else if(['pack','packFront','packSide','flyby','pylon','winMove','finish','launch','aerial'].includes(s.type)) lifeCamShot(rCourse,_cp);
+  }
   if(rCourse){ const g = Math.max(rCourse.H(_cp.x, _cp.z), rCourse.wl) + 14; if(_cp.y < g) _cp.y = g; }
   camSight(s, r, P, Lr, dt);   // the ground never between the camera and the plane it films (section "line of sight")
   const ride = shotRide(s, r, P, dt);   // what the shot films moved this much since the last frame (null: nothing to ride with)
   if(s.snap){ rCam.position.copy(_cp); _look.copy(_lk); s.snap = false; }
   else { if(ride){ if(ride.cam) rCam.position.add(ride.d); _look.add(ride.d); }
     const k = ['pylon','finish','launch','flyby','blimp','blimpView','blimpHello','blimpWin','blimpGrid','blimpPass','roCheer','roFly','winMove'].includes(s.type) ? 1 : Math.min(1, dt*(PACK_SHOTS.includes(s.type) ? 3 : 7)); rCam.position.lerp(_cp, k); _look.lerp(_lk, s.type === 'winMove' ? 1 : Math.min(1, dt*9)); }   // (the routine's camera rides with it: an eased one trails a plane at race speed by tens of feet)
+  // Easing across a turn traces a chord. Restore the shot radius, then let the
+  // hard terrain and visibility guards take priority on cliffs and ridges.
+  if(following && !s.pull){
+    _boom.subVectors(rCam.position,P);
+    if(_boom.lengthSq()>.01) rCam.position.copy(P).add(_boom.setLength(radius));
+  }
   if(rCourse){ const g = Math.max(rCourse.H(rCam.position.x, rCam.position.z), rCourse.wl) + 12; if(rCam.position.y < g) rCam.position.y = g; }
   camSightHold(s, r);   // (and where the eased camera really is)
   camMeshCut(s, r);   // (scenery in the way: an early cut)
@@ -13406,8 +13468,8 @@ function renderRaceSetup(){
   const wl = wdWords(); if((RACE.type === 'beats' || RACE.type === 'radio' || RACE.type === 'letters') && lang !== 'en') RACE.type = 'classic';   // Word Launch, Radio Out and the Letter Race: English only for now
   [['classic', u.classicRace, ''], ['numbers', u.numberRace, '1 2 3'], ['words', u.wordRace, wl.slice(0, 3).map(w=>escHTML(w.w)).join(' \u00b7 ')], ['beats', u.beatRace, 'pro \u00b7 pel \u00b7 ler'], ['tower', u.towerRace, '\ud83d\uddfc'], ['radio', UI.en.roName, '\ud83d\udcfb \u2708\ufe0f'], ['letters', UI.en.ltName, 'A \u00b7 B \u00b7 C']].filter(x=>(x[0] !== 'beats' && x[0] !== 'radio' && x[0] !== 'letters') || lang === 'en').forEach(([id, label, sub])=>{ const b = document.createElement('button'); b.className = 'rsbtn'; b.setAttribute('aria-pressed', RACE.type === id);
     b.innerHTML = `<span class="h-model">${label}</span>${sub ? `<small>${sub}</small>` : ''}`;
-    b.addEventListener('click', ()=>{ RACE.type = id; saveSet('hangar-racetype', id); renderRaceSetup(); say(id === 'numbers' ? [u.numberRace, u.numHint] : id === 'words' ? [u.wordRace, u.wordHint] : id === 'letters' ? [UI.en.ltName, UI.en.ltHint] : id === 'beats' ? [u.beatRace, u.beatHint] : id === 'tower' ? [u.towerRace, u.towerHint] : id === 'radio' ? [UI.en.roName, UI.en.roHint] : u.classicRace, {force:true}); }); tg.appendChild(b); });
-  renderWordsSetup(); renderWLSetup(); renderLettersSetup();
+    b.addEventListener('click', ()=>{ RACE.type = id; saveSet('hangar-racetype', id); renderRaceSetup(); lnReveal(); say(id === 'numbers' ? [u.numberRace, u.numHint] : id === 'words' ? [u.wordRace, u.wordHint] : id === 'letters' ? [UI.en.ltName, UI.en.ltHint] : id === 'beats' ? [u.beatRace, u.beatHint] : id === 'tower' ? [u.towerRace, u.towerHint] : id === 'radio' ? [UI.en.roName, UI.en.roHint] : u.classicRace, {force:true}); }); tg.appendChild(b); });
+  renderNumbersSetup(); renderWordsSetup(); renderWLSetup(); renderLettersSetup();
   const mine = RACE.type !== 'classic' ? [...sel][0] : null;
   const cg = $('rsCourses'); cg.innerHTML = '';
   const rc = rcRandom(), rb = document.createElement('button'); rb.className = 'rsbtn rs-dice'; rb.id = 'rsRndCourse'; rb.setAttribute('aria-pressed', rc);   // Random: a new course every race
@@ -15869,7 +15931,91 @@ const LN_AUTO_CAP = ()=>grownUpOn() ? LN_TOP : 8;
 const LT_AUTO_CAP = ()=>grownUpOn() ? LT_TOP : 7;
 function syncGrownUpUI(){ const g = grownUpOn(); const es = $('lang-es'); if(es) es.hidden = !g; if(lang==='es'&&es)es.hidden=false; }
 const LN_TOP = 12;   // levels 1 to 12 (9 to 12 gated behind Grown-Up toggle)
-const lnLevel = ()=>Math.min(LN_AUTO_CAP(), Math.max(1, Math.floor(+saveGet('hangar-mathlvl')) || 1));
+// Each track keeps its own starting point and run across short races. The
+// original shared-origin setting is read only until V2 has a local preference.
+const LN_PREF = 'hangar-v2-numbers-1', LN_LIMIT = [0,3,5,7,10,5,5,7,10];
+const lnTrack = level=>level<=4 ? 'count' : level<=8 ? 'add' : 'more';
+const LN_FIRST = {count:1,add:5,more:9};
+function lnPrefs(){
+  const old=Math.min(LN_TOP,Math.max(1,Math.floor(+saveGet('hangar-mathlvl'))||1));
+  const raw=saveJSON(LN_PREF,null), prefs={active:lnTrack(old)};
+  if(raw && Object.hasOwn(LN_FIRST,raw.active)) prefs.active=raw.active;
+  for(const [key,start] of Object.entries(LN_FIRST)){
+    const row=raw?.[key], level=row?.level;
+    const valid=Number.isInteger(level) && level>=start && level<start+4;
+    prefs[key]={
+      level:valid ? level : lnTrack(old)===key ? old : start,
+      fixed:row?.fixed===true,
+      run:valid && Number.isInteger(row.run) && row.run>=0 && row.run<5 ? row.run : 0
+    };
+  }
+  if(prefs.active==='more' && !grownUpOn()){
+    prefs.active='add';
+    if(!raw) prefs.add.level=8; // honour the old cap without unlocking higher levels
+  }
+  return prefs;
+}
+function lnLevel(){ const p=lnPrefs(); return p[p.active].level; }
+function lnSelect(level){
+  const p=lnPrefs(), n=Math.min(LN_AUTO_CAP(),Math.max(1,Math.floor(+level)||1));
+  p.active=lnTrack(n);
+  const row=p[p.active];
+  if(row.level!==n){ row.level=n; row.run=0; }
+  saveSet(LN_PREF,JSON.stringify(p));
+  LEARN.lvl=n;
+}
+function lnScore(q,ok){
+  if(q.again || q.tries || q.replayed || q.touch?.seen?.size) return;
+  const p=lnPrefs(), row=p[p.active], first=LN_FIRST[p.active];
+  if(row.fixed || row.level!==q.level) return;
+  if(ok){
+    LEARN.miss=0;
+    if(row.level<first+3 && ++row.run>=5){ row.level++; row.run=0; }
+  }else{
+    row.run=0;
+    if(++LEARN.miss>=3){ row.level=Math.max(first,row.level-1); LEARN.miss=0; }
+  }
+  if(LEARN.lvl!==row.level) LEARN.redo=[];
+  LEARN.lvl=row.level;
+  saveSet(LN_PREF,JSON.stringify(p));
+}
+function lnReveal(){
+  if(RACE.type==='numbers') $('rsNumbers').scrollIntoView({block:'nearest'});
+}
+function renderNumbersSetup(){
+  const box=$('rsNumbers');
+  box.hidden=RACE.type!=='numbers';
+  if(box.hidden) return;
+  const p=lnPrefs(), key=p.active, row=p[key], es=lang==='es';
+  const tracks=es ? {count:'Contar',add:'Sumar',more:'Más'} : {count:'Counting',add:'Addition',more:'More math'};
+  const examples={count:'1 2 3',add:'2 + 1',more:'7 − 3'};
+  const labels=key==='count' ? ['1–3','1–5','1–7','1–10'] : key==='add'
+    ? (es ? ['+1','Hasta 5','Hasta 7','Hasta 10'] : ['+1','To 5','To 7','To 10'])
+    : (es ? ['Falta','Series','Mayor','Cuentos'] : ['Missing','Skip','Compare','Stories']);
+  const title=key==='count' ? (es?'Contar':'Count') : key==='add' ? (es?'Sumas':'Sums') : (es?'Mezcla':'Mix');
+  const modes=Object.keys(tracks).slice(0,grownUpOn()?3:2);
+  const hint=key==='count' ? (es?'Toca los dibujos para contar hasta ':'Tap the pictures to count up to ')+LN_LIMIT[row.level]+'.'
+    : key==='add' ? (row.level===5 ? (es?'Suma uno, de 1 + 1 a 4 + 1.':'Add one, from 1 + 1 to 4 + 1.') :
+      (es?'Suma dos grupos. Total máximo ':'Add two groups. Biggest total ')+LN_LIMIT[row.level]+'.')
+    : (es?'Incluye restas y sumas hasta 15.':'Includes subtraction and sums up to 15.');
+  box.setAttribute('aria-label',UI[lang].numberRace);
+  box.innerHTML=`<div class="rs-grid" style="--cols:${modes.length}">${modes.map(k=>
+      `<button class="rsbtn" data-track="${k}" aria-pressed="${k===key}">${tracks[k]}<small>${examples[k]}</small></button>`).join('')}</div>
+    <div class="rsw-row"><b class="rs-sub">${title}</b><label><input type="checkbox" ${row.fixed?'checked':''}>${es?'Fijar nivel':'Keep this level'}</label></div>
+    <div class="rs-grid" role="group" aria-label="${title}">${labels.map((label,i)=>{
+      const n=LN_FIRST[key]+i;
+      return `<button class="rsbtn" data-level="${n}" aria-pressed="${row.level===n}">${label}</button>`;
+    }).join('')}</div><p aria-live="polite">${hint}</p>`;
+  box.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    const {track,level}=b.dataset;
+    lnSelect(track ? p[track].level : +level);
+    sfx.pop(); renderNumbersSetup();
+    box.querySelector(track ? '[data-track][aria-pressed=true]' : '[data-level][aria-pressed=true]').focus({preventScroll:true});
+  }));
+  box.querySelector('input').addEventListener('change',e=>{
+    row.fixed=e.target.checked; row.run=0; saveSet(LN_PREF,JSON.stringify(p));
+  });
+}
 LEARN.lvl = lnLevel();
 const LN_COLS = ['#d62828','#f77f00','#fcbf49','#8ac926','#1f9aa6','#4ea8de','#7b2cbf','#ff70a6'];
 /* In learning races the questions come from a plane: each aircraft has its own recorded voice (Kokoro voice, then a
@@ -16096,10 +16242,8 @@ function lnPic(kind, i, cls){ const k = LC.kinds.find(x=>x[0] === kind); if(k) r
   return `<svg class="${cls || ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 13.5l7-1.5 5.5-7h2.5l-2.5 7 5-1 1.5-2.5H23l-1 5-6.5 1.5L12 21H9.5l2-4.5-7 .5z" fill="${LN_COLS[(i*3 + 5) % LN_COLS.length]}" stroke="#1c2426" stroke-width="1" stroke-linejoin="round"/></svg>`;
 }
 const lnRand = (a, b)=>a + Math.floor(Math.random()*(b - a + 1)), lnShuffle = a=>{ for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-/* Higher levels (2026-10-31, the owner: "We should have higher levels of difficulty. He's maxing out at all of them"): 7 adding past ten
-   (sums 11 to 15), 8 take away within 10, 9 the missing number ("3 and how many more make 7?", the missing ones drawn as outlines),
-   10 counting by twos, fives and tens ("2, 4, 6, what comes next?"), 11 the biggest or the smallest of three numbers, 12 little story
-   problems read aloud. Each new level mixes in the ones under it. The level saves as before (hangar-mathlvl, now 1 to 12). */
+/* Counting and addition stay separate. The gated mixed track retains larger sums,
+   subtraction, missing numbers, skip counting, comparisons and short stories. */
 const LN_STORY = {
   en:[[['Dusty sees three clouds.', 'Two more clouds float by.', 'How many clouds are there now?'], 'clouds', 3, 2], [['Four ducks swim in the pond.', 'One more duck lands.', 'How many ducks are there now?'], 'ducks', 4, 1],
     [['Skipper has two medals.', 'He wins three more.', 'How many medals does he have now?'], 'medals', 2, 3], [['Five planes wait on the runway.', 'Two more planes taxi out.', 'How many planes are there now?'], 'airplanes', 5, 2],
@@ -16144,23 +16288,24 @@ function lnHerMore(L, add){ const u = UI[L], P = 'nums-q';
 /* the numbers she says past ten: the sums to 15, the biggest and smallest to 20, counting by twos, fives and tens to 100 */
 const LN_BIG = [...Array.from({length: 10}, (x, i)=>11 + i), 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100];
 /* which kind of question a level asks (its own most often, the levels under it now and then) */
-function lnType(L){ const r = Math.random();
-  if(L <= 6) return L === 1 || L === 2 ? 'count' : r < [0, 0, 0, .3, .4, .55, .65][L] ? 'add' : 'count';
-  if(L === 7) return r < .7 ? 'add15' : 'add';
-  if(L === 8) return r < .65 ? 'sub' : r < .85 ? 'add15' : 'add';
+function lnType(L){
+  if(L<=4) return 'count';
+  if(L<=8) return 'add';
+  const r=Math.random();
   if(L === 9) return r < .6 ? 'miss' : r < .8 ? 'sub' : 'add15';
   if(L === 10) return r < .55 ? 'skip' : r < .7 ? 'miss' : r < .85 ? 'sub' : 'add15';
   if(L === 11) return r < .5 ? 'cmp' : r < .65 ? 'skip' : r < .8 ? 'miss' : 'sub';
   return r < .55 ? 'story' : r < .67 ? 'cmp' : r < .78 ? 'skip' : r < .9 ? 'miss' : 'sub'; }
 function lnMake(prev){   // counting, adding and the rest as the child gets them right (levels 1 to 12); every part from its own bag (bagPick)
-  const L = LEARN.lvl, rd = LEARN.redo || [], ri = rd.findIndex(x=>x.due <= (LEARN.qn || 0) + 1);
-  if(ri >= 0){ const o = rd.splice(ri, 1)[0].q; return Object.assign({}, o, {choices: lnShuffle(o.choices.slice()), tries:0, done:false, live:false, again:true, t0:RACE.clock, nag:false, pgN:0, touch:null, skip:false}); }   // a question he missed, two or three later (spaced repeat)
+  const L = LEARN.lvl, rd = LEARN.redo || [], ri = rd.findIndex(x=>x.q.level===L && x.due <= (LEARN.qn || 0) + 1);
+  if(ri >= 0){ const o = rd.splice(ri, 1)[0].q; return Object.assign({}, o, {choices: lnShuffle(o.choices.slice()), tries:0, done:false, live:false, again:true, t0:RACE.clock, nag:false, pgN:0, pgT:0, touch:null, replayed:false, skip:false}); }   // a question he missed, two or three later (spaced repeat)
   const cnt = (lo, hi)=>{ max = hi; n = bagPick('ncount' + lo + '-' + hi, Array.from({length: hi - lo + 1}, (x, i)=>lo + i), String); };
   const add = (top, lo)=>{ type = 'add'; max = top; const pairs = []; for(let s = lo || 2; s <= top; s++) for(let x = 1; x < s; x++) if(x <= 10 && s - x <= 10) pairs.push([x, s - x]); const p = bagPick('nadd' + top + (lo ? '-' + lo : ''), pairs, p=>p.join('+')); a = p[0]; b = p[1]; n = a + b; };
   const kind = bagPick('nkind', LC.kinds, k=>k[0])[0];   // every thing to count once before any comes back
   let type = lnType(L), n, a = 0, b = 0, max, extra = {};
-  if(type === 'count'){ if(L === 1) cnt(1, 4); else if(L === 2) cnt(2, 6); else if(L === 3) cnt(3, 8); else if(L === 4) cnt(4, 10); else if(L === 5) cnt(5, 10); else cnt(6, 10); }
-  else if(type === 'add') add([0, 0, 0, 5, 6, 8][L] || 10);
+  if(type === 'count') cnt(1,LN_LIMIT[L]);
+  else if(type === 'add' && L===5){ a=bagPick('nplus1',[1,2,3,4],String); b=1; n=a+b; max=5; }
+  else if(type === 'add') add(LN_LIMIT[L]);
   else if(type === 'add15') add(15, 11);
   else if(type === 'sub'){ const pairs = []; for(let x = 2; x <= 10; x++) for(let y = 1; y < x; y++) pairs.push([x, y]); const p = bagPick('nsub', pairs, p=>p.join('-')); a = p[0]; b = p[1]; n = a - b; max = 10; }
   else if(type === 'miss'){ const pairs = []; for(let x = 1; x <= 9; x++) for(let y = x + 1; y <= 10; y++) pairs.push([x, y]); const p = bagPick('nmiss', pairs, p=>p.join('/')); a = p[0]; b = p[1] - p[0]; n = b; extra.sum = p[1]; max = 10; }
@@ -16171,7 +16316,8 @@ function lnMake(prev){   // counting, adding and the rest as the child gets them
 }
 function lnDone(prev, q){
   if(prev && prev.type === q.type && prev.n === q.n && prev.a === q.a && !prev.again) return lnMake(prev);   // never the same question twice in a row
-  let choices; const nc = LEARN.lvl >= 7 ? 4 : 3;   // four choices from level 7 (2026-11-01 review: three let him find it by elimination)
+  q.level=LEARN.lvl;
+  let choices; const nc=q.level===1 ? 2 : q.level<=8 ? 3 : 4;
   if(q.type === 'cmp') choices = q.vals.slice();
   else if(q.type === 'skip'){ const s = q.step, o = [q.n - s, q.n + s, q.n + 1, q.n - 1, q.n + 2*s].filter(v=>v >= 1 && v !== q.n && !q.seq.includes(v)); choices = [q.n, ...lnShuffle(o).slice(0, nc - 1)]; }
   else { const lo = 1, near = lnShuffle([q.n - 2, q.n - 1, q.n + 1, q.n + 2].filter(v=>v >= lo && v <= Math.max(q.max, 3))); choices = [q.n, ...near.slice(0, nc - 1)]; }
@@ -16253,28 +16399,26 @@ function lnThanks(r, pre){ say([pre || [], talkLine(r, 'thanks')], lnVoice()); n
     if(btAnswer(r, ahead)) return;   // a line to a plane it just passed, which answers back (banter, race section), in place of the zoom line
     say(talkLine(r, 'zoom'), Object.assign({force:true}, planeVoice(r))); if(r.c.pair) twinCue(r); };   // Ned & Zed show off
   clearTimeout(LEARN.zoomT); LEARN.zoomT = setTimeout(()=>{ LEARN.zoomBy = 0; zoom(); }, 3600); LEARN.zoomBy = t0 + 6600; }   // (zoomBy: the zoom line is on its way, so the blimp's lap call waits: blLapRoom)
-/* Keep trying (2026-11-01, the owner: let him keep pressing until he gets it right; replaces the one-try flow of 2026-10-31): a wrong pick
-   gets a gentle "Try again!" from her and that button fades and stays off, so the next press is a real new try; the answers sleep while
-   she says it (the listening beat). Nothing shows or counts out the answer. Only a first-try right answer gives the boost, the zoom and a
-   star on the trail (and counts toward the next level); a right answer after misses gets a small "You got it!" and no star or boost. */
+// The first answer earns the boost. Replay and counting help are always welcome,
+// but only an independent answer on a fresh question changes the learning level.
 function lnAnswer(v, bt){
   const q = LEARN.q; if(!q || q.done || bt.disabled) return;
   if(!q.live) return lnNotYet(bt);   // still listening: the answers are not awake yet
-  q.pgN = (q.pgN || 0) + 1; pgLog('num', {lvl: LEARN.lvl, q: pgQ(q), assisted:!!(q.tries||q.touch?.seen?.size||q.replayed), pick: v, ok: v === q.n, try: q.pgN, ms: q.pgT ? Math.round(performance.now() - q.pgT) : null});
+  q.pgN = (q.pgN || 0) + 1; pgLog('num', {lvl: q.level, track:lnTrack(q.level), q: pgQ(q), assisted:!!(q.tries||q.touch?.seen?.size||q.replayed), pick: v, ok: v === q.n, try: q.pgN, ms: q.pgT ? Math.round(performance.now() - q.pgT) : null});
   audio(); const u = UI[lang];
+  lnScore(q,v===q.n);
   if(v === q.n){
     q.done = true; bt.classList.add('yes'); sfx.chime(); const z = $('rZoom'); LEARN.help.forEach(clearTimeout); kfShow(q); lnTouchOff();
     if(q.tries){ z.textContent = u.lnGot; z.classList.add('small'); z.classList.remove('pop'); void z.offsetWidth; z.classList.add('pop');
       say(u.lnGot, herV(null, {qpref: /-nums-q$/})); LEARN.help = [setTimeout(()=>{ if(LEARN.q === q) lnClose(); }, 1500)]; LEARN.nextT = RACE.t + 15 + Math.random()*3; return; }
-    LEARN.stars++; LEARN.streak++; LEARN.miss = 0; lnFirst();
-    if(LEARN.streak >= 5 && LEARN.lvl < LN_AUTO_CAP()){ LEARN.lvl++; LEARN.streak = 0; saveSet('hangar-mathlvl', String(LEARN.lvl)); }
+    LEARN.stars++; lnFirst();
     const r = LEARN.spk; lnBoost(.06);
     z.textContent = u.zoom; z.classList.remove('small'); z.classList.remove('pop'); void z.offsetWidth; z.classList.add('pop');
     LEARN.help = [setTimeout(()=>{ if(LEARN.q === q) lnClose(); }, 700)];
     lnThanks(r); LEARN.nextT = RACE.t + 17 + Math.random()*4;   // about half as many questions as before
     return;
   }
-  if(!q.tries++){ LEARN.streak = 0; if(++LEARN.miss >= 2 && LEARN.lvl > 1){ LEARN.lvl--; LEARN.miss = 0; saveSet('hangar-mathlvl', String(LEARN.lvl)); } }   // (the level counts the first try only)
+  q.tries++;
   lnNo(bt); q.pT = 0; kfShow(q);
   q.live = false; $('rqAns').classList.add('wait'); lnTouchStart(q, say(u.lnTry, herV(null, {qpref: /-nums-q$/})));   // her "Try again!", then he counts it himself (touch each one), then the answers wake
 }
@@ -16308,7 +16452,7 @@ function lnTouchTap(el){ const q = LEARN.q, P = $('rqPics'); if(!q || q.done) re
   P.classList.remove('att'); const bd = document.createElement('i'); bd.className = 'rq-bd'; bd.textContent = q.touch.seen.size;
   bd.style.left = (r.right - pr.left - cl - 24) + 'px'; bd.style.top = (r.top - pr.top - ct - 8) + 'px'; P.appendChild(bd);   // (the badge sits at the picture's top right corner)
   el.classList.add('lit'); const k = q.touch.seen.size; audio(); say(String(k), herV(null, {qpref: /-nums-q$/}));
-  pgLog('num', {lvl: LEARN.lvl, q: pgQ(q), touch: k, of: q.touch.n, try: q.pgN || 0});
+  pgLog('num', {lvl: q.level, track:lnTrack(q.level), q: pgQ(q), touch: k, of: q.touch.n, try: q.pgN || 0});
   clearTimeout(q.touch.at); if(k < q.touch.n){ LEARN.help.push(q.touch.at = setTimeout(()=>{ if(LEARN.q === q && q.touch && P.classList.contains('touch')) P.classList.add('att'); }, 2500)); }
   if(!q.touch.free) lnTouchWait(q, k >= q.touch.n ? 900 : 8000); }   // (8 s while some are untouched: ten or more take him a while)
 $('rqPics').addEventListener('click', e=>{ const el = e.target.closest('svg,.rq-e'); if(el) return lnTouchTap(el);
@@ -16322,7 +16466,7 @@ function lnSkip(q){ if(!q || q.done || q.heard || !q.tries) return; q.done = tru
   if(g === 'letter'){ const R = q.opts[q.right]; pgLog('letter', {lvl: LT.lvl, kind: q.kind, right: R?.d?.[0], word: R?.w?.[0], skip: true, try: q.pgN || 0, ms});
     LT.again = LT.again.filter(a=>a.w[0] !== R.w[0]); LT.again.push({kind: q.kind || 'first', d: R.d, w: R.w, due: LT.n + 2 + (Math.random() < .5 ? 1 : 0)}); }
   else if(g === 'pair') pgLog('pair', {word: q.w && q.w.w, skip: true, try: q.pgN || 0, ms});
-  else { pgLog('num', {lvl: LEARN.lvl, q: pgQ(q), skip: true, try: q.pgN || 0, ms}); (LEARN.redo = LEARN.redo || []).push({due: (LEARN.qn || 0) + 2 + (Math.random() < .5 ? 1 : 0), q}); }
+  else { pgLog('num', {lvl: q.level, track:lnTrack(q.level), q: pgQ(q), skip: true, try: q.pgN || 0, ms}); (LEARN.redo = LEARN.redo || []).push({due: (LEARN.qn || 0) + 2 + (Math.random() < .5 ? 1 : 0), q}); }
   lnClose(); LEARN.nextT = RACE.t + 12 + Math.random()*3; }
 $('rqKf').addEventListener('click', ()=>lnSkip(LEARN.q));
 function learnStart(){
@@ -21698,9 +21842,8 @@ function crCamFix(p, anchor){
 /* Sky City Sprint's own shot choice and guard (owner, 2026-10-23: "the camera constantly gets lost and goes through buildings versus
    tracking the planes"). A rotation shot is taken only from a place in the open (crFree3) that sees its plane, or half the pack or more,
    now and where they fly in the next 3 s (crShotOK; the next one on the list, else the chase). In the shot the camera never goes into a
-   tower, a skybridge or the gantry: it holds where it last was free, and when it is held or a tower hides what it films for a quarter
-   of a second, the next shot (crCamGuard), instead of being pulled toward the plane through the glass (crCamFix, still for the other
-   shots). Its shots last 5.5 to 7 s. */
+   tower, a skybridge or the gantry. A chase follows its plane at a constant radius, dipping under
+   overhead bridges ahead of time. Other automatic shots can still hold and cut (crCamGuard). */
 const _cq = V(0,0,0), _cP = V(0,0,0), _cN = V(0,0,0), _cF = V(0,0,0), _cR = V(0,0,0), _cU = V(0,0,0);
 function crSees(C, P){ const dx = P.x - C.x, dy = P.y - C.y, dz = P.z - C.z, L = Math.hypot(dx, dy, dz), n = Math.ceil(L/FT/3);   // (every 3 m, the last 2 m short of it)
   for(let i = 1; i < n; i++){ const f = i/n; if(L*(1 - f) < 2*FT) break; if(crSolid((C.x + dx*f)/FT, (C.y + dy*f)/FT, (C.z + dz*f)/FT)) return false; } return true; }
@@ -21758,7 +21901,46 @@ function crIntro(ts, front, back, dk){ const e = smooth(0, 7, ts);   // far out 
   _cp.set(front + 980 - 840*e, dk + 330 - 298*e, 40*e); _lk.set(front - 70*e, dk + 6*e, 0); }
 /* after the shot logic: the camera out of the towers (the plane it films, the pack, or the deck, are always in the open) */
 const _crAn = V(0, 0, 0);
+// Camera and aircraft are in feet. The bridge bounds are in metres. Start
+// lowering the view before the lens reaches the bridge, then ease back up.
+// In tighter spots use a clear elevation or heading at the same radius.
+const _crArm=V(0,0,0), _crTest=V(0,0,0);
+function crTrack(s,r){
+  const C=rCam.position, P=r.P, arm=_crArm.subVectors(C,P), length=arm.length(), h=Math.hypot(arm.x,arm.z);
+  if(h<1) return false;
+  let y=arm.y;
+  for(const b of CR.br || []){
+    const dx=Math.abs(C.x/FT-b.x)-b.sx/2, dz=Math.abs(C.z/FT-b.z)-b.sz/2;
+    if(dx>32 || dz>32) continue;
+    const k=1-smooth(6,32,Math.max(dx,dz)), gap=b.y0*FT-P.y;
+    if(gap>0) y+=Math.min(0,gap-5*FT-y)*k;
+    else y+=Math.max(0,gap+(b.sy+5)*FT-y)*k;
+  }
+  const test=(up,a)=>{
+    if(Math.abs(up)>.8*length) return false;
+    const scale=Math.sqrt(length*length-up*up)/h, co=Math.cos(a), sn=Math.sin(a);
+    _crTest.set(P.x+scale*(arm.x*co-arm.z*sn),P.y+up,P.z+scale*(arm.z*co+arm.x*sn));
+    if(!crFreeV(_crTest) || !crSees(_crTest,P)) return false;
+    C.copy(_crTest);
+    if(a) _look.lerp(P,Math.min(1,Math.abs(a)*1.6));
+    return true;
+  };
+  if(test(y,0) || test(0,0) || test(-.16*length,0) || test(.35*length,0)) return true;
+  for(let j=1; j<=4; j++){
+    const a=j*Math.PI/12;
+    if(test(y,a) || test(y,-a) || test(0,a) || test(0,-a)) return true;
+  }
+  return false;
+}
 function crCamShot(s, r, front, back, dt){
+  if(r && (s.type==='chase' || s.type==='finish')){
+    if(crTrack(s,r)){ s.cbad=0; return; }
+    // Even in a dead end never pin the camera in world space as the plane flies away.
+    crCamFix(rCam.position,r.P);
+    s.cbad=(s.cbad||0)+dt;
+    if(s.auto && s.cbad>.25) RACE.nextCut=Math.min(RACE.nextCut,RACE.clock);
+    return;
+  }
   if(crCamGuard(s, r, dt)) return;   // (the race's own rotation: held in the open, then a cut, never pulled through a tower)
   if(/^blimp/.test(s.type) && s.type !== 'blimpView' && BL.on){ _crAn.copy(BL.P); if(s.type === 'blimpGrid') _crAn.lerp(_pc, .5); }   // her shots: toward her (the grid's: halfway to the deck), never toward the deck or the plane
   else if(r && s.type !== 'results') _crAn.copy(r.P); else if(s.type === 'results' && RACE.finishers[0]) _crAn.copy(RACE.finishers[0].P);
@@ -22410,7 +22592,7 @@ if(/[?&]debug\b/.test(location.search)) window.__hangar = {
   faceInfo: ()=>cur && cur.face ? {style: cur.face.style, meshes: cur.face.meshes.length, vis: cur.face.meshes.filter(m=>m.visible).length, place: cur.facePlace, def: faceDefault(cur)} : {face: false, spec: !!(cur && cur.faceSpec)},
   faceSpots: ()=>cur && cur.faceSpec ? Object.keys(cur.faceSpec.eyeSpots).filter(k=>cur.faceSpec.eyeSpots[k]) : null,
   setEyes: k=>{ cur.facePlace = Object.assign(faceDefault(cur), cur.facePlace||{}, {eyes:k}); buildFace(cur); },
-  learnLevel: n=>{ LEARN.lvl = n; saveSet('hangar-mathlvl', String(n)); }, standings: ()=>standings().map(r=>({id: r.c.def.id, d: Math.round(r.d), D: Math.round(r.D), fin: r.finished})),
+  learnLevel: lnSelect, standings: ()=>standings().map(r=>({id: r.c.def.id, d: Math.round(r.d), D: Math.round(r.D), fin: r.finished})),
   raceInfo: ()=>({on: RACE.on, phase: RACE.phase, clock: RACE.clock, t: RACE.t, pr: renderer.getPixelRatio(), shot: RACE.shot && RACE.shot.type, finishers: RACE.finishers.length}),
   racers: ()=>RACE.racers.map(r=>({id: r.c.def.id, look: r.c.look || 0, draw: !!DRAW[r.c.def.id], stk: Object.keys(r.c.stkMesh || {}).filter(k=>r.c.stkMesh[k]).length, stkWant: Object.keys(getStickers(r.c)).length, stkV: Object.keys(r.c.stkV || {}).length})),
   paintInfo: ()=>getPaint(), frameGap: ()=>frameGap(performance.now()),
@@ -22506,7 +22688,7 @@ if(window.__hangar) Object.assign(window.__hangar, {
 if(window.__hangar) Object.assign(window.__hangar, {
   varietySim: o=>{ const keep = Object.assign({}, SV.m), out = [], lvs = [], L = lang;
     const forget = ()=>{ Object.keys(SV.m).forEach(k=>{ if(!svSynced(k)) delete SV.m[k]; }); WD.seen = null; WD.last = null; WD.prev = null; LEARN.kbag = null; LEARN.lastLead = null; LRN.prev = null; varietyForget(); };
-    if(o.type === 'beats') saveSet('hangar-beatlvl', String(o.lv)); if(o.type === 'numbers') saveSet('hangar-mathlvl', String(o.lv));
+    if(o.type === 'beats') saveSet('hangar-beatlvl', String(o.lv)); if(o.type === 'numbers') lnSelect(o.lv);
     if(o.type === 'words'){ saveSet('hangar-wordmode', o.mode || 'f'); saveSet('hangar-wordlvl', String(o.lv)); }
     saveSet('hangar-beatclr', '0');
     for(let r = 0; r < o.races; r++){ if(o.visits) forget();
