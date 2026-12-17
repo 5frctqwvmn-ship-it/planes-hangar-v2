@@ -12343,7 +12343,7 @@ function talkBand(){
   const H = stage.clientHeight || 1, sr = stage.getBoundingClientRect(), card = !$('rQ').hidden ? $('rQ') : !$('rW').hidden ? $('rW') : !$('rT').hidden ? $('rT') : null, bub = $('rBubble');
   const her = !!bub && !bub.hidden && bub.classList.contains('her');   // (her question sits over the card: the band ends above it)
   const top = $('rLap').getBoundingClientRect().bottom - sr.top + 10 + (bub && !bub.hidden && !her && !bub.classList.contains('below') ? bub.offsetHeight + 22 : card && !her ? 70 : 0);
-  const bot = (card ? card.getBoundingClientRect().top - sr.top - (card === $('rT') && !$('rtChip').hidden ? 40 : 0) - (her ? bub.offsetHeight + 22 : 0) : H) - 12;
+  const bot = (card ? card.offsetTop - (card === $('rT') && !$('rtChip').hidden ? 40 : 0) - (her ? bub.offsetHeight + 22 : 0) : H) - 12;
   return bot - top > 80 ? {top, bot, H} : {top: 0, bot: H, H};
 }
 /* the talk shot's framing (also the winner's at the end): close on the face from the front three-quarter, far enough back that most of
@@ -16202,7 +16202,7 @@ function bubbleFrame(){
   if(el.textContent !== txt) el.textContent = txt; if(el.hidden) el.hidden = false;
   const W2 = stage.clientWidth, H2 = stage.clientHeight, x = (_bb.x + 1)/2*W2, y = (1 - _bb.y)/2*H2, w = el.offsetWidth, h = el.offsetHeight;
   const sr = stage.getBoundingClientRect(), card = !$('rQ').hidden ? $('rQ') : !$('rW').hidden ? $('rW') : !$('rT').hidden ? $('rT') : null;
-  const top0 = $('rLap').getBoundingClientRect().bottom - sr.top + 10, bot0 = (card ? card.getBoundingClientRect().top - sr.top - (card === $('rT') && !$('rtChip').hidden ? 40 : 0) : H2) - 10, gap = 26;
+  const top0 = $('rLap').getBoundingClientRect().bottom - sr.top + 10, bot0 = (card ? card.offsetTop - (card === $('rT') && !$('rtChip').hidden ? 40 : 0) : H2) - 10, gap = 26;
   let ty = top0, below = false; if(y < ty + h + gap){ ty = Math.min(bot0 - h, y + gap*2.2); below = true; }   // above the plane, out of its way; under it only if the face is up top
   const tx = Math.max(8, Math.min(W2 - 8 - w, x - w/2));
   if(el.classList.contains('below') !== below) el.classList.toggle('below', below);
@@ -16213,7 +16213,9 @@ function bubbleHer(el, txt){ const card = !$('rQ').hidden ? $('rQ') : !$('rW').h
   if(el.dataset.k !== txt){ el.dataset.k = txt; el.innerHTML = `<i class="rb-her" aria-hidden="true">${BL_ICON}</i><span></span>`; el.lastChild.textContent = txt; }
   if(!el.classList.contains('her')){ el.classList.add('her'); el.classList.remove('below'); }
   const on = blTalkNow() === 1; if(el.classList.contains('on') !== on) el.classList.toggle('on', on); if(el.hidden) el.hidden = false;
-  const sr = stage.getBoundingClientRect(), W2 = stage.clientWidth, w = el.offsetWidth, h = el.offsetHeight, ct = card.getBoundingClientRect().top - sr.top;
+  // The bubble and card share the HUD. Use the resting layout position even on
+  // the first frame of the card's 40px slide, before the next WebGL frame arrives.
+  const W2 = stage.clientWidth, w = el.offsetWidth, h = el.offsetHeight, ct = card.offsetTop;
   el.style.transform = `translate(${((W2 - w)/2).toFixed(1)}px,${(ct - h - 12).toFixed(1)}px)`; }
 /* per frame while a plane talks: open its smile with the loudness of the voice */
 function talkFrame(){

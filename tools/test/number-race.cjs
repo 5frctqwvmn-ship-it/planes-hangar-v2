@@ -81,6 +81,15 @@ const {open}=require('./probe.cjs'), assert=require('node:assert/strict');
     await p.waitForFunction(()=>__hangar.shEval('LEARN.q?.live'),null,{timeout:20000});
     assert.equal(await app("LEARN.q.type==='add' && lnTouchEls().length===LEARN.q.n"),true);
     assert(await p.locator('.rq-eq').isVisible());
+    // Hold the first camera update across the whole entrance animation. The
+    // card moves up 40px before the next frame on a software renderer.
+    for(const [width,height] of [[844,390],[390,844]]){
+      await p.setViewportSize({width,height});
+      await app(`$('rQ').style.transform='translate(-50%,40px)';bubbleHer($('rBubble'),LEARN.q.bubble);$('rQ').style.transform=''`);
+      const gap=await app(`$('rQ').getBoundingClientRect().top-$('rBubble').getBoundingClientRect().bottom`);
+      assert(gap>=10 && gap<=14,'speaker overlap or drift at width '+width+': '+gap);
+    }
+    console.log('PASS card and speech bubble clearance on both phone layouts');
     if(process.env.CAPTURE) await p.screenshot({path:'/tmp/numbers-card.png'});
     const answer=ok=>app('(()=>{const q=LEARN.q; const b=[...$("rqAns").children].find(x=>(+x.textContent===q.n)==='+ok+'); b.click(); b.click()})()');
     await answer(true);
