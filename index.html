@@ -4466,7 +4466,7 @@ function voUnlock(ev){
   if(SC.on && !scaSoundOn()) return;   // Sky City with its speaker muted makes no sound: a tap in it must not wake the audio (closing it gives back what it suspended)
   try{ if(navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; }catch(e){}
   voKeepAlive();
-  const a = audio(); if(!a) return; audioOut();
+  const a = audio(true); if(!a) return; audioOut();
   try{ const b = a.createBuffer(1, 1, 22050), s = a.createBufferSource(); s.buffer = b; s.connect(a.destination); s.start(0); }catch(e){}
   if(SC.on && !(ev && ev.target && ev.target.closest && ev.target.closest('#cityClose'))) scaKick();   // Sky City opened from #city at startup: its sound starts with the first tap in it (not the one that closes it)
 }
@@ -4528,7 +4528,7 @@ function voClip(a, p, st, du){   // [the buffer to play, the offset in it] for t
    between them (cross-correlation; 1105 samples in Chromium, where a sliced line then matches the whole-pack decode sample for sample).
    Lines decoded recently stay in a small cache (VOS.max seconds); the next likely lines can be decoded ahead (voPrefetch). Anything
    unexpected (a pack that does not parse, a calibration that does not match, a slice the browser will not decode) turns this off for the
-   session and the pack is decoded whole as before (voPackFull); Bulldog's sung clip, which must stay sample-exact with the band, always is. */
+   session and the pack is decoded whole as before (voPackFull). The sung victory line uses the same calibrated timeline. */
 /* the blimp's packs (CM_PREF.blimp) stay whole: her calls start only when blCan finds every sentence ready in a pack, and a pack is small (20 to
    90 s; about 10 MB in all for a race of eight). Sliced, her hello at a race's start waited on its decode behind the course being built (1.9
    to 2.3 s late, measured) */
@@ -4558,7 +4558,7 @@ async function voCal(p){   // the lag, in decoded samples, of a bare slice again
     if(b2 < .995) return null;   // not the same sound: slices are off for the session
     return {L: L2, k, sr: A.sampleRate, c: b2}; })().catch(()=>null).then(c=>{ VOS.cal = c; if(!c) VOS.on = false; return c; });
   return VOS.calP; }
-/* the whole pack decoded as before ({pcm, ...}, voHold): the fallback, and Bulldog's song */
+/* the whole pack decoded as before ({pcm, ...}, voHold): fallback for uncalibrated or unsupported slices */
 function voPackFull(name){ VO.full = VO.full || {}; if(VO.full[name]) return VO.full[name];
   return (VO.full[name] = fetch('vo/' + name + '.mp3').then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(buf=>voDecode(buf,name)).then(x=>{ x = voHold(x); x.mb = x.length*(x.pcm ? 2 : x.numberOfChannels*4)/1e6; return x; }).catch(()=>{ delete VO.full[name]; return null; })); }
 const voLineKey = (p, st, du)=>p.name + '|' + st + '|' + du;
@@ -5121,7 +5121,9 @@ function envRegen(){ let pm = null; try{ pm = new T.PMREMGenerator(renderer);
    'suspended', so the race came back silent until a tap; it wakes here (not Sky City's muted speaker, which suspends it on purpose). The
    frame clock caps a step at 50 ms, so the time away jumps neither the race nor the camera. */
 function wakeUp(){ if(document.hidden) return; last = performance.now(); if(SC.on && !scaSoundOn()) return;
-  try{ if(actx && actx.state !== 'running' && actx.state !== 'closed'){ const p = actx.resume(); if(p && p.catch) p.catch(()=>{}); } }catch(e){} }
+  raceClock.sample = null; raceClock.stalled = 0;
+  if(VO.el?.paused && racePlaybackWanted()) voKeepAlive();
+  resumeAudio(actx, true); }
 document.addEventListener('visibilitychange', wakeUp); window.addEventListener('pageshow', wakeUp);
 function frame(now){
   requestAnimationFrame(frame);
@@ -5343,7 +5345,53 @@ function frameStep(now){
 
 /* ================= sounds ================= */
 let actx = null, WLQ = 0;   // WLQ: audio time until the game's own short sounds are over (Word Launch does not listen to them)
-function audio(){ if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } try{ if(actx && actx.state !== 'running' && actx.state !== 'closed') actx.resume(); }catch(e){} return actx; }
+// The engine bus asks for audio every frame. Limit blocked resumes, but never defer a tap.
+let resumeAfter = 0;
+function resumeAudio(a, gesture){
+  if(!a || a.state === 'running' || a.state === 'closed' || document.hidden || (SC.on && !scaSoundOn())) return;
+  const now = performance.now();
+  if(!gesture && now < resumeAfter) return;
+  resumeAfter = now + 1200;
+  try{ a.resume()?.catch(()=>{}); }catch(e){}
+}
+function audio(gesture = false){
+  if(!actx) try{
+    actx = new (window.AudioContext||window.webkitAudioContext)();
+    actx.addEventListener('statechange', raceAudioState);
+  }catch(e){}
+  resumeAudio(actx, gesture);
+  return actx;
+}
+const raceClock = {next:0, sample:null, stalled:0, cycling:false, retry:0};
+function racePlaybackWanted(){
+  return RACE.on && !RACE.prime && !document.hidden && SND.on && (VOL.music || VOL.engine || VOL.voice)
+    && !(SC.on && !scaSoundOn()) && WLM.st === 'off' && !WL.m?.listen;
+}
+function raceAudioState(){
+  if(actx.state === 'running') resumeAfter = 0;
+  if(!racePlaybackWanted() || raceClock.cycling) return;
+  if(VO.el?.paused) voKeepAlive();
+  resumeAudio(actx);
+}
+// An interrupted output can report "running" even though its clock stopped. Never infer
+// this from volume (a question or a quiet mix is valid). Keep the graph and its timeline.
+function raceAudioFrame(a){
+  const w = raceClock, now = performance.now();
+  if(now < w.next) return;
+  w.next = now + 1000;
+  if(!racePlaybackWanted() || a.state !== 'running' || w.cycling){
+    w.sample = null; w.stalled = 0; return;
+  }
+  if(VO.el?.paused) voKeepAlive();
+  if(a.currentTime !== w.sample){ w.sample = a.currentTime; w.stalled = 0; return; }
+  if(++w.stalled < 2 || now < w.retry) return;
+  w.cycling = true; w.retry = now + 15000; w.stalled = 0;
+  const done = ()=>{
+    w.cycling = false;
+    if(!document.hidden && !(SC.on && !scaSoundOn())) resumeAudio(a, true);
+  };
+  try{ a.suspend().then(done, done); }catch(e){ done(); }
+}
 function tone(freq, dur, type, vol, slide, delay){
   const a = audio(); if(!a) return;
   try{ const t0 = a.currentTime + (delay||0); const o = a.createOscillator(), g = a.createGain();
@@ -5523,6 +5571,7 @@ function blimpHum(){
 function blimpHumStop(){ const h = SND.hum; if(!h) return; SND.hum = null; sndStop(h); }
 /* races: one voice per racer, placed around the race camera; the blimp's engines (blimpHum) */
 function raceSound(dt){
+  if(actx) raceAudioFrame(actx);
   musicFrame();
   if(!actx || !SND.on){ blimpHumStop(); return; } const a = actx, now = a.currentTime, bus = sndBus(); if(!bus) return;
   const live = RACE.phase === 'intro' || RACE.phase === 'count' || RACE.phase === 'race' || (RACE.phase === 'results' && RACE.clock - RACE.phaseT < 8);
@@ -5535,7 +5584,7 @@ function raceSound(dt){
     sndSet(v, power, dist, closing, x/Math.max(40, dist)*1.4, now); });
   blimpHum();
 }
-function raceSoundStop(){ SND.voices.forEach(v=>sndStop(v)); SND.voices.clear(); blimpHumStop(); sndBusLevel(0); }
+function raceSoundStop(){ raceClock.sample = null; raceClock.stalled = 0; SND.voices.forEach(v=>sndStop(v)); SND.voices.clear(); blimpHumStop(); sndBusLevel(0); }
 /* the airport tour: the plane's own engine, with power from what it is doing */
 function tourSound(dt){
   if(!actx || !SND.on || !cur) return; const a = actx, now = a.currentTime;
@@ -12133,8 +12182,15 @@ async function farBuild(c){ if(c.far !== undefined || c.pair) return; c.far = nu
   c.far = m; }
 function farFree(c){ const m = c && c.far; if(m){ if(m.parent) m.parent.remove(m); m.traverse(o=>{ if(o.isMesh){ o.geometry.dispose(); o.material.dispose(); } }); } if(c) c.far = undefined; }
 const farKeep = r=>(RACE.shot && RACE.shot.r === r) || (WM.r === r && !WM.done) || RACE.talk === (r.who || r.c.def.id) || (LEARN.q && LEARN.spk === r) || (WL.m && WL.r === r) || (RACE.phase === 'results' && RACE.finishers[0] === r) || SHOW.c === r.c;
+// A finish cut widens the shot even for nearby racers. Their distant traffic meshes
+// omit numbers and graphics. Keep the real livery on readable finishers, with hysteresis.
+function finishDetail(r, px){
+  if(px < (r.farOn ? 36 : 28) || RACE.phase !== 'race') return false;
+  if(r.finished !== null) return RACE.t - r.finished < 1.5;
+  return r.D - r.d < 1200;
+}
 function farFrame(r){ const f = r.c.far; if(!f) return; if(f.parent !== r.root){ r.root.add(f); f.visible = false; r.farOn = false; }   // (each race has new roots)
-  const px = r.c.size*DET.focal/Math.max(1, rCam.position.distanceTo(r.P)), far = FAR.on && !(rCourse && rCourse.city) && !farKeep(r) && px < (r.farOn ? FAR.back : FAR.px);
+  const px = r.c.size*DET.focal/Math.max(1, rCam.position.distanceTo(r.P)), far = FAR.on && !(rCourse && rCourse.city) && !farKeep(r) && px < (r.farOn ? FAR.back : FAR.px) && !finishDetail(r, px);
   if(far !== !!r.farOn){ r.farOn = far; r.piv.visible = !far; f.visible = far; } }
 /* the Concorde's nose (droop): the pivot's angle is ang*(1 - gear); the decals (eyes, smile, stickers) that sit on the nose turn with it about the same hinge */
 const DROOP_FORCE = {v: null};   // debug: 1 forces the nose fully down, 0 up (null: the gear decides)
@@ -15536,17 +15592,29 @@ function gsPlay(){ if(WL.m || !SND.on) return; const a = audio(); if(!a) return;
     if(SCA.on && SCA.mus) SCA.mus.gain.setTargetAtTime(SCA_MIX.music*VOL.music*.15, a.currentTime, .25); }catch(e){} }
 /* his voice, in time with the band: t1 is the band's first note (audio time). His race pack is usually in already (the solo show waits for it, a race
    asks for the likely winners' at the last lap); one still on its way starts him late, in step (the clip from where the band is), or not at all near its end */
-function gsWarm(r){ const pk = planeRacePack(r); return voIndex().then(idx=>pk && idx && (idx.clips[lang + '|' + GS_SING.key] || []).some(e=>e[0] === pk) ? voPackFull(pk) : null).catch(()=>null); }   // a singer's whole race pack ahead of his song (gsSing)
+// Red Arrow shares the race pack but has no anthem. Only warm the actual singer's line.
+// voLine shares in-flight slices, preserves the clip offset and falls back on unsupported decoders.
+async function gsSong(r, L){
+  if(r.c.def.id !== 'dh88' || !SND.on || VOL.voice <= 0) return null;
+  const pk = planeRacePack(r, L), idx = pk && await voIndex(L);
+  const clip = idx && (idx.clips[L + '|' + GS_SING.key] || []).find(e=>e[0] === pk);
+  const pack = clip && await voPack(pk);
+  if(!pack) return null;
+  const [buffer, offset] = await voLine(actx, pack, clip[1], clip[2]);
+  return {buffer, offset, duration:clip[2]};
+}
+function gsWarm(r){ return gsSong(r, lang).catch(()=>null); }
 function gsSing(a, t1){ const r = GS.r, L = lang, tok = ++GS.sTok; if(!r || VOL.voice <= 0) return; const pk = planeRacePack(r, L); if(!pk) return;
-  GS.st.sing = {want: +t1.toFixed(3), pack: pk};
-  Promise.all([voIndex(), voPackFull(pk)]).then(([idx, p])=>{ const c = idx && p && (idx.clips[L + '|' + GS_SING.key] || []).find(e=>e[0] === pk);   // (the whole pack, as before: sample-exact with the band; section "speech line by line")
-    if(!c || tok !== GS.sTok || GS.r !== r || !GS.bus || !SND.on){ if(GS.st && GS.st.sing) GS.st.sing.miss = !c ? 'clip' : 'gone'; return; }
-    const at = t1 - GS_SING.lead, now = a.currentTime + .03, skip = Math.max(0, now - at); if(skip > c[2] - 1.5){ GS.st.sing.miss = 'late'; return; }
-    try{ const [b, off] = voClip(a, p, c[1], c[2]), src = a.createBufferSource(), g = a.createGain(); g.gain.value = VOL.voice; src.buffer = b; src.connect(g); g.connect(audioOut() || a.destination);
-      src.start(at + skip, off + skip, c[2] - skip); const end = at + c[2]; GS.sing = {src, g, end};
+  const status = GS.st.sing = {want: +t1.toFixed(3), pack: pk};
+  gsWarm(r).then(line=>{
+    if(!line || tok !== GS.sTok || GS.r !== r || !GS.bus || !SND.on || VOL.voice <= 0){ status.miss = !line ? 'clip' : 'gone'; return; }
+    const {buffer:b, offset:off, duration} = line;
+    const at = t1 - GS_SING.lead, now = a.currentTime + .03, skip = Math.max(0, now - at); if(skip > duration - 1.5){ status.miss = 'late'; return; }
+    try{ const src = a.createBufferSource(), g = a.createGain(); g.gain.value = VOL.voice; src.buffer = b; src.connect(g); g.connect(audioOut() || a.destination);
+      src.start(at + skip, off + skip, duration - skip); const end = at + duration; GS.sing = {src, g, end};
       GS.bus.gain.setTargetAtTime(GS_TUNE.vol*Math.max(.35, VOL.music)*GS_SING.duck, a.currentTime, .05);   // the band a step back while he sings
       if((VO.until || 0) < end){ VO.from = at + skip; VO.until = GS.vu = end; VO.prio = Math.max(VO.prio || 0, 5); VO.who = VO.cmWho = null; }   // a voice is on: the blimp and the planes' banter wait, the engines and the race music duck (as for any line; nobody else's mouth or chip)
-      Object.assign(GS.st.sing, {at: +(at + skip).toFixed(3), skip: +skip.toFixed(3), dur: c[2], lead: GS_SING.lead}); }catch(e){} }); }
+      Object.assign(status, {at: +(at + skip).toFixed(3), skip: +skip.toFixed(3), dur: duration, lead: GS_SING.lead}); }catch(e){} }); }
 const gsDuck = ()=>!!(GS.bus && actx && actx.currentTime < GS.till);   // musicFrame: the rock loop low while the band plays
 const gsWinKind = r=>{ const W = WM; return W.r === r && W.run === RACE.run && W.def && W.def.line && talkLine(r, W.def.line).length ? W.def.line : 'win'; };   // celebrate: the show's own cheer (recorded lines), else the usual
 /* the Union Jack (2:1): blue, the white saltire, the red saltire counterchanged (in the hoist's upper quarter the broad white is on top), the white cross, the red cross */
