@@ -1,4 +1,5 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>@media(max-width:640px){[id=hawkCompare]{top:calc(env(safe-area-inset-top) + 168px)!important;min-height:42px!important;padding:8px 13px!important}}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>@media(max-width:640px){[id=hawkCompare]{top:calc(env(safe-area-inset-top) + 168px)!important;min-height:42px!important;padding:8px 13px!important}}</style><link rel="stylesheet" href="cargo.css">
+</head><body>
 <title>The Planes Hangar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -711,7 +712,7 @@
   .hd-chip.lit{background:#ffe9a8}.hd-chip.real{background:#b9e769}
   .hd-end{display:flex;gap:8px;width:100%;justify-content:center}.hd-end .btn{flex:1 1 0;min-width:0;font-size:16px;padding-left:6px;padding-right:6px;line-height:1.1}
   .lsheet{max-height:92%}
-  .ls-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 14px 18px;overflow:auto;overscroll-behavior:contain}
+  .ls-grid{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(max-content,auto);gap:10px;padding:4px 14px 18px;overflow:auto;overscroll-behavior:contain}
   .ls-card{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:118px;border:0;border-radius:20px;padding:12px 12px 10px;text-align:left;cursor:pointer;background:#eef5ee;box-shadow:0 2px 8px rgba(0,0,0,.12);font-family:var(--body);color:var(--ink);touch-action:manipulation}
   .ls-card .ls-ic{font-size:34px;line-height:1}
   .ls-card b{font:800 18px/1.1 var(--display)}.ls-card small{font:600 12.5px/1.25 var(--body);color:var(--ink-2)}
@@ -1023,6 +1024,9 @@
     <p class="hs-foot" id="hsFoot"></p>
   </div>
 </main>
+<div id="cargoGame" role="dialog" aria-modal="true" aria-label="Load the Cargo" hidden></div>
+<script src="cargo-art.js"></script>
+<script src="cargo.js"></script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -4876,11 +4880,12 @@ function syncUI(){
   try{ soloBtnSync(); showBtnSync(); }catch(e){}   // the hangar's Win show and Open up! buttons (a mode change: the Win show goes straight from the hangar to a race, where the hangar's frame no longer syncs them; not yet declared at the very start) (section "win show from the hangar")
   if(NAV.hold) return;
   $('designBtn').setAttribute('aria-expanded', !!studioTab);
-  const want = ({city:1, story:1, hide:1, field:0, home:0, tour:0, build:1, design:1, race:1, racing:1, busy:1, ce:2})[m] + ($('hangarSheet').hidden ? 0 : 1) + ($('learnSheet').hidden ? 0 : 1);
+  const want = ({city:1, story:1, hide:1, field:0, home:0, tour:0, build:1, design:1, race:1, racing:1, busy:1, ce:2})[m] + ($('hangarSheet').hidden ? 0 : 1) + ($('learnSheet').hidden ? 0 : 1) + ($('cargoGame').hidden ? 0 : 1);
   while(NAV.depth < want && navPush());
   while(NAV.depth > want) navPop();
 }
 function closeTop(){
+  if(!$('cargoGame').hidden) return cargo.back();
   if(RACE.loading) return;
   if(SC.on) return scClose();
   if(HD.on) return hdBack();
@@ -4929,6 +4934,7 @@ $('lang-en').addEventListener('click', ()=>setLang('en'));
 $('lang-es').addEventListener('click', ()=>setLang('es'));
 document.addEventListener('keydown', e=>{ if(e.target && e.target.tagName === 'INPUT') return; const m = app.dataset.mode;
   if(e.key==='Escape'){ closeTop(); return; }
+  if(!$('cargoGame').hidden) return;
   if(m !== 'home' && m !== 'build' && m !== 'tour') return;
   if(e.key==='ArrowRight') primary(); if(e.key==='ArrowLeft' && step>0 && m === 'build') goTo(step-1); });
 
@@ -5250,7 +5256,7 @@ function hangarQuality(ms,gap){
   if(Math.abs(pr-HANGAR_PR)>.01){ HANGAR_PR=pr; renderer.setPixelRatio(pr) }
 }
 function frameStep(now){
-  if((document.hidden||$('pilot').open)&&!window.__nopace)return;
+  if(!$('cargoGame').hidden||((document.hidden||$('pilot').open)&&!window.__nopace))return;
   if(RACE.prime){
     if(renderer.getContext().isContextLost())return;
     try{ racePrimeFrame(now); }catch(e){ endRace(); throw e; }
@@ -19583,23 +19589,25 @@ function hdRefresh(){ if(!HD.on) return; hdHead(); if(HD.phase === 'find'){ hdFi
    closes (LSH.back). The sheet opens and closes without calling syncUI in between, so the history depth never goes down and up in one tap. */
 Object.assign(UI.en, {lrnTitle:'Learn', lrnBtn:'Learn', lsClose:'Close', lsStoryH:'Picture stories to listen to and tell.', lsHideH:'Find the planes, then hide one and say where.'});
 Object.assign(UI.es, {lrnTitle:'Aprende', lrnBtn:'Aprende', lsClose:'Cerrar', lsStoryH:'Cuentos con dibujos para escuchar y contar.', lsHideH:'Encuentra los aviones y luego esconde uno y di dónde.'});
-const LS_CARDS = [['story', u=>u.stTitle, u=>u.lsStoryH, '📖'], ['hide', u=>u.hdTitle, u=>u.lsHideH, '🔎'], ['numbers', u=>u.numberRace, u=>u.numHint, '🔢'], ['words', u=>u.wordRace, u=>u.wordHint, '🗣️'], ['letters', u=>u.ltName, u=>u.ltHint, '🔤'], ['beats', u=>u.beatRace, u=>u.beatHint, '<svg viewBox="0 0 60 40" width="48" height="32" aria-hidden="true"><path d="M2 15h8M0 21h9M2 27h7" stroke="#b9a3dd" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="16" cy="21" rx="8" ry="16" fill="none" stroke="#f77f00" stroke-width="4.5"/><g transform="translate(13 4)"><path d="M3 18 L38 13 Q46 14.5 46 17 Q46 19.5 38 21 L3 19.5 Z" fill="#e63946" stroke="#2d3436"/><path d="M17 17.5 L26 6 L30 6 L27 17.5 Z" fill="#e63946" stroke="#2d3436"/><path d="M4 18 L2 8 L7 8 L10 17.5 Z" fill="#e63946" stroke="#2d3436"/></g><path d="M16 5a8 16 0 0 1 0 32" fill="none" stroke="#f77f00" stroke-width="4.5"/></svg>'], ['tower', u=>u.towerRace, u=>u.towerHint, '🗼'], ['radio', u=>UI.en.roName, u=>UI.en.roHint, '<svg viewBox="0 0 60 40" width="48" height="32" aria-hidden="true"><rect x="4" y="14" width="22" height="22" rx="4" fill="#f77f00" stroke="#2d3436" stroke-width="2"/><circle cx="12" cy="25" r="4.5" fill="#fff3c4" stroke="#2d3436" stroke-width="1.6"/><path d="M19 20h4M19 25h4M19 30h4" stroke="#2d3436" stroke-width="1.8" stroke-linecap="round"/><path d="M21 14 L24 4 L19 8 L25 1" fill="none" stroke="#2d3436" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25.5" cy="1.8" r="1.8" fill="#e63946"/><g transform="translate(31 9) rotate(-12)"><path d="M2 12 L24 9 Q28 10 28 12 Q28 14 24 15 L2 13.5 Z" fill="#9aa3aa" stroke="#2d3436"/><path d="M11 11.5 L17 3 L20 3 L18 11.5 Z" fill="#4ea8de" stroke="#2d3436"/><path d="M3 12 L1 6 L5 6 L7 11.5 Z" fill="#9aa3aa" stroke="#2d3436"/></g><g transform="translate(33 22) rotate(-12)"><path d="M2 12 L24 9 Q28 10 28 12 Q28 14 24 15 L2 13.5 Z" fill="#9aa3aa" stroke="#2d3436"/><path d="M11 11.5 L17 3 L20 3 L18 11.5 Z" fill="#ff9f1c" stroke="#2d3436"/><path d="M3 12 L1 6 L5 6 L7 11.5 Z" fill="#9aa3aa" stroke="#2d3436"/></g></svg>'], ['city', u=>u.cityBtn, u=>u.cityHint, '<svg viewBox="0 0 48 32" width="48" height="32" aria-hidden="true"><rect x="0" y="0" width="48" height="32" rx="6" fill="#141a33"/><path d="M4 32V16h7v16M13 32V7h9v25M24 32V12h7v20M33 32V18h6v14M41 32V10h5v22" fill="#2a3358"/><path d="M15 10h2M19 10h1M15 14h1M18 14h2M15 18h2M19 22h1M26 15h2M26 19h1M29 23h1M43 13h1M43 17h1M6 20h2M35 22h2" stroke="#ffd27a" stroke-width="1.6"/><path d="M27 6l9-2.5 5 .5-3 1.5-6 1.4 1.5 2-1.6.4-2.3-1.8-2.6.6z" fill="#fff"/><circle cx="41.5" cy="4.5" r="1" fill="#ff5050"/></svg>']];
+const LS_CARDS = [['cargo', ()=> 'Load the Cargo', ()=> 'Tap shapes and fill the plane.', '📦'], ['story', u=>u.stTitle, u=>u.lsStoryH, '📖'], ['hide', u=>u.hdTitle, u=>u.lsHideH, '🔎'], ['numbers', u=>u.numberRace, u=>u.numHint, '🔢'], ['words', u=>u.wordRace, u=>u.wordHint, '🗣️'], ['letters', u=>u.ltName, u=>u.ltHint, '🔤'], ['beats', u=>u.beatRace, u=>u.beatHint, '<svg viewBox="0 0 60 40" width="48" height="32" aria-hidden="true"><path d="M2 15h8M0 21h9M2 27h7" stroke="#b9a3dd" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="16" cy="21" rx="8" ry="16" fill="none" stroke="#f77f00" stroke-width="4.5"/><g transform="translate(13 4)"><path d="M3 18 L38 13 Q46 14.5 46 17 Q46 19.5 38 21 L3 19.5 Z" fill="#e63946" stroke="#2d3436"/><path d="M17 17.5 L26 6 L30 6 L27 17.5 Z" fill="#e63946" stroke="#2d3436"/><path d="M4 18 L2 8 L7 8 L10 17.5 Z" fill="#e63946" stroke="#2d3436"/></g><path d="M16 5a8 16 0 0 1 0 32" fill="none" stroke="#f77f00" stroke-width="4.5"/></svg>'], ['tower', u=>u.towerRace, u=>u.towerHint, '🗼'], ['radio', u=>UI.en.roName, u=>UI.en.roHint, '<svg viewBox="0 0 60 40" width="48" height="32" aria-hidden="true"><rect x="4" y="14" width="22" height="22" rx="4" fill="#f77f00" stroke="#2d3436" stroke-width="2"/><circle cx="12" cy="25" r="4.5" fill="#fff3c4" stroke="#2d3436" stroke-width="1.6"/><path d="M19 20h4M19 25h4M19 30h4" stroke="#2d3436" stroke-width="1.8" stroke-linecap="round"/><path d="M21 14 L24 4 L19 8 L25 1" fill="none" stroke="#2d3436" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25.5" cy="1.8" r="1.8" fill="#e63946"/><g transform="translate(31 9) rotate(-12)"><path d="M2 12 L24 9 Q28 10 28 12 Q28 14 24 15 L2 13.5 Z" fill="#9aa3aa" stroke="#2d3436"/><path d="M11 11.5 L17 3 L20 3 L18 11.5 Z" fill="#4ea8de" stroke="#2d3436"/><path d="M3 12 L1 6 L5 6 L7 11.5 Z" fill="#9aa3aa" stroke="#2d3436"/></g><g transform="translate(33 22) rotate(-12)"><path d="M2 12 L24 9 Q28 10 28 12 Q28 14 24 15 L2 13.5 Z" fill="#9aa3aa" stroke="#2d3436"/><path d="M11 11.5 L17 3 L20 3 L18 11.5 Z" fill="#ff9f1c" stroke="#2d3436"/><path d="M3 12 L1 6 L5 6 L7 11.5 Z" fill="#9aa3aa" stroke="#2d3436"/></g></svg>'], ['city', u=>u.cityBtn, u=>u.cityHint, '<svg viewBox="0 0 48 32" width="48" height="32" aria-hidden="true"><rect x="0" y="0" width="48" height="32" rx="6" fill="#141a33"/><path d="M4 32V16h7v16M13 32V7h9v25M24 32V12h7v20M33 32V18h6v14M41 32V10h5v22" fill="#2a3358"/><path d="M15 10h2M19 10h1M15 14h1M18 14h2M15 18h2M19 22h1M26 15h2M26 19h1M29 23h1M43 13h1M43 17h1M6 20h2M35 22h2" stroke="#ffd27a" stroke-width="1.6"/><path d="M27 6l9-2.5 5 .5-3 1.5-6 1.4 1.5 2-1.6.4-2.3-1.8-2.6.6z" fill="#fff"/><circle cx="41.5" cy="4.5" r="1" fill="#ff5050"/></svg>']];
 function lsRender(){
   $('familyLink').hidden=$('qualityLabel').hidden=!grownUpOn();
   $('practiceStart').hidden=lang!=='en';
   syncGrownUpUI();
   const u = UI[lang], gu = grownUpOn(); $('lsTitle').textContent = u.lrnTitle; $('lsClose').setAttribute('aria-label', u.lsClose);
   const grownOnly = new Set(['tower', 'radio', 'city', 'flags']);
-  const cards = LS_CARDS.filter(c=>((c[0] !== 'beats' && c[0] !== 'radio' && c[0] !== 'letters') || lang === 'en') && (gu || !grownOnly.has(c[0])));
+  const cards = LS_CARDS.filter(c=>((c[0] !== 'cargo' && c[0] !== 'beats' && c[0] !== 'radio' && c[0] !== 'letters') || lang === 'en') && (gu || !grownOnly.has(c[0])));
   $('lsGrid').innerHTML = cards.map(c=>`<button class="ls-card c-${c[0]}" data-id="${c[0]}"><span class="ls-ic" aria-hidden="true">${c[3]}</span><b>${escHTML(c[1](u))}</b><small>${escHTML(c[2](u))}</small></button>`).join('') +
     `<button class="ls-card" data-id="grownup" style="grid-column:1/-1;background:#eef1f6;opacity:.85"><b>${gu ? 'Grown-Up Options: ON' : 'Grown-Up Options'}</b><small>${gu ? 'Showing Control Tower, Radio Out, Sky City, Spanish & advanced levels' : 'Unlock Control Tower, Radio Out, Sky City, Spanish & Levels 9-12'}</small></button>`;
 }
 installPilot({$,audio,stop:voStop,say,chime:()=>sfx.chime(),log:pgLog,shuffle:lnShuffle,reduce});
+const cargo=installCargo($('cargoGame'),{app,audio:()=>audio(true),out:audioOut,volume:()=>SND.on?VOL.voice:0,sync:syncUI,leave:syncUI});
 function lsShow(){ closeHangar(); $('scrim').hidden = false; $('learnSheet').hidden = false; lsRender(); }
 function lsOpen(){ audio(); sfx.pop(); lsShow(); syncUI(); say([UI[lang].lrnTitle]); }
 function lsClose(noSync){ if($('learnSheet').hidden) return; $('learnSheet').hidden = true; $('scrim').hidden = true; if(!noSync) syncUI(); }
 function lsReturn(){ if(LSH.back){ LSH.back = false; lsShow(); } }   // a 2D mode closed: come back to the sheet (the caller runs syncUI)
 function lsGo(id){
+  if(id==='cargo'){ voStop(); cargo.open(); return; }
   const u = UI[lang]; sfx.pop(); const card = LS_CARDS.find(c=>c[0] === id);
   if(id === 'story'){ lsClose(true); LSH.back = true; stOpen(); }
   else if(id === 'hide'){ lsClose(true); LSH.back = true; hdOpen(); }
@@ -22954,7 +22962,7 @@ if(hawkQuery.has('meter')){
   const samples=[];
   function meter(now){
     requestAnimationFrame(meter);
-    const hidden=!!(document.hidden||ST.on||HD.on||$('pilot').open||RACE.prime||RACE.loading||!$('loading').hidden);
+    const hidden=!!(document.hidden||ST.on||HD.on||$('pilot').open||!$('cargoGame').hidden||RACE.prime||RACE.loading||!$('loading').hidden);
     const sectionName=hidden?'':RACE.on?RACE.phase:SC.on?'city':FIELD.on?'field':flight.mode;
     const gap=frameGap(now), limit=gap===Infinity?'paused':gap===0?'active':Math.round(1000/gap)+(sectionName==='parked'?' idle':' target');
     const reused=sectionName==='parked'&&still.valid&&now-still.reusedAt<350;

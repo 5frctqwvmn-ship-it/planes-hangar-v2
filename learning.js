@@ -65,7 +65,7 @@ window.FlightLog=(()=>{
     }
     return [...groups.values()]
   }
-  function first(e){return ['letter','reading','pair','num'].includes(e.g)&&e.try===1&&typeof e.ok==='boolean'&&!e.skip&&!e.abandoned&&!e.count&&(!e.action||e.action==='answer')}
+  function first(e){return ['letter','reading','pair','num','cargo'].includes(e.g)&&e.try===1&&typeof e.ok==='boolean'&&!e.skip&&!e.abandoned&&!e.count&&(!e.action||e.action==='answer')}
   function profile(kind,all=rows()){
     const set=all.filter(({e})=>e.v===2&&e.g==='reading'&&e.kind===kind&&first(e)).slice(-24);
     const words=new Set(set.map(r=>r.e.word)),visits=new Set(set.map(r=>r.sid));

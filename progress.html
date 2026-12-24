@@ -48,7 +48,7 @@ function render(){
  el('status').textContent=sessions.length?sessions.length+' saved sessions · '+all.length+' events in this browser':'No sessions found. Use the same browser and site where you play.';
  line('recent',new Set(selected.map(r=>r.sid)).size+' sessions · '+first.length+' first answers · '+events.filter(e=>e.skip).length+' skips · '+events.filter(e=>e.abandoned).length+' abandoned');
  const retries=events.filter(e=>typeof e.ok==='boolean'&&e.try>1&&!e.skip&&(!e.action||e.action==='answer'));
- line('recent',retries.length+' retries · '+events.filter(e=>e.action==='replay').length+' Word Pilot replays');
+ line('recent',retries.length+' retries · '+events.filter(e=>e.action==='replay').length+' replays');
  for(const [day,rr] of groups(selected,r=>new Date(r.time).toLocaleDateString()).reverse().slice(0,7)){
   const a=rr.map(x=>x.e).filter(L.first);line('recent',day+' · '+(a.length?fraction(a)+' first picks correct':'Activity without scored picks'))
  }
