@@ -55,6 +55,7 @@
   .char b{font-weight:600;color:var(--teal)}
   .info .more{position:absolute;right:6px;top:6px;width:44px;height:44px;border-radius:12px;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--ink-2)}
   .info .more[aria-expanded="true"]{background:#eef0ea;color:var(--ink)}
+  #crewLink{align-self:flex-start;background:#f8c449;color:#172d42;min-height:44px;padding:10px 16px;border-radius:12px;font:700 16px var(--display);text-decoration:none}
   #kingRadio{flex:none;align-self:flex-start;min-height:44px;background:#056338;color:white;border:0;border-radius:12px;font:700 16px var(--display);padding:8px 18px;cursor:pointer}
   .info-more{margin-top:6px;display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow:auto;-webkit-user-select:text;user-select:text}
   .note{font-size:13px;color:var(--ink-2);margin:0;max-width:70ch}
@@ -691,6 +692,8 @@
   .hd-scene .hpi.wig{animation:hdWig .5s ease-in-out 2}
   .hd-scene .hpi.hop{animation:hdHop .9s cubic-bezier(.3,.7,.4,1) both}
   .fl-learn{position:absolute;left:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);pointer-events:auto;display:flex;align-items:center;gap:7px;min-height:48px;padding:0 16px 0 12px;border-radius:24px;border:0;background:var(--glass);box-shadow:0 2px 10px rgba(0,0,0,.14);font:800 15px var(--body);color:var(--ink);cursor:pointer;touch-action:manipulation}
+  #fieldCrew{left:auto;right:74px;text-decoration:none}
+  @media(max-width:363px){#fieldCrew{padding:0 12px}#fieldCrew span{display:none}}
   .fl-learn svg.i{width:26px;height:26px}
   /* Sky City (section "sky city"): a start-screen button (top right: on the start screen the sound and language buttons sit top left); in the city only a close button and a small name label show */
   .fl-race{position:absolute;right:calc(var(--sr) + 12px);top:calc(var(--st) + 10px);pointer-events:auto;display:flex;align-items:center;gap:8px;min-height:54px;padding:0 18px 0 12px;border-radius:18px;border:0;background:var(--mustard);color:#1c2426;box-shadow:0 3px 12px rgba(0,0,0,.24);font:900 18px var(--display);cursor:pointer;touch-action:manipulation}   /* the start screen's Race now! (fieldRaceNow; Sky City stays in the plane list and the course list) */
@@ -803,6 +806,7 @@
     <div class="overlay" id="tags"></div>
     <div class="fieldui" id="fieldUI"><div class="overlay" id="fieldTags"></div><div class="fhead" id="fieldHead"></div><div class="fload" id="fieldLoad" hidden></div>
       <button class="iconbtn flist" id="fieldList"><svg class="i" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h14"/></svg></button>
+      <a class="fl-learn" id="fieldCrew" href="crew.html" aria-label="Ground crew"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 16V9h2V5h7l2 6v5M3 11h11M8 6v5M17 4v15h5"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="18" r="2"/></svg><span>Ground crew</span></a>
       <button class="fl-learn" id="fieldLearn" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24"><path d="M12 7C10 5.4 7 4.9 3.5 5.4v12.6c3.5-.5 6.5 0 8.5 1.6 2-1.6 5-2.1 8.5-1.6V5.4C17 4.9 14 5.4 12 7z"/><path d="M12 7v12.6"/><path d="M16.2 8.6l.7 1.5 1.6.2-1.2 1.1.3 1.6-1.4-.8-1.4.8.3-1.6-1.2-1.1 1.6-.2z" stroke-width="1.1"/></svg><span id="fieldLearnTxt"></span></button>
       <button class="fl-race" id="fieldRace"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22V3"/><path d="M5 4h15v10H5"/><path d="M5 4h3.75v3.33H5zM12.5 4h3.75v3.33H12.5zM8.75 7.33h3.75v3.33H8.75zM16.25 7.33H20v3.33h-3.75zM5 10.67h3.75V14H5zM12.5 10.67h3.75V14H12.5z" fill="currentColor" stroke="none"/></svg><span id="fieldRaceTxt"></span></button></div>
     <div class="ffade" id="fieldFade"></div>
@@ -893,7 +897,7 @@
     <h1 id="h1"></h1>
     <p class="char" id="char"></p>
     <button class="more" id="infoMore" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
-    <div class="info-more" id="infoBody" hidden><button id="kingRadio" type="button" hidden></button><p class="note" id="note"></p><p class="spec" id="spec"></p><p class="foot" id="foot"></p></div>
+    <div class="info-more" id="infoBody" hidden><button id="kingRadio" type="button" hidden></button><a id="crewLink" href="crew.html">Ground crew</a><p class="note" id="note"></p><p class="spec" id="spec"></p><p class="foot" id="foot"></p></div>
   </section>
 
   <section class="buildsheet" id="buildSheet" aria-live="polite">
@@ -1042,6 +1046,7 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/DecalGeometry.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Sky.js"></script>
+<script src="ground-crew.js"></script>
 <script src="littleking.js"></script>
 <script src="pilot.js"></script>
 <script src="learning.js"></script>
@@ -4865,6 +4870,12 @@ function render(){
   $('char').textContent = d.character ? d.name : '';
   $('note').textContent = d.note ? d.note[lang] : '';
   $('note').hidden = !d.note;
+  const crewName=lang==='es'?'Equipo de tierra':'Ground crew';
+  $('fieldCrew').querySelector('span').textContent=crewName;
+  $('fieldCrew').setAttribute('aria-label',crewName);
+  $('fieldCrew').href=lang==='es'?'crew.html?lang=es':'crew.html';
+  $('crewLink').textContent=lang==='es'?'Equipo de tierra':'Meet the ground crew';
+  $('crewLink').href='crew.html?plane='+encodeURIComponent(d.id)+(lang==='es'?'&lang=es':'');
   $('kingRadio').hidden=d.id!=='littleking'||lang!=='en';
   if($('kingRadio').hidden)radioOff();
   $('pickName').textContent = d.character; $('pickChar').textContent = d.short; $('pickBtn').setAttribute('aria-label', `${u.pickPlane}: ${d.character}`); if(typeof syncGrownUpUI === 'function') syncGrownUpUI();
@@ -10731,9 +10742,7 @@ function skCarrierBag(len, beam, D, dk, o){ o = o || {}; const b = new LBag(), F
    grandstands. Six of this game's own designs (no film character's shape, colours or name; nothing on screen names them): a
    forklift, a fuel truck, a pushback tug, a baggage tractor with a cart, an airport fire truck and a catering truck, each with
    windshield eyes and a smile drawn by the planes' own face painters (drawEyesJoined, drawMouth). Built in code with bkKit's
-   surfaces like the planes (smooth rounded superellipsoid bodies, turned tyres with tread, hubs, mirrors, lamps), not from
-   model files: the CC0 car kits reachable from here (Kenney's) are faceted low-poly and have no forklift, tug, fuel or
-   catering truck. Memory: one 512 px canvas atlas (panel seams and grime, hazard stripes, tread, hubs, grilles, lamps, a
+   surfaces like the planes. The forklift uses the adapted SimReady chassis when available (LICENSES/GROUND.md). Memory: one 512 px canvas atlas (panel seams and grime, hazard stripes, tread, hubs, grilles, lamps, a
    roundel, the eyes and the mouths), one material, one geometry per type and per moving part, shared by every copy and every
    crowd (an instanced mesh per type per crowd); built with the course life and freed with it (lifeFree). ===== */
 const GC_LIST = ['fork', 'fuel', 'tug', 'bag', 'fire', 'cat'];
@@ -10775,6 +10784,7 @@ function gcAtlas(theme){ const cv = document.createElement('canvas'); cv.width =
   /* a smile per type, on that type's own paint */
   { const mC = document.createElement('canvas'); mC.width = 256; mC.height = 128; drawMouth(mC.getContext('2d'), 'friendly');
     GC_LIST.forEach(k=>{ const [x0, y0, w, h] = GC_REG['m_' + k]; c.fillStyle = GC_MOUTH[k]; c.fillRect(x0, y0, w, h); c.drawImage(mC, x0 + 6, y0 + 4, w - 12, h - 8); }); }
+  c.fillStyle="#fff"; c.fillRect(482,485,30,27);
   return cv; }
 /* a livery over the base atlas: the paint region keeps its seams and takes stencils/panels/dust; the door decal, hazard bumper and tyre are redrawn */
 function gcLivery(c, th, R){ const rg = k=>GC_REG[k];
@@ -10848,8 +10858,17 @@ function gcKit(){ if(LF.gc) return LF.gc;
   const arm = (fn, at)=>{ const keep = parts; parts = []; fn(); const a = {parts, at}; parts = keep; return a; };
   const dk = '#2c3036', mg = '#5a626c', blk = '#1d1f23', wh = '#f4f4f0', chrome = '#c9d0d6';
 
-  /* 1. the forklift: sunny yellow, a dark counterweight with hazard stripes, the overhead guard, the mast; the forks lift (arm) */
-  { const Y = '#ffb525';
+  /* 1. Pip, with the original yellow lift as a fallback while the model loads. */
+  if(GroundCrew.ready){
+    // Use the same two instanced draws and paint atlas as the other cheering vehicles.
+    const baked=GroundCrew.build('pip',true);
+    const center=.58,scale=3.28,dx=1.34;
+    parts.push(baked.body.translate(-center,0,0).scale(scale,scale,scale).toNonIndexed());
+    baked.body.dispose();
+    const lift=baked.lift.translate(-dx,0,0).scale(scale,scale,scale).toNonIndexed();
+    baked.lift.dispose();
+    fin('fork',[{parts:[lift],at:[(dx-center)*scale,0,0]}],{kind:'fork',baked:true});
+  }else{ const Y = '#ffb525';
     B('paint', Y, 6.6, 2.6, 4.6, 0, 2.3, 0, {e:6, pe:7, top:xa=>xa > .3 ? 1 - (xa - .3)*.25 : 1});
     B('paint', mg, 2.4, 3.4, 4.9, -3.2, 2.7, 0, {e:4, pe:5}); quad('haz', 3.6, .8, -4.45, 2.0, 0, -Math.PI/2, .5);
     B('paint', blk, 1.4, 1.6, 2.2, -1.2, 4.3, 0, {e:4, pe:4}); B('paint', blk, .5, 1.8, 2.2, -1.9, 5.1, 0, {e:4, pe:4});   // the seat
@@ -10958,7 +10977,7 @@ function gcCrowd(list, region, o){ o = o || {}; if(!list.length) return null; co
         lfPut(mB, e.x, e.y + bob*s, e.z, e.ry, roll, pitch, s, s, s); body.setMatrixAt(i, mB);
         const wave = Math.max(cheer ? 1 : 0, hop > 0 ? 1 : 0, Math.pow(Math.max(0, Math.sin(t*.45 + e.ph*3)), 8)), sp = cheer || hop ? 6 : 2.5;
         D.arms.forEach((a, j)=>{ const w = Math.sin(t*sp + e.ph);
-          if(D.kind === 'fork') lfPut(mL, a.at.x, a.at.y + (.5 + .5*w)*wave*3.2, a.at.z, 0, 0, w*wave*.08);
+          if(D.kind === 'fork') lfPut(mL, a.at.x, a.at.y + (.5 + .5*w)*wave*(D.baked?1.54:3.2), a.at.z, 0, 0, D.baked?0:w*wave*.08);
           else if(D.kind === 'fire') lfPut(mL, a.at.x, a.at.y, a.at.z, w*wave*.9, 0, .15 + .2*wave);
           else if(D.kind === 'fuel') lfPut(mL, a.at.x, a.at.y, a.at.z, 0, 0, -t*(1 + wave*5));
           else if(D.kind === 'cat'){ const h = 1.2 + (.5 + .5*w)*wave*2.4; if(j === 0) lfPut(mL, a.at.x, a.at.y + h, a.at.z, 0, 0, 0); else lfPut(mL, a.at.x, a.at.y, a.at.z, 0, 0, 0, 1, h + .05, 1); }
@@ -19046,6 +19065,13 @@ function apRoofOff(on){ if(!AP.bld || !!AP.roofOff === !!on) return; if(!AP.roof
 async function initAirport(){
   if(AP.group) return;
   const g = new T.Group(); AP.group = g; scene.add(g);
+  // Stream one shared mesh pack alongside airport scenery. It never gates input.
+  GroundCrew.load().then(()=>{
+    if(AP.group!==g||!AP.bld)return;
+    GroundCrew.airport(AP.bld);
+    renderer.shadowMap.needsUpdate=true;
+    invalidateStill();
+  }).catch(e=>{if(window.__hangar)console.warn('Ground crew optional',e)});
   const {x0, x1, hw, wall, arch, door, doorH, rz} = HG, D = x1 - x0;
   // floor: sealed concrete with joints and a painted lead-in line
   const floorT = concreteTex('#44515b', true, [D/20, hw*2/20]);
@@ -23217,10 +23243,10 @@ if(hawkQuery.has('meter')){
   requestAnimationFrame(meter)
 }
 hawkSet(hawkMode,false);
-const kingPreview=hawkQuery.get('plane')==='littleking';
-if(kingPreview)mi=MODELS.findIndex(m=>m.id==='littleking');
+const selectedPreview=MODELS.findIndex(m=>m.id===hawkQuery.get('plane'));
+if(selectedPreview>=0)mi=selectedPreview;
 else if(hawkQuery.has('compare'))mi=MODELS.findIndex(m=>m.id==='hawk');
-loadModel(mi); if(!kingPreview&&!hawkQuery.has('compare'))openField(true);
+loadModel(mi); if(selectedPreview<0&&!hawkQuery.has('compare'))openField(true);
 svInit();
 if(/[?&]story\b/.test(location.search)) stOpen();   // opens Story Hangar straight away (debug; the Learn sheet has its card)
 if(/[?&]hide\b/.test(location.search)) hdOpen();   // opens Hide and Seek straight away (debug)

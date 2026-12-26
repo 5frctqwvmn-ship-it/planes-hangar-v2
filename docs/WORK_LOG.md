@@ -298,3 +298,19 @@ Goal: catch track crossover and camera distance swings. Added tools/test/number-
 
 ### 2026-12-17T00:08Z | Camera and Number Race release checks
 Goal: prepare the V2 integration build for normal browser review. Updated docs/handoff/11_INTEGRATION.md with controls, storage, QA, repeat commands and limitations. Static passed (existing 27-key Spanish warning), browser smoke 12/12, saved settings and synthetic Number Race tests passed. Tracking sweeps passed 67,956 samples across 11 portrait and three landscape courses. Confirmed the private preview source matches the game except for its five local script paths. Publish the integration branch and refresh that preview, keeping the main page untouched. No physical iPhone or live-traffic camera guarantee. Next check actual play and the preferred starting step.
+
+### 2026-12-26T18:02Z | Ground equipment import
+
+Adapted ten licensed NVIDIA SimReady models in tools/bake_ground.py and models/ground.glb. Added source attribution in LICENSES/GROUND.md. In ground-crew.js and index.html, batched static items in the hangar and re-used the animated instancing path for spectator forklifts. The mobile pack omits physics and material payloads. Verified the input licenses and geometry counts. Check that cab, tires and lift remain intact after reduction.
+
+### 2026-12-26T18:15Z | Meet the crew
+
+Added crew.html and crew.js with an orbit view, English and Spanish controls, and working forks. The airfield and information cards link to it. Updated index.html to reopen a valid selected plane. Chrome visual review caught a guard in front of the eyes, missing crate faces, a floating side badge and clipped cargo. Corrected the guard, trim, cargo and framing. Rechecked both trucks in 405 by 805 portrait and 844 by 390 landscape. Verify on a physical phone.
+
+### 2026-12-26T18:20Z | Spectator detail
+
+Added a lighter repeated body to the GLB and adapted ground-crew.js. The final file is 920,960 bytes. tools/test/crew.cjs measured 3,912 triangles for a cheering truck and 15,252 in the yard. The hangar uses one additional batch. The two standard static checks for the public and owner builds passed with the existing Spanish UI warning. Added docs/handoff/16_AUDIO_AND_CREW.md and linked from the start and next agent notes. Preserve the separate owner preview audio during future updates. No voice assets are included in this public change.
+
+### 2026-12-26T18:22Z | Release checks
+
+The ground-only page passed static validation and the crew test, including both languages, field buttons and inspection of the reduced race model. The integrated V2 browser suite passed 12 of 12, including two race round trips, Sky City, Letter Race and both cancellation regressions. The targeted test ran on the final crowd mesh and new field link. Moved the optional field screenshot before the paused resize so WebGL redraw is visible. Physical iPhone review is still needed for sustained speed and thermal behavior. Keep the two main branches untouched.
