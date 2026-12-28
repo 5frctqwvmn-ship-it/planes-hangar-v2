@@ -139,3 +139,9 @@ Add progress.html and update file map. Read only hangar-pgq, summarize first ans
 
 
 
+
+## 2026-12-27 23:46 CST | Publish the V2 browser preview
+
+Added the playable English preview under preview/, linked it in README.md and updated the deployment handoff. The comparison game stays at the root. Includes 27 aircraft, ground crew, fitted cockpit eyes, cape motion, guided addition and locally hosted dependencies. Uses the existing public English speech assets. No new recordings are included.
+
+Static checks passed with the existing warning about Spanish UI keys. Chromium checked 720 number questions across 12 levels, both phone layouts and guided answer locking. The recorded fallback for 3 + 1 takes 1.88 seconds. The 443 files matched the staged release by Git hash. Phone voice availability and shared browser storage can affect playback and saved progress. Next, check the deployed route and test a local English voice on a phone.

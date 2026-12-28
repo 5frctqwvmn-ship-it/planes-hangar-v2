@@ -1,0 +1,137 @@
+/* The standalone page and the Learn sheet share one full-screen activity. */
+#cargoGame,#cargoGame *{box-sizing:border-box}
+#cargoGame [hidden],#cargoGame[hidden]{display:none!important}
+#cargoGame{
+ --navy:#123753;--sea:#087288;--sun:#ffc731;--pad:clamp(10px,2.8vmin,22px);
+ position:fixed;inset:0;z-index:9000;overflow:hidden;overflow:clip;isolation:isolate;touch-action:manipulation;
+ font:700 17px/1.18 "Avenir Next",ui-rounded,"Nunito","Trebuchet MS",system-ui,sans-serif;color:var(--navy);
+ user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"bar" "cue" "apron" "pallets";grid-template-rows:auto auto 1fr 36%;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+ background:linear-gradient(180deg,#5cc4f5 0%,#b5e8fa 37%,#e2f6ec 55%,#aec5cc 55%);
+}
+#cargoGame button{margin:0;appearance:none;font:inherit;touch-action:manipulation;cursor:pointer;border:0;color:inherit;padding:0;background:none;letter-spacing:0}
+#cargoGame button:focus-visible{outline:4px solid #173d62;outline-offset:4px}
+#cargoGame svg{display:block;pointer-events:none}
+#cargoGame .cg-bar{grid-area:bar;z-index:3;display:flex;align-items:center;gap:10px;padding:var(--pad);padding-bottom:6px}
+#cargoGame .cg-tool{background:#fff;border-radius:50%;width:48px;height:48px;display:grid;place-items:center;flex:none;box-shadow:0 4px 0 #2b689955,0 4px 8px #23567c18}
+#cargoGame .cg-tool svg{width:26px;height:26px}
+#cargoGame .cg-tool:active,#cargoGame .cg-level:active,#cargoGame .cg-order:active{transform:translateY(3px)}
+#cargoGame .cg-level{color:#fff;background:#133b60;border-radius:24px;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 13px;font-size:16px;box-shadow:0 3px 0 #133d5c33;white-space:nowrap}
+#cargoGame .cg-level svg{width:14px;height:14px}
+.cg-medals{margin-left:auto;display:flex;align-items:center;gap:4px;border-radius:24px;padding:7px 8px;background:#126ba573;box-shadow:inset 0 2px 2px #1242682e}
+.cg-medals svg{width:clamp(23px,7vw,36px);height:auto;fill:#327ea8;stroke:#c8effd;stroke-width:1.7;stroke-linejoin:round}
+.cg-medals svg.won{fill:#ffd030;stroke:#fff3a5;filter:drop-shadow(0 2px 0 #ad630a);animation:cg-win .45s both}
+.cg-cue{grid-area:cue;min-width:0;z-index:2;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;gap:12px;padding:clamp(9px,2vh,20px) 12px 0}
+#cargoGame .cg-order{position:relative;display:flex;justify-content:center;align-items:center;gap:12px;max-width:550px;width:fit-content;max-inline-size:min(100%,580px);padding:12px 19px 12px 12px;background:#fff;border-radius:25px;box-shadow:0 5px 0 #4b92be66,0 9px 18px #12597a1f;line-height:1.13;font-size:clamp(21px,5.6vw,31px);font-weight:850;letter-spacing:-.025em;text-align:left;text-wrap:balance}
+#cargoGame .cg-order .cg-repeat{flex:none;display:grid;place-items:center;background:#047983;color:white;min-width:46px;height:46px;border-radius:50%}
+.cg-repeat svg{width:26px;height:26px}
+.cg-list{display:flex;justify-content:center;gap:9px}
+.cg-list span{position:relative;display:grid;place-items:center;border-radius:18px;width:clamp(53px,8dvh,78px);aspect-ratio:1;background:#faffffb8;box-shadow:0 2px 0 #467f9933;border:2px dashed #387894}
+.cg-list svg{width:78%;height:78%;overflow:visible}
+.cg-list .cg-ok{background:#e7fff3;border:2px solid #048568}
+.cg-list .cg-ok:after{content:"✓";position:absolute;bottom:-4px;right:-5px;background:#00775c;color:white;font-size:17px;line-height:25px;width:25px;border-radius:50%;text-align:center}
+.cg-apron{grid-area:apron;position:relative;container-type:size;pointer-events:none;align-self:stretch;min-height:0;min-width:0}
+#cargoGame .cg-world{position:absolute;width:min(100%,194cqh);height:auto;left:50%;bottom:-1px;transform:translateX(-50%);overflow:visible}
+.cg-plane,.cg-truck,.cg-lift,.cg-door,.cg-gear,.cg-prop,.cg-eyes{transform-box:fill-box;transform-origin:center}
+.cg-door{transform-origin:center top;transform:scaleY(.035);transition:transform .48s ease-in-out}
+.cg-sealed .cg-door{transform:scaleY(1)}
+.cg-gear{transform-origin:center top}
+.cg-wind{transform-origin:0 6px;animation:cg-wind 4.8s infinite ease-in-out}
+.cg-eyes{animation:cg-blink 6.7s infinite}
+.cg-truck .cg-eyes{animation-delay:1.7s}
+.cg-busy .cg-wind,.cg-busy .cg-eyes{animation-play-state:paused}
+.cg-haul .cg-truck{animation:cg-drive 1.22s both}
+.cg-haul .cg-lift{animation:cg-lift 1.22s both}
+.cg-haul .cg-freight{animation:cg-carry 1.22s both;transform-box:fill-box;transform-origin:center bottom}
+.cg-apron .cg-freight{pointer-events:none}
+.cg-sealed .cg-prop{transform:scaleY(.2);opacity:.3}
+.cg-sealed .cg-blur{opacity:.63}
+.cg-away .cg-plane{animation:cg-away 2.3s both}
+.cg-away .cg-shade{animation:cg-shadow 2.3s both}
+.cg-away .cg-gear{transition:transform .55s 1.1s;transform:scaleY(.15)}
+@keyframes cg-blink{0%,95%,99%,100%{scale:1 1}97%{scale:1 .06}}
+@keyframes cg-wind{0%,100%{rotate:-4deg}50%{rotate:7deg}}
+@keyframes cg-win{0%{transform:scale(.5)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes cg-drive{0%,20%,100%{transform:translateX(0)}52%,78%{transform:translateX(76px)}}
+@keyframes cg-lift{0%,30%,100%{transform:translateY(0)}58%,78%{transform:translateY(-70px)}}
+@keyframes cg-carry{0%,62%{transform:scale(1);opacity:1}78%,100%{transform:translateY(-8px) scale(.28);opacity:0}}
+@keyframes cg-away{0%{transform:translateX(0)}20%{transform:translateX(-22px)}44%{transform:translateX(22px) rotate(-6deg)}65%{transform:translate(161px,-64px) rotate(-13deg) scale(.84)}100%{transform:translate(1030px,-405px) rotate(-12deg) scale(.46)}}
+@keyframes cg-shadow{0%,20%{opacity:.25}48%{transform:translateX(29px);opacity:.18}80%,100%{transform:translateX(310px);opacity:0}}
+.cg-yard{position:relative;grid-area:pallets;display:grid;align-items:center;min-height:0;min-width:0;container-type:size;z-index:1}
+.cg-yard:before{content:"";position:absolute;inset:0 -120px -100px;z-index:-1;pointer-events:none;background:repeating-linear-gradient(107deg,transparent 0 185px,#58718325 186px 188px,transparent 189px 354px),linear-gradient(#aec5cc,#8098a8)}
+.cg-pallets{position:absolute;inset:0;display:flex;align-content:center;justify-content:center;flex-wrap:wrap;gap:1cqh 2cqw;align-items:center;padding:0 2cqw 3cqh;max-width:870px;margin:auto}
+#cargoGame .cg-box{position:relative;flex:none;width:min(30cqw,74cqh,215px);aspect-ratio:1;display:grid;align-items:end;justify-items:center;isolation:isolate;transition:transform .1s;cursor:pointer}
+#cargoGame .cg-pallets[data-n="2"] .cg-box{width:min(42cqw,82cqh,240px)}
+#cargoGame .cg-pallets:is([data-n="4"],[data-n="5"]) .cg-box{width:min(29.9cqw,46cqh,190px)}
+#cargoGame .cg-pallets[data-n="4"] .cg-box{width:min(38cqw,46cqh,205px)}
+.cg-pallet{width:100%;height:auto;position:absolute;bottom:0;z-index:-1}
+.cg-box .cg-piece{width:84%;height:84%;margin-bottom:16%;overflow:visible;filter:drop-shadow(0 4px 0 #092b4b42)}
+.cg-box.small .cg-piece{width:46%;height:46%;margin-bottom:16%}
+#cargoGame .cg-box:active{transform:scale(.94)}
+#cargoGame .cg-box.taken{cursor:default}
+.taken .cg-piece{visibility:hidden}
+.cg-number{position:absolute;border-radius:50%;display:grid;place-items:center;background:#fff;color:#13576a;width:52%;aspect-ratio:1;bottom:22%;font-size:clamp(25px,9vmin,58px);font-weight:900;border:4px solid #30938b;box-shadow:0 5px 0 #26395655;animation:cg-win .35s}
+.cg-nudge .cg-piece{animation:cg-hint .65s 3 alternate ease-in-out}
+.cg-wrong .cg-piece{animation:cg-wiggle .38s ease both}
+.cg-nudge:after{content:"";position:absolute;inset:-3%;border:4px dashed #fff;border-radius:26%;z-index:-1}
+@keyframes cg-hint{to{transform:translateY(-9%) scale(1.05)}}
+@keyframes cg-wiggle{25%{transform:rotate(-9deg)}65%{transform:rotate(7deg)}}
+#cargoGame .cg-action{position:relative;display:flex;align-items:center;justify-content:center;gap:15px;background:#ffd139;border:3px solid #fff1ac;border-radius:50px;padding:15px 29px;font-weight:900;font-size:clamp(21px,5vmin,30px);color:#18364b;box-shadow:0 6px 0 #c97517,0 10px 18px #183c5640;animation:cg-win .4s}
+#cargoGame .cg-action svg{width:32px;height:32px}
+#cargoGame .cg-action:active{translate:0 4px}
+#cargoGame .cg-intro{display:grid;justify-items:center;gap:12px}
+.cg-intro h1,.cg-intro h2{margin:0;text-align:center;letter-spacing:-.04em;font-size:clamp(32px,9vmin,57px);font-weight:900;line-height:1.08}
+.cg-intro h1{color:white;text-shadow:0 4px 0 #2f729c,0 6px 15px #143a6833}
+.cg-intro p{margin:0;font-size:18px;font-weight:800}
+#cargoGame .cg-picker{position:absolute;inset:0;background:#0b294c99;z-index:6;display:grid;place-items:center;padding:12px;overflow:auto;backdrop-filter:blur(5px)}
+#cargoGame .cg-panel{border-radius:26px;background:#f9fcff;max-width:480px;width:100%;padding:16px;box-shadow:0 9px 29px #1a455531;display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+.cg-panel header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;font-size:23px}
+#cargoGame .cg-panel button[data-level]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:18px;color:#103954;background:#dfedf6;min-height:clamp(52px,11dvh,75px);font-size:16px;text-align:center}
+#cargoGame .cg-panel button[aria-current=true]{background:#ffdb61}
+.cg-panel small{grid-column:1/-1;font-size:15px;font-weight:650;text-align:center}
+@media(max-width:355px){#cargoGame .cg-bar{gap:5px}#cargoGame .cg-level{padding:0 10px}#cargoGame .cg-tool{width:44px;height:44px}}
+@media(orientation:portrait) and (max-height:740px){
+ #cargoGame{grid-template-rows:auto auto 1fr 34%}
+ #cargoGame .cg-order{font-size:20px;padding:7px 13px 7px 8px}
+ .cg-cue{gap:9px;padding-top:6px}
+ .cg-list span{width:48px}
+}
+@media(orientation:landscape){
+ #cargoGame{grid-template-areas:"bar pallets" "cue pallets" "apron pallets";grid-template-columns:minmax(0,55%) minmax(0,45%);grid-template-rows:auto auto 1fr;background:linear-gradient(180deg,#66c6f5,#caedff 70%,#aec5cc 70%)}
+ .cg-yard{margin-left:8px}
+ .cg-yard:before{inset:-100px -100px -100px 0;border-left:6px solid #fbe397;box-shadow:-3px 0 0 1px #627c8d}
+ .cg-pallets{gap:1.5cqh 2cqw;padding:2cqh 1.5cqw}
+ #cargoGame .cg-pallets .cg-box,#cargoGame .cg-pallets[data-n="4"] .cg-box{width:min(40cqw,41cqh)}
+ #cargoGame .cg-pallets[data-n="5"] .cg-box{width:min(30cqw,42cqh)}
+ #cargoGame .cg-pallets[data-n="2"] .cg-box{width:min(43cqw,42cqh)}
+ .cg-cue{padding:4px 12px 0;gap:7px}
+ #cargoGame .cg-order{font-size:clamp(17px,4.5vh,25px);padding:7px 12px 7px 8px}
+ .cg-list span{width:clamp(40px,10dvh,64px);border-radius:13px}
+ #cargoGame .cg-repeat{min-width:42px;height:42px}
+ #cargoGame .cg-bar{padding:7px 12px;gap:7px}
+ #cargoGame .cg-tool{width:44px;height:44px}
+ .cg-medals svg{width:clamp(21px,6vh,31px)}
+ #cargoGame .cg-panel{grid-template-columns:repeat(3,1fr);max-width:620px}
+}
+@media(orientation:landscape) and (max-height:420px){
+ #cargoGame .cg-cue{display:flex;justify-content:center;align-items:center;gap:5px;flex-wrap:wrap;padding:0 6px}
+ #cargoGame .cg-repeat{min-width:38px;height:38px}
+ #cargoGame .cg-order{flex:1;max-width:fit-content;padding:6px 10px;gap:7px}
+ .cg-list{gap:3px}
+ .cg-list span{width:37px}
+}
+@media(prefers-reduced-motion:reduce){#cargoGame *{animation:none!important;transition:none!important}}
+#cargoGame .cg-notice{position:absolute;z-index:5;bottom:env(safe-area-inset-bottom);left:0;right:0;text-align:center;background:#fff7d9;font-size:14px;pointer-events:none}
+/* Keep the loading dock well clear of the prompt on tall phones. */
+.cg-apron:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 33%,#fffbd9 0 7%,#fff7cd55 7.3% 10%,transparent 10.5%);pointer-events:none}
+#cargoGame .cg-cue h1{font-size:clamp(32px,10vmin,59px);color:#123d63;letter-spacing:-.055em;text-shadow:0 2px #ffffffc2}
+#cargoGame .cg-cue p{color:#1b4f6d}
+#cargoGame .cg-play{display:grid;gap:4cqh;justify-items:center;align-content:center}
+#cargoGame .cg-samples{width:min(65cqw,70cqh,360px);display:flex;justify-content:center;align-items:end;gap:3%}
+.cg-samples svg{width:30%;overflow:visible;filter:drop-shadow(0 3px 0 #092b4b33)}
+.cg-samples svg:first-child{rotate:-9deg}
+.cg-samples svg:last-child{rotate:9deg}
+@media(max-height:360px){#cargoGame .cg-panel{padding:10px;gap:8px}.cg-panel small{font-size:13px}}
+@media(orientation:portrait) and (min-height:750px){.cg-cue{padding-top:clamp(18px,4vh,57px);gap:20px} #cargoGame .cg-intro{padding-top:3vh}}
+@media(orientation:landscape){#cargoGame .cg-cue h1{font-size:clamp(28px,8.5vmin,50px)}}

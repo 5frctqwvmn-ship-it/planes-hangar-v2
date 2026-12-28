@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d4f0ff"><title>Ground crew | Hangar 3</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100dvh;overflow:hidden;background:#c7e7f5;color:#102c47;font-family:ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;user-select:none}
+#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}#view:active{cursor:grabbing}
+header,footer{position:absolute;display:flex;align-items:center;gap:12px;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));justify-content:space-between;pointer-events:none}
+header{top:max(16px,env(safe-area-inset-top))}footer{bottom:max(16px,env(safe-area-inset-bottom));justify-content:center;flex-wrap:wrap}
+button,a{pointer-events:auto;color:inherit;font:800 1rem/1.2 inherit;text-decoration:none;cursor:pointer;touch-action:manipulation}
+button,a,nav{font-family:inherit;font-size:1rem;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:18px;min-height:48px;background:#fff;padding:10px 16px;box-shadow:0 3px 0 #0c274629,0 5px 20px #0c274615}
+svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+nav{padding:5px;gap:4px}nav button{box-shadow:none;border-radius:14px;padding:10px 14px}button[aria-pressed=true]{background:#133756;color:white}
+button span{font-size:.86rem;letter-spacing:-.03rem;border:2px solid currentColor;border-radius:50%;padding:4px;min-width:30px}
+#lift{color:#102c47;background:#ffcb44;min-height:60px;box-shadow:0 4px 0 #ad660c,0 6px 20px #0c274626}button:active,a:active{transform:translateY(2px)}
+h1{position:absolute;margin:0;left:0;right:0;top:max(76px,calc(env(safe-area-inset-top) + 54px));font-weight:950;letter-spacing:-.045em;font-size:clamp(1.55rem,4.6vmin,2.35rem);text-align:center;text-shadow:0 2px 8px #fff;pointer-events:none}
+#credits{border:0;width:min(94vw,440px);padding:22px;color:inherit;border-radius:24px;box-shadow:0 15px 60px #15314c42;line-height:1.48}
+#credits::backdrop{background:#031a3880}#credits a{display:inline;padding:0;box-shadow:none;text-decoration:underline}#credits button{background:#133756;color:white;width:100%}
+@media (max-width:480px){footer{gap:8px}nav button{padding:8px}#lift{padding:10px 12px}header,footer{left:8px;right:8px}}
+@media (max-width:370px){button span{display:none}}
+@media (max-height:530px) and (orientation:landscape){h1{top:14px;font-size:1.4rem}header{top:9px}footer{bottom:10px}#lift{min-height:50px}nav{padding:3px}nav button{min-height:44px;padding:6px 11px}}
+</style></head><body>
+<canvas id="view" aria-label="Drag to turn around the vehicle" tabindex="0"></canvas>
+<header><a id="back" href="index.html"><svg viewBox="0 0 24 24"><path d="M3 21V9l9-6 9 6v12H3Zm5 0v-9h8v9M8 16h8"/></svg><b>Hangar</b></a><button id="info" aria-label="About the ground crew"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.3"/></svg></button></header>
+<h1 aria-live="polite">Ground crew</h1>
+<footer><nav aria-label="Ground crew"><button id="pip" aria-pressed="true"><span>03</span>Pip</button><button id="scoot" aria-pressed="false"><span>07</span>Scoot</button></nav>
+<button disabled id="lift"><svg viewBox="0 0 24 24"><path d="M3 19h18M6 14V6h12v8H6Zm5-8v4h2V6"/></svg><b>Lift</b></button></footer>
+<dialog id="credits"><h2>Ground crew</h2><p id="how">Drag to turn the view. Tap Lift to raise the load and Lower to set it down.</p>
+<p id="credit"></p><p><a href="https://huggingface.co/datasets/nvidia/simready-assets" target="_blank" rel="noopener">NVIDIA SimReady</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p><button>OK</button></dialog>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
+<script src="ground-crew.js"></script><script src="crew.js"></script></body></html>
